@@ -1,0 +1,245 @@
+<script>
+  // =====================================================
+  // ESTOQUE RÁPIDO (celular) -- #page-estoque-rapido
+  // Baixa (saída) e Inventário (contagem) de um item por vez: busca,
+  // toca no item, informa a quantidade e salva. A lista é carregada uma
+  // vez e filtrada na tela (rápido no celular); o saldo é atualizado
+  // com o que o servidor devolve após cada gravação.
+  // Backend: apps/Controller/Estoque/back/EstoqueRapidoBackend.
+  // =====================================================
+
+  let erTela = 'baixa';
+  let erItens = [];
+  let erHoje = '';
+  let erItem = null;
+  let erAvisoTimer = null;
+  const ER_MAX_LISTA = 40;
+
+  function telaEstoqueRapidoAtual() { return erTela; }
+
+  function erNum(n) { return (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 4 }); }
+
+  // "1,5" ou "1.5" -> 1.5; "1.000,5" -> 1000.5; vazio/inválido -> NaN
+  function erLerQtd(v) {
+    let s = String(v === undefined || v === null ? '' : v).trim();
+    if (s.indexOf(',') !== -1) s = s.replace(/\./g, '').replace(',', '.');
+    if (s === '') return NaN;
+    const n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function erSemAcento(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+  function erEsc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  async function renderEstoqueRapido(tela) {
+    erTela = tela === 'inventario' ? 'inventario' : 'baixa';
+    const pagina = document.getElementById('page-estoque-rapido');
+    if (pagina) pagina.setAttribute('data-tela', erTela);
+    document.querySelectorAll('#page-estoque-rapido .er-aba').forEach(b => {
+      const t = b.getAttribute('data-tela');
+      b.classList.toggle('ativa', t === erTela);
+      b.hidden = typeof paginaPermitidaSessao === 'function' && !paginaPermitidaSessao('estoque-rapido', t);
+    });
+    const pend = document.getElementById('erPendentesBox');
+    if (pend) pend.hidden = erTela !== 'inventario';
+    const usu = document.getElementById('erUsuario');
+    if (usu) usu.textContent = (typeof sessaoUsuario !== 'undefined' && sessaoUsuario) ? sessaoUsuario.nome : '';
+    erAviso('');
+    fecharItemEstoqueRapido();
+    await carregarEstoqueRapido();
+  }
+
+  function trocarTelaEstoqueRapido(tela) {
+    if (tela === erTela) return;
+    trocarPagina('estoque-rapido', tela);
+  }
+
+  async function carregarEstoqueRapido() {
+    const lista = document.getElementById('erLista');
+    if (lista) lista.innerHTML = '<div class="er-vazio"><span class="spinner"></span>Carregando...</div>';
+    erItens = [];
+    try {
+      const r = await runServerFunction('listarEstoqueRapido', erTela);
+      if (!r || r.sucesso === false) throw new Error((r && r.mensagem) || 'Erro ao carregar os itens.');
+      erItens = r.itens || [];
+      erHoje = r.hoje || '';
+      filtrarEstoqueRapido();
+    } catch (e) {
+      if (lista) lista.innerHTML = '<div class="er-vazio">' + erEsc(e.message || 'Erro ao carregar os itens.') + '</div>';
+    }
+  }
+
+  function erContadoHoje(it) { return !!erHoje && it.contadoEm === erHoje; }
+
+  function filtrarEstoqueRapido() {
+    const lista = document.getElementById('erLista');
+    if (!lista) return;
+    const texto = erSemAcento((document.getElementById('erBusca') || {}).value || '').trim();
+    const termos = texto.split(/\s+/).filter(Boolean);
+    const soPendentes = erTela === 'inventario' && !!(document.getElementById('erSoPendentes') || {}).checked;
+    // nº do item: "12" ou "#12" acha o item 12 primeiro
+    const numero = /^#?\d+$/.test(texto) ? Number(texto.replace('#', '')) : null;
+    let achados = erItens.filter(it => {
+      if (soPendentes && erContadoHoje(it)) return false;
+      if (!termos.length) return true;
+      if (numero !== null && it.id === numero) return true;
+      const alvo = erSemAcento([it.nome, it.marca, it.modelo, it.numeroSerie, it.localizacao, it.categoria].join(' '));
+      return termos.every(t => alvo.indexOf(t) !== -1);
+    });
+    if (numero !== null) achados.sort((a, b) => (b.id === numero) - (a.id === numero));
+
+    const prog = document.getElementById('erProgresso');
+    if (prog) {
+      prog.hidden = erTela !== 'inventario';
+      const contados = erItens.filter(erContadoHoje).length;
+      prog.innerHTML = 'Contados hoje: <b>' + contados + '</b> de ' + erItens.length;
+    }
+
+    if (!achados.length) {
+      lista.innerHTML = '<div class="er-vazio">' + (erItens.length ? 'Nenhum item encontrado.' : (erTela === 'baixa' ? 'Nenhum item com saldo.' : 'Nenhum item cadastrado.')) + '</div>';
+      return;
+    }
+    const mais = achados.length - ER_MAX_LISTA;
+    lista.innerHTML = achados.slice(0, ER_MAX_LISTA).map(it => {
+      const detalhe = [it.marca, it.modelo, it.localizacao].filter(Boolean).join(' · ');
+      const contado = erTela === 'inventario' && erContadoHoje(it) ? '<span class="er-contado">✓ contado hoje</span>' : '';
+      return '<button type="button" class="er-linha" onclick="abrirItemEstoqueRapido(' + Number(it.id) + ')">' +
+        '<span class="er-linha-texto"><div class="er-linha-nome">' + erEsc(it.nome) + '</div>' +
+        '<div class="er-linha-detalhe">' + erEsc(detalhe || ('nº ' + it.id)) + '</div>' + contado + '</span>' +
+        '<span class="er-linha-saldo">' + erNum(it.saldo) + ' <small>' + erEsc(it.unidade) + '</small></span></button>';
+    }).join('') + (mais > 0 ? '<div class="er-vazio">+ ' + mais + ' item(ns). Digite mais para filtrar.</div>' : '');
+  }
+
+  function abrirItemEstoqueRapido(id) {
+    const it = erItens.find(i => i.id === Number(id));
+    if (!it) return;
+    erItem = it;
+    document.getElementById('erBuscaBox').hidden = true;
+    document.getElementById('erCard').hidden = false;
+    document.getElementById('erCardNome').textContent = it.nome;
+    document.getElementById('erCardDetalhe').textContent = ['nº ' + it.id, it.marca, it.modelo, it.numeroSerie ? 'NS ' + it.numeroSerie : '', it.localizacao].filter(Boolean).join(' · ');
+    document.getElementById('erCardSaldo').textContent = erNum(it.saldo) + ' ' + it.unidade;
+    if (erTela === 'baixa') {
+      const q = document.getElementById('erQtd');
+      q.value = '1';
+      setTimeout(() => { q.focus(); q.select(); }, 0);
+    } else {
+      const c = document.getElementById('erContado');
+      c.value = '';
+      document.getElementById('erObsInv').value = '';
+      mostrarDiferencaEstoqueRapido();
+      setTimeout(() => c.focus(), 0);
+    }
+  }
+
+  // volta para a busca (o texto buscado é limpo para o próximo item)
+  function fecharItemEstoqueRapido(limparBusca) {
+    erItem = null;
+    const card = document.getElementById('erCard'), box = document.getElementById('erBuscaBox');
+    if (card) card.hidden = true;
+    if (box) box.hidden = false;
+    const busca = document.getElementById('erBusca');
+    if (busca && limparBusca) { busca.value = ''; filtrarEstoqueRapido(); }
+    const pagina = document.getElementById('page-estoque-rapido');
+    if (busca && pagina && pagina.classList.contains('active')) setTimeout(() => busca.focus(), 0);
+  }
+
+  function passoQtdEstoqueRapido(id, passo) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const atual = erLerQtd(el.value);
+    // vazio: a baixa começa em 1; a contagem, no saldo do sistema
+    const novo = isNaN(atual) ? (id === 'erQtd' ? 1 : (erItem ? erItem.saldo : 0)) : Math.max(id === 'erQtd' ? 1 : 0, atual + passo);
+    el.value = String(Math.round(novo * 10000) / 10000).replace('.', ',');
+    if (id === 'erContado') mostrarDiferencaEstoqueRapido();
+  }
+
+  function mostrarDiferencaEstoqueRapido() {
+    const el = document.getElementById('erDiferenca');
+    if (!el || !erItem) return;
+    const contado = erLerQtd(document.getElementById('erContado').value);
+    el.className = 'er-diferenca';
+    if (isNaN(contado)) { el.textContent = ''; return; }
+    const dif = Math.round((contado - erItem.saldo) * 10000) / 10000;
+    if (dif === 0) { el.textContent = '✓ Confere com o sistema'; el.classList.add('er-pos'); return; }
+    el.textContent = 'Ajuste: ' + (dif > 0 ? '+' : '') + erNum(dif) + ' ' + erItem.unidade;
+    el.classList.add(dif > 0 ? 'er-pos' : 'er-neg');
+  }
+
+  function erAviso(texto, tipo) {
+    const el = document.getElementById('erAviso');
+    if (!el) return;
+    clearTimeout(erAvisoTimer);
+    el.textContent = texto || '';
+    el.className = 'er-aviso' + (texto ? ' er-aviso--' + (tipo || 'sucesso') : '');
+    el.hidden = !texto;
+    if (texto) erAvisoTimer = setTimeout(() => { el.hidden = true; }, 8000);
+  }
+
+  // depois de gravar: novo saldo na lista e volta para a busca
+  function erAtualizarItem(id, saldo, contado) {
+    const it = erItens.find(i => i.id === Number(id));
+    if (it) {
+      if (saldo !== undefined && saldo !== null) it.saldo = Number(saldo);
+      if (contado) it.contadoEm = erHoje;
+      // baixa: item zerado sai da lista
+      if (erTela === 'baixa' && it.saldo <= 0) erItens = erItens.filter(i => i !== it);
+    }
+    fecharItemEstoqueRapido(true);
+  }
+
+  async function darBaixaEstoqueRapido() {
+    if (!erItem) return;
+    const v = id => (document.getElementById(id) || {}).value || '';
+    const qtd = erLerQtd(v('erQtd'));
+    if (isNaN(qtd) || qtd <= 0) { mostrarMensagem('Informe uma quantidade maior que zero.', 'aviso'); return; }
+    if (qtd > erItem.saldo) { mostrarMensagem('Saldo insuficiente: há ' + erNum(erItem.saldo) + ' ' + erItem.unidade + '.', 'aviso'); return; }
+    const dados = { pecaId: erItem.id, quantidade: qtd, chamadoId: v('erChamado').trim(), patrimonio: v('erPatrimonio').trim(), observacao: v('erObs').trim() };
+    if (!dados.chamadoId && !dados.patrimonio && !dados.observacao) { mostrarMensagem('Informe o destino: chamado, patrimônio ou observação.', 'aviso'); return; }
+    const btn = document.getElementById('erBtnBaixa');
+    btn.disabled = true; btn.textContent = 'Salvando...';
+    try {
+      const r = await runServerFunction('registrarBaixaRapida', dados);
+      if (!r || r.sucesso === false) { mostrarMensagem((r && r.mensagem) || 'Não foi possível dar baixa.', 'erro'); return; }
+      erAviso('✓ ' + r.mensagem);
+      erAtualizarItem(dados.pecaId, r.saldo);
+    } catch (e) {
+      mostrarMensagem('Erro ao conectar com o servidor.', 'erro');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Dar baixa';
+    }
+  }
+
+  async function confirmarContagemEstoqueRapido() {
+    if (!erItem) return;
+    const contado = erLerQtd(document.getElementById('erContado').value);
+    if (isNaN(contado) || contado < 0) { mostrarMensagem('Informe a quantidade contada (zero ou mais).', 'aviso'); return; }
+    const btn = document.getElementById('erBtnContagem');
+    btn.disabled = true; btn.textContent = 'Salvando...';
+    try {
+      const r = await runServerFunction('registrarContagemInventario', { pecaId: erItem.id, contado: contado, observacao: document.getElementById('erObsInv').value.trim() });
+      if (!r || r.sucesso === false) { mostrarMensagem((r && r.mensagem) || 'Não foi possível salvar a contagem.', 'erro'); return; }
+      erAviso('✓ ' + r.mensagem, r.ajustado ? 'info' : 'sucesso');
+      erAtualizarItem(erItem.id, r.saldo, true);
+    } catch (e) {
+      mostrarMensagem('Erro ao conectar com o servidor.', 'erro');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Confirmar contagem';
+    }
+  }
+
+  // ----- modo celular: só esta tela, sem o menu do sistema
+  function alternarModoEstoqueRapido() {
+    document.body.classList.add('modo-rapido');
+    window.scrollTo(0, 0);
+  }
+
+  function sairModoEstoqueRapido() {
+    document.body.classList.remove('modo-rapido');
+    trocarPagina('dashboard');
+  }
+</script>

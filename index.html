@@ -27,6 +27,7 @@
     <?!= include('apps/Controller/Garantias/front/GarantiasCSS'); ?>
     <?!= include('apps/Controller/NotasFiscais/front/NotasFiscaisCSS'); ?>
     <?!= include('apps/Controller/Estoque/front/EstoqueCSS'); ?>
+    <?!= include('apps/Controller/Estoque/front/EstoqueRapidoCSS'); ?>
     <?!= include('apps/Controller/Pedidos/front/PedidosCSS'); ?>
     <?!= include('apps/Controller/Marcas/ConsultaMarcaFormCSS'); ?>
 
@@ -46,7 +47,7 @@
 
   </style>
 </head>
-<body class="sem-sessao">
+<body class="sem-sessao" data-tela-inicial="<?= telaInicial ?>">
 
   <!-- login: cobre o sistema até haver sessão (apps/Controller/Login) -->
   <?!= include('apps/Controller/Login/front/LoginHtml'); ?>
@@ -66,6 +67,7 @@
     <?!= include('apps/Controller/Garantias/front/GarantiasForm'); ?>
     <?!= include('apps/Controller/NotasFiscais/front/NotasFiscaisForm'); ?>
     <?!= include('apps/Controller/Estoque/front/EstoqueForm'); ?>
+    <?!= include('apps/Controller/Estoque/front/EstoqueRapidoForm'); ?>
     <?!= include('apps/Controller/Pedidos/front/PedidosForm'); ?>
 
     <?!= include('apps/Controller/Contrato/consulta/ConsultaContratoForm'); ?>
@@ -125,6 +127,7 @@
   <?!= include("apps/Controller/Garantias/front/GarantiasJS") ?>
   <?!= include("apps/Controller/NotasFiscais/front/NotasFiscaisJS") ?>
   <?!= include("apps/Controller/Estoque/front/EstoqueJS") ?>
+  <?!= include("apps/Controller/Estoque/front/EstoqueRapidoJS") ?>
   <?!= include("apps/Controller/Pedidos/front/PedidosJS") ?>
 
   <?!= include("apps/Controller/Contrato/cadastro/CadastroContratoFormJS") ?>

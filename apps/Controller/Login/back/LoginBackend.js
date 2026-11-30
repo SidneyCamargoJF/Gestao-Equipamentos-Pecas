@@ -38,6 +38,8 @@ const MENUS_SISTEMA = [
   { id: 'nav-chamado-view', rotulo: 'Chamados', secao: '' },
   { id: 'nav-estoque-view', rotulo: 'Saldo de estoque', secao: 'Estoque' },
   { id: 'nav-estoque-movimentos-view', rotulo: 'Movimentações', secao: 'Estoque' },
+  { id: 'nav-estoque-rapido-baixa', rotulo: 'Baixa rápida (celular)', secao: 'Estoque' },
+  { id: 'nav-estoque-rapido-inventario', rotulo: 'Inventário rápido (celular)', secao: 'Estoque' },
   { id: 'nav-garantias-view', rotulo: 'Garantias', secao: '' },
   { id: 'nav-notas-view', rotulo: 'Notas fiscais', secao: 'Compras' },
   { id: 'nav-produto-fornecedor-view', rotulo: 'Produtos x fornecedores', secao: 'Compras' },

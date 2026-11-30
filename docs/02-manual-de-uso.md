@@ -114,7 +114,7 @@ Lista como cada fornecedor identifica as peças/produtos do cadastro (código e 
 
 ## Estoque
 
-Menu **Estoque**, com **Saldo de estoque** e **Movimentações**. O saldo de cada peça/produto do cadastro é a soma das movimentações.
+Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida (celular)** e **Inventário rápido (celular)**. O saldo de cada peça/produto do cadastro é a soma das movimentações.
 
 **Saldo de estoque:**
 - Cartões com os itens com saldo, abaixo do mínimo e zerados (clique para filtrar).
@@ -132,6 +132,13 @@ Menu **Estoque**, com **Saldo de estoque** e **Movimentações**. O saldo de cad
   - **✏️ Editar:** abre o modal preenchido. O tipo não muda (para trocar, exclua e lance de novo). Vale a mesma validação da inclusão, com o saldo calculado sem a própria movimentação; nenhuma alteração pode deixar saldo negativo, nem no item anterior quando o item é trocado. No ajuste, a quantidade contada é o saldo que deve ficar. Saída ligada a chamado registra a alteração no histórico do chamado.
   - **🗑️ Excluir:** pede o motivo (obrigatório) num modal; é exclusão lógica (administradores veem a movimentação na lista com **Mostrar excluídas**) e não pode deixar o saldo negativo.
 - Entradas de nota fiscal mostram "pela nota": altere ou desative a nota em Compras.
+
+**Baixa rápida e Inventário rápido (celular):** menu **Estoque → Baixa rápida (celular)** e **Inventário rápido (celular)**. Tela mínima, um item por vez, com abas **📤 Baixa** e **📋 Inventário** (só aparecem as que o grupo tem):
+- **Buscar:** digite parte do nome, marca, modelo, nº de série, local, categoria ou o nº do item (`12` ou `#12`); toque no item.
+- **Baixa:** quantidade (botões − e +), e o destino: **chamado nº**, **patrimônio** ou **observação** (pelo menos um). **Dar baixa** grava uma saída, com as mesmas regras da saída manual (não passa do saldo). O destino fica preenchido para a próxima baixa; a lista só mostra itens com saldo.
+- **Inventário:** informe a **quantidade contada** (− e + começam no saldo do sistema); a tela mostra o ajuste que vai ser feito. **Confirmar contagem** lança a diferença como ajuste de inventário. Se a contagem confere, fica registrado "Contagem confere" (ajuste de quantidade 0, que não muda o saldo), para saber o que já foi contado. No alto, **Contados hoje: X de Y**, e a opção **Só os não contados hoje**.
+- **Modo celular:** o botão ⛶ esconde o menu do sistema e deixa só esta tela; **Menu completo**, no rodapé, volta. Para abrir direto no celular, salve o endereço do sistema com `?tela=baixa` ou `?tela=inventario` no fim (por exemplo, `.../exec?tela=baixa`): depois do login, abre só a tela rápida.
+- Permissões: os dois itens de menu são liberados em **Configuração → Permissões dos grupos**. Se as permissões de um grupo já tinham sido salvas antes, as telas rápidas vêm desmarcadas para ele: marque e salve.
 
 ## Marcas e Localizações
 
