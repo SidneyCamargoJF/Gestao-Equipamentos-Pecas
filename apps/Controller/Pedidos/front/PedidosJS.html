@@ -181,7 +181,7 @@ async function renderPedidoForm(param) {
         document.getElementById('pedidoFormTitulo').textContent = '📝 Editar pedido #' + p.id;
         pedidoItens = (p.itens || []).map(function (it) {
           return {
-            pecaId: it.pecaId, nome: it.nome, marca: it.marca, modelo: it.modelo, fornecedor: it.fornecedor,
+            pecaId: it.pecaId, nome: it.nome, marca: it.marca, modelo: it.modelo, categoria: it.categoria, fornecedor: it.fornecedor,
             saldoAtual: it.saldoAtual, estoqueMinimo: it.estoqueMinimoNoMomento, quantidade: it.quantidade, precoUnitario: it.precoUnitario
           };
         });
@@ -203,7 +203,7 @@ async function carregarOpcoesItemPedido() {
     const itens = (r && r.itens) || [];
     mapaBuscaItemPedido = {};
     const opcoes = itens.map(function (it) {
-      const rotulo = it.nome + (it.marca ? ' — ' + it.marca : '') + (it.modelo ? ' ' + it.modelo : '');
+      const rotulo = it.nome + (it.marca ? ' — ' + it.marca : '') + (it.modelo ? ' ' + it.modelo : '') + (it.categoria ? ' [' + it.categoria + ']' : '');
       mapaBuscaItemPedido[rotulo] = it;
       return rotulo;
     });
@@ -250,7 +250,7 @@ function renderizarItensPedido() {
     const alerta = !critico && temMinimo && Number(it.saldoAtual) <= Number(it.estoqueMinimo) + 5;
     const linhaClasse = critico ? ' style="background:#fef2f2;"' : (alerta ? ' style="background:#fffbeb;"' : '');
     return '<tr' + linhaClasse + '>' +
-      '<td>' + escapeHtml(it.nome) + (it.marca ? ' <small>(' + escapeHtml(it.marca) + (it.modelo ? ' ' + escapeHtml(it.modelo) : '') + ')</small>' : '') + '</td>' +
+      '<td>' + escapeHtml(it.nome) + (it.marca ? ' <small>(' + escapeHtml(it.marca) + (it.modelo ? ' ' + escapeHtml(it.modelo) : '') + ')</small>' : '') + (it.categoria ? ' <small>[' + escapeHtml(it.categoria) + ']</small>' : '') + '</td>' +
       '<td><input class="field__input" type="text" value="' + escapeHtml(it.fornecedor || '') + '" oninput="pedidoItens[' + i + '].fornecedor = this.value"></td>' +
       '<td>' + (it.saldoAtual === '' || it.saldoAtual === undefined ? '--' : it.saldoAtual) + '</td>' +
       '<td>' + (it.estoqueMinimo === '' || it.estoqueMinimo === undefined ? '--' : it.estoqueMinimo) + '</td>' +

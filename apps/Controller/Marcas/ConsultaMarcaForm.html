@@ -16,6 +16,7 @@
           <div class="tabs-nav" id="marcasLocalizacoesAbas" style="display:none;">
             <button type="button" class="tab-btn active" data-tab="marcas">🏷️ Marcas</button>
             <button type="button" class="tab-btn" data-tab="localizacoes">📍 Localizações</button>
+            <button type="button" class="tab-btn" data-tab="categorias">🗂️ Categorias</button>
           </div>
 
           <!-- ========== ABA: MARCAS ========== -->
@@ -123,6 +124,60 @@
                   </tr>
                 </thead>
                 <tbody id="tabelaBodyLocalizacao"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ========== ABA: CATEGORIAS DE PEÇA ========== -->
+          <div class="tab-panel" id="tab-categorias">
+
+            <div class="actions-bar ficha-actions-bar">
+              <h2 class="ficha-titulo">Categorias de Peça</h2>
+              <div class="ficha-botoes">
+                <button type="button" class="btn-secondary" onclick="categoriaController.limparFiltros()">Limpar</button>
+                <button type="button" class="btn-success" onclick="categoriaController.abrirModalCadastroCategoria()">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  Adicionar
+                </button>
+                <button type="button" class="btn-primary" onclick="categoriaController.consultar()">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  Consultar
+                </button>
+              </div>
+            </div>
+
+            <form autocomplete="off" onsubmit="return false;">
+              <div class="filters-primary">
+                <div class="field">
+                  <label class="field__label">Categoria</label>
+                  <div class="search-wrapper" id="categoriaWrapper">
+                    <span class="search-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                      </svg>
+                    </span>
+                    <input class="search-input" type="text" id="categoriaSearch" placeholder="Selecione a categoria..." autocomplete="off">
+                    <div class="search-dropdown" id="categoriaDropdown"></div>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <div id="resumoCategorias" style="margin-bottom:0.75rem; font-size:0.875rem; font-weight:600; color:var(--color-slate-600,#475569);"></div>
+
+            <div class="table-wrapper">
+              <table class="data-table" id="tabelaCategorias">
+                <thead>
+                  <tr>
+                    <th onclick="categoriaController.ordenar('nome')">CATEGORIA <span class="sort-arrow"></span></th>
+                    <th>AÇÕES</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaBodyCategoria"></tbody>
               </table>
             </div>
           </div>

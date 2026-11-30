@@ -12,7 +12,7 @@
   // preenchimento automático da edição (que acontece antes) não conta como
   // alteração. Ao sair (menu, Voltar, Cancelar...), se o estado mudou,
   // pergunta antes. Depois de salvar, a tela chama marcarFormularioSalvo().
-  const PAGINAS_FORMULARIO = ['chamado-form', 'contratos-form', 'equipments-form', 'fornecedor-form', 'pecas-form', 'notas-form'];
+  const PAGINAS_FORMULARIO = ['chamado-form', 'contratos-form', 'equipments-form', 'fornecedor-form', 'pecas-form', 'notas-form', 'pedido-form'];
 
   // Listas mantidas em memória pelos formulários (não são campos da tela)
   const ESTADO_EXTRA_FORMULARIO = {
@@ -26,6 +26,9 @@
     },
     'chamado-form': function () {
       return typeof equipamentosChamado !== 'undefined' ? equipamentosChamado : null;
+    },
+    'pedido-form': function () {
+      return typeof pedidoItens !== 'undefined' ? pedidoItens : null;
     }
   };
 
@@ -183,6 +186,8 @@
     if (paginaId === 'produto-fornecedor-view') renderProdutoFornecedor();
     if (paginaId === 'estoque-view') renderEstoque(param);
     if (paginaId === 'estoque-movimentos-view') renderMovimentosEstoque(param);
+    if (paginaId === 'pedidos-view') renderPedidos();
+    if (paginaId === 'pedido-form') renderPedidoForm(param);
 
     if (paginaId === 'contratos-form') renderContratosForm(param);
 

@@ -71,6 +71,19 @@
             </div>
 
             <div class="field">
+              <label class="field__label">Categoria</label>
+              <div class="search-wrapper" id="pecaCategoriaWrapper">
+                <span class="search-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                </span>
+                <input class="search-input" type="text" id="pecaCategoriaSearch" placeholder="Selecione a categoria..." autocomplete="off">
+                <div class="search-dropdown" id="pecaCategoriaDropdown"></div>
+              </div>
+            </div>
+
+            <div class="field">
               <label class="field__label" for="filtro-tipo">Tipo</label>
               <select class="field__select" id="filtro-tipo">
                 <option value="">Peças e produtos</option>
@@ -101,6 +114,7 @@
               <tr>
                 <th onclick="ordenar('nome')">NOME <span class="sort-arrow"></span></th>
                 <th style="cursor:default;">TIPO</th>
+                <th onclick="ordenar('categoria')">CATEGORIA <span class="sort-arrow"></span></th>
                 <th onclick="ordenar('marca')">MARCA <span class="sort-arrow"></span></th>
                 <th onclick="ordenar('modelo')">MODELO <span class="sort-arrow"></span></th>
                 <th onclick="ordenar('fornecedor')">FORNECEDOR <span class="sort-arrow"></span></th>

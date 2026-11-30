@@ -1,6 +1,6 @@
 let PartsTableName = 'tbl_pecas'
 let firstLineParts  = 3
-let numColumnsParts = 19
+let numColumnsParts = 20
 
 let partsIdCol = 0
 let partsNameCol  = 1
@@ -23,6 +23,10 @@ let partsDtExclusaoCol = 17
 // S -- 'peca' | 'produto' (produto adquirido do estoque); vazio = peça.
 // Coluna nova, no fim da aba.
 let partsTipoCol = 18
+// T -- categoria da peça (elétrica, hidráulica, depósito, consumo...), lista
+// aberta cadastrada em tbl_categoria_peca (ver CategoriaPecaModel.js). Não
+// confundir com partsTipoCol acima (peça x produto) -- eixos diferentes.
+let partsCategoriaCol = 19
 
 // 'produto' ou 'peca' (padrão)
 function tipoItemEstoque_(valor) {

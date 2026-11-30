@@ -99,3 +99,49 @@
         </div>
       </div>
     </div>
+
+    <!-- CATEGORIAS DE PEÇA -->
+
+    <!-- MODAL DE CADASTRO -->
+    <div class="modal-overlay" id="modalCadastroCategoria">
+      <div class="modal">
+        <h3>Nova Categoria</h3>
+        <div class="modal-actions modal-acoes-topo">
+          <button type="button" class="btn-secondary" onclick="fecharModal('modalCadastroCategoria')">Cancelar</button>
+          <button type="button" class="btn-primary" onclick="categoriaController.salvarNovaCategoria()">Salvar</button>
+        </div>
+        <div class="form-group">
+          <label for="novaCategoriaNome" class="field__label">Nome da Categoria *</label>
+          <input type="text" id="novaCategoriaNome" class="search-input" placeholder="Ex: Elétrica, Hidráulica, Depósito, Consumo..."/>
+          <span class="field__error-msg">Informe o nome da categoria.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div class="modal-overlay" id="modalEdicaoCategoria">
+      <div class="modal">
+        <h3>Editar Categoria</h3>
+        <div class="modal-actions modal-acoes-topo">
+          <button type="button" class="btn-secondary" onclick="fecharModal('modalEdicaoCategoria')" style="width:auto;">Cancelar</button>
+          <button type="button" class="btn-primary" onclick="categoriaController.executarEdicao()">Salvar</button>
+        </div>
+        <input type="hidden" id="editCategoriaId">
+        <div class="form-group">
+          <label for="editCategoriaNome" class="field__label">Nome da Categoria:</label>
+          <input type="text" id="editCategoriaNome" class="search-input" placeholder="Digite o novo nome..."/>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE EXCLUSÃO -->
+    <div class="modal-overlay" id="modalExclusaoCategoria">
+      <div class="modal">
+        <h3>Confirmar Exclusão</h3>
+        <p>Tem certeza que deseja fazer a exclusão? Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="fecharModal('modalExclusaoCategoria')" style="width:auto;">Cancelar</button>
+          <button class="btn-danger" onclick="categoriaController.executarExclusao()">Sim, Excluir</button>
+        </div>
+      </div>
+    </div>

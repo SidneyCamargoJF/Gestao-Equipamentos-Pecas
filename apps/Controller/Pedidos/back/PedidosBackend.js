@@ -38,6 +38,7 @@ function mapaPecasPedido_() {
     mapa[Number(l[partsIdCol])] = {
       id: Number(l[partsIdCol]), nome: String(l[partsNameCol] || ''), marca: String(l[partsBrandCol] || ''),
       modelo: String(l[partsModelCol] || ''), tipo: tipoItemEstoque_(l[partsTipoCol]),
+      categoria: String(l[partsCategoriaCol] || ''),
       fornecedor: String(l[partsSuplierCol] || ''), valor: l[partsValueCol] === '' ? '' : Number(l[partsValueCol]),
       desativada: String(l[partsDtExclusaoCol] || '').trim() !== ''
     };
@@ -77,7 +78,7 @@ function montarItemSugeridoPedido_(pecaId, quantidadeSugerida) {
   const saldos = saldosEstoque_()[Number(pecaId)] || { saldo: 0 };
   const params = parametrosEstoque_()[Number(pecaId)] || { minimo: '', unidade: 'UN' };
   return {
-    pecaId: p.id, nome: p.nome, marca: p.marca, modelo: p.modelo, tipo: p.tipo,
+    pecaId: p.id, nome: p.nome, marca: p.marca, modelo: p.modelo, tipo: p.tipo, categoria: p.categoria,
     fornecedor: p.fornecedor, precoUnitario: p.valor,
     saldoAtual: saldos.saldo, estoqueMinimo: params.minimo, unidade: params.unidade || 'UN',
     quantidade: quantidadeSugerida === undefined ? 1 : quantidadeSugerida
@@ -175,6 +176,7 @@ function buscarPedidoDetalhado(idInput) {
       const p = pecas[pecaId] || {};
       return {
         id: Number(i[pedidoItemIdCol]), pecaId: pecaId, nome: p.nome || ('item ' + pecaId), marca: p.marca || '', modelo: p.modelo || '',
+        categoria: p.categoria || '',
         fornecedor: String(i[pedidoItemFornecedorCol] || ''), quantidade: Number(i[pedidoItemQuantidadeCol]) || 0,
         precoUnitario: i[pedidoItemPrecoUnitCol] === '' ? '' : Number(i[pedidoItemPrecoUnitCol]),
         saldoNoMomento: i[pedidoItemSaldoMomentoCol] === '' ? '' : Number(i[pedidoItemSaldoMomentoCol]),

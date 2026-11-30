@@ -50,6 +50,7 @@ function salvarPeca(dadosPeca) {
             const dataAlteracao = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
             abaRegistroPecas.getRange(linhaReal, partsDtAlteracaoCol + 1).setValue(dataAlteracao);
             abaRegistroPecas.getRange(linhaReal, partsTipoCol + 1).setValue(tipoItemEstoque_(dadosPeca.tipo));
+            abaRegistroPecas.getRange(linhaReal, partsCategoriaCol + 1).setValue(dadosPeca.categoria || '');
 
             return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Produto atualizado" : "Peça atualizada") + " com sucesso!", id: idBuscado};
           }
@@ -87,7 +88,8 @@ function salvarPeca(dadosPeca) {
       dataHoje,
       '',                                  // data de alteração
       '',                                  // data de exclusão
-      tipoItemEstoque_(dadosPeca.tipo)     // S: peça | produto
+      tipoItemEstoque_(dadosPeca.tipo),    // S: peça | produto
+      dadosPeca.categoria || ''            // T: categoria (elétrica, hidráulica...)
     ];
 
     abaRegistroPecas.appendRow(linhaNova);
@@ -127,7 +129,8 @@ function buscarPecaPorId(id) {
           modalidade: String(linha[partsModalidadeCol] || ''),
           valor: linha[partsValueCol],
           seiNum: String(linha[partsSEINumCol] || ''),
-          tipo: tipoItemEstoque_(linha[partsTipoCol])
+          tipo: tipoItemEstoque_(linha[partsTipoCol]),
+          categoria: String(linha[partsCategoriaCol] || '')
         };
       }
     }

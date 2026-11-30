@@ -21,6 +21,7 @@ function FiltrarPecas(criterios) {
   let cFornecedorFiltro  = String(criterios.fornecedor || '').trim().toLowerCase();
   let cGarantiaFiltro    = String(criterios.garantia || '').trim().toLowerCase();
   let cTipoFiltro        = String(criterios.tipo || '').trim().toLowerCase();
+  let cCategoriaFiltro   = String(criterios.categoria || '').trim().toLowerCase();
 
   // Acionamento de garantia em andamento por item (botão da linha)
   const garantiaEmAndamento = {};
@@ -61,8 +62,10 @@ function FiltrarPecas(criterios) {
     let cGarantia    = (cGarantiaFiltro === ""    || colGarantia === cGarantiaFiltro);
     let colTipo      = tipoItemEstoque_(dados[l][partsTipoCol]);
     let cTipo        = (cTipoFiltro === ""        || colTipo === cTipoFiltro);
+    let colCategoria = String(dados[l][partsCategoriaCol] || '').trim().toLowerCase();
+    let cCategoria   = (cCategoriaFiltro === ""   || colCategoria === cCategoriaFiltro);
 
-    if (cNome && cMarca && cLocalizacao && cFornecedor && cGarantia && cTipo) {
+    if (cNome && cMarca && cLocalizacao && cFornecedor && cGarantia && cTipo && cCategoria) {
       let dtGarantiaTexto = '';
       if (dtGarantiaValida && typeof dateToString === 'function') {
         dtGarantiaTexto = dateToString(dtGarantiaData);
@@ -88,6 +91,7 @@ function FiltrarPecas(criterios) {
         sei_num: String(dados[l][partsSEINumCol] || ''),
         desativada: desativada,
         tipo: colTipo,
+        categoria: String(dados[l][partsCategoriaCol] || ''),
         // garantia vigente (data final >= hoje) e acionamento em andamento
         garantia_vigente: !!dtGarantiaValida && diasGarantia >= 0,
         garantia_aberta_id: garantiaEmAndamento[Number(dados[l][partsIdCol])] || null

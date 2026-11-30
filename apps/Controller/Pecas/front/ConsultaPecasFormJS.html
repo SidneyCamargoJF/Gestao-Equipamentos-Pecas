@@ -47,6 +47,17 @@
         }
       }
 
+      // ===== CARREGAR CATEGORIAS =====
+      async function loadCategoriasPecasConsulta() {
+        try {
+          const res = await runServerFunction("ReadCategoriasPeca");
+          if (!Array.isArray(res)) return [];
+          return res.map(line => line[1]).filter(Boolean);
+        } catch (error) {
+          return [];
+        }
+      }
+
       // ===== COMPONENTE DE BUSCA COM DROPDOWN COMPLETO AO DAR FOCO =====
       function initSearchPecas(inputId, dropdownId, wrapperId, opcoes) {
         const input = document.getElementById(inputId);
@@ -157,7 +168,7 @@
           if (span) span.textContent = '';
         });
         const ths = document.querySelectorAll('.data-table th');
-        const indices = { nome: 0, marca: 1, modelo: 2, fornecedor: 3, localizacao: 4, valor: 5, garantia: 6 };
+        const indices = { nome: 0, categoria: 2, marca: 3, modelo: 4, fornecedor: 5, localizacao: 6, valor: 7, garantia: 8 };
         const idx = indices[sortState.coluna];
         if (idx !== undefined && ths[idx]) {
           ths[idx].classList.add('sorted');
@@ -194,8 +205,9 @@
         const fornecedor = document.getElementById('pecaFornecedorSearch')?.value.trim() || '';
         const garantia = document.getElementById('filtro-garantia')?.value || '';
         const tipo = document.getElementById('filtro-tipo')?.value || '';
+        const categoria = document.getElementById('pecaCategoriaSearch')?.value.trim() || '';
 
-        const criterios = { nome, marca, localizacao, fornecedor, garantia, tipo };
+        const criterios = { nome, marca, localizacao, fornecedor, garantia, tipo, categoria };
 
         mostrarCarregandoPecas(true);
 
@@ -219,7 +231,7 @@
         if (carregando) {
           const tbody = document.getElementById('bodyPecasView');
           if (tbody) {
-            tbody.innerHTML = '<tr class="loading-row"><td colspan="11"><span class="spinner"></span>Buscando peças...</td></tr>';
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="12"><span class="spinner"></span>Buscando peças...</td></tr>';
           }
         }
       }
@@ -268,6 +280,7 @@
         const fornecedor = document.getElementById('pecaFornecedorSearch')?.value.trim().toLowerCase() || '';
         const garantia = document.getElementById('filtro-garantia')?.value || '';
         const tipo = document.getElementById('filtro-tipo')?.value || '';
+        const categoria = document.getElementById('pecaCategoriaSearch')?.value.trim().toLowerCase() || '';
 
         let listaFiltrada = pecas.filter(p => {
           if (tipo && (p.tipo || 'peca') !== tipo) return false;
@@ -276,6 +289,7 @@
           if (localizacao && !String(p.localizacao || '').toLowerCase().includes(localizacao)) return false;
           if (fornecedor && !String(p.fornecedor || '').toLowerCase().includes(fornecedor)) return false;
           if (garantia && String(p.garantia).toLowerCase() !== garantia.toLowerCase()) return false;
+          if (categoria && String(p.categoria || '').toLowerCase() !== categoria) return false;
           return true;
         });
 
@@ -291,7 +305,7 @@
         tbody.innerHTML = '';
 
         if (!lista || lista.length === 0) {
-          tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Nenhum item encontrado com os filtros informados.</td></tr>';
+          tbody.innerHTML = '<tr class="empty-row"><td colspan="12">Nenhum item encontrado com os filtros informados.</td></tr>';
           return;
         }
 
@@ -317,6 +331,7 @@
           tr.innerHTML = `
             <td>${escapeHtml(p.nome)} ${p.desativada ? '<span class="status-desativado">(Desativado)</span>' : ''}</td>
             <td>${p.tipo === 'produto' ? 'Produto' : 'Peça'}</td>
+            <td>${escapeHtml(p.categoria) || '—'}</td>
             <td>${escapeHtml(p.marca)}</td>
             <td>${escapeHtml(p.modelo)}</td>
             <td>${escapeHtml(p.fornecedor)}</td>
@@ -343,6 +358,7 @@
         if (document.getElementById('pecaFornecedorSearch')) document.getElementById('pecaFornecedorSearch').value = '';
         if (document.getElementById('filtro-garantia')) document.getElementById('filtro-garantia').value = '';
         if (document.getElementById('filtro-tipo')) document.getElementById('filtro-tipo').value = '';
+        if (document.getElementById('pecaCategoriaSearch')) document.getElementById('pecaCategoriaSearch').value = '';
 
         sortState = { coluna: null, direcao: 'asc' };
         atualizarIndicadores();
@@ -428,15 +444,17 @@
 
       // ===== INICIALIZAÇÃO ASSÍNCRONA =====
       async function inicializarPecas() {
-        const [opcoesMarca, opcoesLocalizacao, opcoesFornecedor] = await Promise.all([
+        const [opcoesMarca, opcoesLocalizacao, opcoesFornecedor, opcoesCategoria] = await Promise.all([
           loadBrandsPecasConsulta(),
           loadLocationsPecasConsulta(),
-          loadSuppliersPecasConsulta()
+          loadSuppliersPecasConsulta(),
+          loadCategoriasPecasConsulta()
         ]);
 
         initSearchPecas('pecaMarcaSearch', 'pecaMarcaDropdown', 'pecaMarcaWrapper', opcoesMarca);
         initSearchPecas('pecaLocalizacaoSearch', 'pecaLocalizacaoDropdown', 'pecaLocalizacaoWrapper', opcoesLocalizacao);
         initSearchPecas('pecaFornecedorSearch', 'pecaFornecedorDropdown', 'pecaFornecedorWrapper', opcoesFornecedor);
+        initSearchPecas('pecaCategoriaSearch', 'pecaCategoriaDropdown', 'pecaCategoriaWrapper', opcoesCategoria);
 
         const filtroNome = document.getElementById('filtro-nome');
         if (filtroNome) {

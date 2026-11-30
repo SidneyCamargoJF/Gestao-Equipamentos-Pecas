@@ -42,6 +42,20 @@
     });
   }
 
+  function loadCategoriasPeca() {
+    return new Promise((resolve) => {
+      google.script.run
+        .withSuccessHandler(res => {
+          resolve(res || []);
+        })
+        .withFailureHandler(err => {
+          console.error("❌ [loadCategoriasPeca] Erro no servidor:", err);
+          resolve([]);
+        })
+        .ReadCategoriasPeca();
+    });
+  }
+
   // ===== 2. PREENCHEDOR DE SELECTS =====
   function preencherSelect(elementId, listaBruta, labelPadrao) {
     const select = document.getElementById(elementId);
@@ -80,7 +94,8 @@
   const SELECTS_CADASTRO_RAPIDO = {
     marca: { pecas: 'marcaSelect', equipamentos: 'cadEquipMarca' },
     fornecedor: { pecas: 'fornecedorSelect', equipamentos: 'cadEquipFornecedor' },
-    localizacao: { pecas: 'localSelect', equipamentos: 'cadEquipLocalizacao' }
+    localizacao: { pecas: 'localSelect', equipamentos: 'cadEquipLocalizacao' },
+    categoria: { pecas: 'categoriaSelect' }
   };
 
   async function atualizarMarcaSelectPecas(nomeSelecionar) {
@@ -134,6 +149,45 @@
     } catch (error) {
       console.error('Erro ao cadastrar marca:', error);
       alert('Erro ao cadastrar marca.');
+    }
+  }
+
+  function abrirModalCadastroCategoria(contexto) {
+    contextoCadastroRapido = contexto || 'pecas';
+    const input = document.getElementById('novaCategoriaRapidaNome');
+    if (input) {
+      input.value = '';
+      input.classList.remove('is-invalid');
+    }
+    if (typeof exibirModal === 'function') exibirModal('modalCadastroCategoriaRapida');
+    setTimeout(() => input && input.focus(), 100);
+  }
+
+  async function salvarNovaCategoriaRapida() {
+    const input = document.getElementById('novaCategoriaRapidaNome');
+    const nome = input ? input.value.trim() : '';
+
+    if (!nome) {
+      if (input) { input.classList.add('is-invalid'); input.focus(); }
+      return;
+    }
+
+    try {
+      const resposta = await runServerFunction('cadastrarCategoriaPeca', nome);
+      if (resposta && resposta.sucesso === false) {
+        alert(resposta.mensagem);
+        return;
+      }
+      if (typeof fecharModal === 'function') fecharModal('modalCadastroCategoriaRapida');
+
+      const selectId = (SELECTS_CADASTRO_RAPIDO.categoria[contextoCadastroRapido]) || 'categoriaSelect';
+      const opcoesCategoria = await loadCategoriasPeca();
+      preencherSelect(selectId, opcoesCategoria, 'Selecione a Categoria');
+      const select = document.getElementById(selectId);
+      if (select) select.value = nome;
+    } catch (error) {
+      console.error('Erro ao cadastrar categoria:', error);
+      alert('Erro ao cadastrar categoria.');
     }
   }
 
@@ -266,7 +320,7 @@
       .cadastrarLocalizacao(nomeLocalizacao);
   }
 
-  ['novoFornecedorCnpj', 'novoFornecedorRazaoSocial', 'novoFornecedorNomeFantasia', 'novoFornecedorCidade', 'novoFornecedorEmail', 'novoFornecedorTelefoneFixo', 'novaLocalizacaoNome'].forEach(id => {
+  ['novoFornecedorCnpj', 'novoFornecedorRazaoSocial', 'novoFornecedorNomeFantasia', 'novoFornecedorCidade', 'novoFornecedorEmail', 'novoFornecedorTelefoneFixo', 'novaLocalizacaoNome', 'novaCategoriaRapidaNome'].forEach(id => {
     document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', () => el.classList.remove('is-invalid'));
@@ -289,15 +343,17 @@
     }
 
     try {
-      const [opcoesMarca, opcoesLocal, opcoesFornecedor] = await Promise.all([
+      const [opcoesMarca, opcoesLocal, opcoesFornecedor, opcoesCategoria] = await Promise.all([
         loadBrands(),
         loadLocations(),
-        loadSuppliers()
+        loadSuppliers(),
+        loadCategoriasPeca()
       ]);
 
       preencherSelect('marcaSelect', opcoesMarca, 'Selecione a Marca');
       preencherSelect('localSelect', opcoesLocal, 'Selecione a Localização');
       preencherSelect('fornecedorSelect', opcoesFornecedor.map(linha => linha[3]).filter(Boolean), 'Selecione o Fornecedor');
+      preencherSelect('categoriaSelect', opcoesCategoria, 'Selecione a Categoria');
 
     } catch (err) {
       console.error("❌ [renderCadastroPecas] Erro fatal durante a renderização:", err);
@@ -555,6 +611,9 @@
           const fornecedorSelect = document.getElementById('fornecedorSelect');
           if (fornecedorSelect) fornecedorSelect.value = peca.fornecedor || '';
 
+          const categoriaSelect = document.getElementById('categoriaSelect');
+          if (categoriaSelect) categoriaSelect.value = peca.categoria || '';
+
           resolve();
         })
         .withFailureHandler((err) => {
@@ -584,7 +643,8 @@
       modalidade: document.getElementById('modalidade')?.value || '',
       valor: desmascararValorMonetario(document.getElementById('valor')?.value),
       seiNum: document.getElementById('seiNum')?.value.trim() || '',
-      tipo: document.getElementById('tipoItemPeca')?.value || 'peca'
+      tipo: document.getElementById('tipoItemPeca')?.value || 'peca',
+      categoria: document.getElementById('categoriaSelect')?.value || ''
     };
 
     // Validações no cliente
@@ -661,6 +721,7 @@
       'marcaSelect',
       'localSelect',
       'fornecedorSelect',
+      'categoriaSelect',
       'modalidade'
     ];
 

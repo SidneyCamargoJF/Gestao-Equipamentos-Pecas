@@ -42,7 +42,7 @@
 
   async function consultarEstoque() {
     const tbody = document.getElementById('estoqueTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
     const v = id => (document.getElementById(id) || {}).value || '';
     try {
       const r = await runServerFunction('listarEstoque', { texto: v('estFiltroTexto').trim(), tipo: v('estFiltroTipo'), situacao: v('estFiltroSituacao') });
@@ -54,7 +54,7 @@
       renderTabelaEstoque();
     } catch (e) {
       console.error('Erro ao consultar o estoque:', e);
-      if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Erro ao buscar o estoque.</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Erro ao buscar o estoque.</td></tr>';
     }
   }
 
@@ -73,7 +73,7 @@
     const tbody = document.getElementById('estoqueTableBody');
     if (!tbody) return;
     if (!estoqueItens.length) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Nenhum item encontrado.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Nenhum item encontrado.</td></tr>';
       return;
     }
     tbody.innerHTML = estoqueItens.map(it => {
@@ -84,6 +84,7 @@
       <tr class="${linha}">
         <td><strong>${estEsc(it.nome)}</strong>${it.numeroSerie ? '<br><small>NS ' + estEsc(it.numeroSerie) + '</small>' : ''}</td>
         <td>${it.tipo === 'produto' ? 'Produto' : 'Peça'}</td>
+        <td>${it.categoria ? estEsc(it.categoria) : '—'}</td>
         <td>${estEsc([it.marca, it.modelo].filter(Boolean).join(' / '))}</td>
         <td class="est-num"><strong>${estQtd(it.saldo)}</strong> <small>${estEsc(it.unidade)}</small></td>
         <td class="est-num">${it.minimo === '' ? '—' : estQtd(it.minimo)}</td>

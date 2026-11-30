@@ -97,6 +97,7 @@ function listarEstoque(filtros) {
         return {
           id: id, nome: String(l[partsNameCol] || ''), tipo: tipoItemEstoque_(l[partsTipoCol]), marca: String(l[partsBrandCol] || ''),
           modelo: String(l[partsModelCol] || ''), numeroSerie: String(l[partsNSCol] || ''), localizacao: String(l[partsLocalCol] || ''),
+          categoria: String(l[partsCategoriaCol] || ''),
           saldo: s.saldo, ultimaMovimentacao: s.ultimaData, movimentado: !!saldos[id],
           minimo: p.minimo, unidade: p.unidade || 'UN', situacao: situacaoEstoque_(s.saldo, p.minimo)
         };
