@@ -95,11 +95,7 @@
   }
 
   function entrarNoSistemaUI(sessao) {
-    sessaoUsuario = sessao;
-    menusPermitidos = new Set(sessao.menus || []);
-    limparOpcoesAdmin();
-    document.body.classList.toggle('perfil-admin', sessao.grupo === 'administrador');
-    aplicarPermissoesMenu();
+    aplicarSessaoUI(sessao);
     ['loginSenha', 'primSenha', 'primConfirmacao', 'cadSenha', 'cadConfirmacao', 'redSenha', 'redConfirmacao', 'redCodigo'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
@@ -110,6 +106,48 @@
     if (typeof carregarUsuarioMenu === 'function') carregarUsuarioMenu();
     clearInterval(verificacaoSessao);
     verificacaoSessao = setInterval(conferirSessaoUI, VERIFICAR_SESSAO_MS);
+  }
+
+  // Grupo, menus e opções de administrador conforme a sessão (perfil de trabalho)
+  function aplicarSessaoUI(sessao) {
+    sessaoUsuario = sessao;
+    menusPermitidos = new Set(sessao.menus || []);
+    limparOpcoesAdmin();
+    document.body.classList.toggle('perfil-admin', sessao.grupo === 'administrador');
+    document.body.classList.toggle('perfil-reduzido', !!sessao.grupoReal && sessao.grupoReal !== sessao.grupo);
+    aplicarPermissoesMenu();
+    preencherPerfilTrabalho();
+  }
+
+  // Seletor "trabalhar como" na barra do usuário: só para administrador
+  function preencherPerfilTrabalho() {
+    const sel = document.getElementById('menuPerfilTrabalho');
+    if (!sel) return;
+    const perfis = (sessaoUsuario && sessaoUsuario.perfis) || [];
+    sel.hidden = perfis.length < 2;
+    sel.innerHTML = perfis.map(p => '<option value="' + p.grupo + '">' + (p.grupo === sessaoUsuario.grupoReal ? p.texto : 'Como ' + p.texto) + '</option>').join('');
+    if (sessaoUsuario) sel.value = sessaoUsuario.grupo;
+  }
+
+  // Administrador troca o nível com que vai trabalhar (diretor/gestor ou usuário) e volta quando quiser
+  async function trocarPerfilTrabalhoUI(grupo) {
+    const sel = document.getElementById('menuPerfilTrabalho');
+    const atual = sessaoUsuario ? sessaoUsuario.grupo : '';
+    if (sel) sel.value = atual;   // só muda depois de gravar
+    if (!grupo || grupo === atual) return;
+    const executar = async () => {
+      let r = null;
+      try { r = await runServerFunction('alterarPerfilTrabalho', grupo); } catch (e) { r = null; }
+      if (!r || !r.logado) { mostrarMensagem((r && r.mensagem) || 'Não foi possível trocar o perfil.', 'erro'); return; }
+      aplicarSessaoUI(r.sessao);
+      if (typeof carregarUsuarioMenu === 'function') carregarUsuarioMenu();
+      if (typeof trocarPagina === 'function') trocarPagina('dashboard');
+    };
+    if (typeof formularioAlterado === 'function' && formularioAlterado() && typeof confirmarSaidaSemSalvar === 'function') {
+      confirmarSaidaSemSalvar(executar);
+      return;
+    }
+    await executar();
   }
 
   // Esconde os itens do menu que o grupo não tem (e o submenu que ficar vazio)
@@ -129,7 +167,7 @@
     let r = null;
     try { r = await runServerFunction('obterSessao'); } catch (e) { return; }
     if (r && r.sucesso !== false && !r.logado) voltarParaLoginUI('Sua sessão terminou. Entre de novo.', 'info');
-    else if (r && r.logado) { menusPermitidos = new Set(r.sessao.menus || []); sessaoUsuario = r.sessao; aplicarPermissoesMenu(); }
+    else if (r && r.logado) { menusPermitidos = new Set(r.sessao.menus || []); sessaoUsuario = r.sessao; aplicarPermissoesMenu(); preencherPerfilTrabalho(); }
   }
 
   function voltarParaLoginUI(mensagem, tipo) {
@@ -137,7 +175,9 @@
     sessaoUsuario = null;
     menusPermitidos = null;
     limparOpcoesAdmin();
-    document.body.classList.remove('perfil-admin');
+    document.body.classList.remove('perfil-admin', 'perfil-reduzido');
+    const sel = document.getElementById('menuPerfilTrabalho');
+    if (sel) { sel.hidden = true; sel.innerHTML = ''; }
     document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));
     document.body.classList.add('sem-sessao');
     document.getElementById('telaLogin').hidden = false;

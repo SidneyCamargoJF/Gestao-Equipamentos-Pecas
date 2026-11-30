@@ -9,6 +9,8 @@
 //   sistema, como as migrações) e usuario. Os menus do diretor são
 //   definidos pelo administrador; os do usuário, pelo administrador ou
 //   pelo diretor (só entre os menus que o diretor tem).
+// - Perfil de trabalho: o administrador pode trabalhar como diretor ou
+//   usuário (menus e permissões daquele grupo) e voltar quando quiser.
 // - Primeiro uso: sem nenhum administrador ativo, a tela de login oferece
 //   o cadastro do administrador.
 // - Esqueci minha senha: código de 6 dígitos por e-mail, válido por 30 min.
@@ -162,7 +164,11 @@ function cacheSessao_() { return CacheService.getUserCache(); }
 
 /**
  * Usuário da sessão, conferido na planilha (desativado ou inativo perde a
- * sessão na hora): { id, usuario, nome, grupo, nivel, email, setor, lotacao } ou null.
+ * sessão na hora): { id, usuario, nome, grupo, nivel, grupoReal, email,
+ * setor, lotacao } ou null.
+ * grupo/nivel: o perfil com que a pessoa está trabalhando -- o
+ * administrador pode trabalhar como diretor ou usuário (alterarPerfilTrabalho)
+ * e aí vale tudo daquele grupo (menus e permissões). grupoReal: o do cadastro.
  */
 function sessaoAtual_() {
   let s = null;
@@ -170,10 +176,12 @@ function sessaoAtual_() {
   if (!s || !s.id) return null;
   const l = ReadUsers().find(function (x) { return Number(x[userIdCol]) === Number(s.id); });
   if (!l || !usuarioLinhaAtivo_(l)) { try { cacheSessao_().remove('sessao'); } catch (e) { /* ignora */ } return null; }
-  const grupo = grupoUsuarioLinha_(l);
+  const grupoReal = grupoUsuarioLinha_(l);
+  const perfil = String(s.perfil || '');
+  const grupo = grupoReal === 'administrador' && GRUPOS_USUARIO[perfil] ? perfil : grupoReal;
   return {
     id: Number(l[userIdCol]), usuario: String(l[userUsuarioCol] || '').trim(), nome: String(l[userNomeCol] || '').trim() || String(l[userUsuarioCol] || ''),
-    grupo: grupo, nivel: GRUPOS_USUARIO[grupo], email: emailUsuarioLinha_(l),
+    grupo: grupo, nivel: GRUPOS_USUARIO[grupo], grupoReal: grupoReal, email: emailUsuarioLinha_(l),
     setor: String(l[userSetorCol] || '').trim(), lotacao: String(l[userLotacao] || '').trim(), telefone: String(l[userTelefoneCol] || '').trim()
   };
 }
@@ -183,8 +191,11 @@ function nivelUsuarioLogado_() {
   return s ? s.nivel : 0;
 }
 
-function gravarSessao_(id) {
-  cacheSessao_().put('sessao', JSON.stringify({ id: Number(id), criada: Date.now() }), SESSAO_SEGUNDOS);
+/** perfil: grupo com que o administrador está trabalhando ('' = o próprio). */
+function gravarSessao_(id, perfil) {
+  const dados = { id: Number(id), criada: Date.now() };
+  if (perfil) dados.perfil = perfil;
+  cacheSessao_().put('sessao', JSON.stringify(dados), SESSAO_SEGUNDOS);
 }
 
 /** Estado para a tela: logado (com grupo e menus liberados) ou não (e se é o primeiro uso). */
@@ -192,8 +203,32 @@ function obterSessao() {
   try {
     const s = sessaoAtual_();
     if (!s) return { sucesso: true, logado: false, primeiroUso: !existeAdministradorAtivo_() };
-    gravarSessao_(s.id);   // renova as 6 horas
-    return { sucesso: true, logado: true, sessao: Object.assign({}, s, { grupoTexto: NOMES_GRUPOS[s.grupo], menus: menusDoGrupo_(s.grupo) }) };
+    gravarSessao_(s.id, s.grupo !== s.grupoReal ? s.grupo : '');   // renova as 6 horas (mantém o perfil de trabalho)
+    return { sucesso: true, logado: true, sessao: Object.assign({}, s, {
+      grupoTexto: NOMES_GRUPOS[s.grupo], grupoRealTexto: NOMES_GRUPOS[s.grupoReal], menus: menusDoGrupo_(s.grupo),
+      // perfis em que pode trabalhar (só o administrador troca)
+      perfis: s.grupoReal === 'administrador'
+        ? Object.keys(GRUPOS_USUARIO).map(function (g) { return { grupo: g, texto: NOMES_GRUPOS[g] }; })
+        : []
+    }) };
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
+/**
+ * Administrador escolhe o nível com que vai trabalhar (administrador,
+ * diretor ou usuário) sem sair do sistema. Vale até sair ou trocar de novo.
+ */
+function alterarPerfilTrabalho(grupo) {
+  try {
+    const s = sessaoAtual_();
+    if (!s) return { sucesso: false, mensagem: 'Sua sessão terminou. Entre de novo.' };
+    if (s.grupoReal !== 'administrador') return { sucesso: false, mensagem: 'Somente administradores podem trocar o perfil de trabalho.' };
+    const g = String(grupo || '').toLowerCase();
+    if (!GRUPOS_USUARIO[g]) return { sucesso: false, mensagem: 'Perfil inválido.' };
+    gravarSessao_(s.id, g === 'administrador' ? '' : g);
+    return Object.assign(obterSessao(), { mensagem: 'Você está trabalhando como ' + NOMES_GRUPOS[g] + '.' });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }

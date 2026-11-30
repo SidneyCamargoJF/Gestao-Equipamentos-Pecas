@@ -377,6 +377,7 @@ O sistema abre na **tela de login** (usuário e senha); o resto só aparece depo
 
 - Quem libera um usuário (administrador ou diretor) escolhe o grupo, **nunca acima do próprio**, e não mexe em quem está acima nem no próprio acesso.
 - Gerar preventivas: administrador e diretor.
+- **Perfil de trabalho (administrador):** na barra do usuário, ao lado do nome, o administrador escolhe com que nível vai trabalhar: **Administrador**, **Como Diretor** (gestor) ou **Como Usuário**. Valem os menus e as permissões daquele grupo (por exemplo, como Diretor não vê Migrações nem "Mostrar excluídos"), e o seletor fica em amarelo para lembrar. Para voltar, escolha **Administrador** no mesmo seletor; ao sair do sistema, volta sozinho. Diretores e usuários não têm o seletor.
 - Usuários que já existiam: quem está na propriedade `ADMINS` é **Administrador**; os demais, **Usuário** (todos ativos). Veja o documento [07](07-implantacao-e-operacao.md).
 
 ### Configuração → Permissões dos grupos

@@ -177,6 +177,8 @@
         <span class="menu-user-nome" id="menuUsuarioNome">Carregando...</span>
         <span class="menu-user-setor" id="menuUsuarioSetor"></span>
       </div>
+      <!-- perfil de trabalho: só para administrador (LoginJS: trocarPerfilTrabalhoUI) -->
+      <select id="menuPerfilTrabalho" class="menu-user-perfil" title="Perfil com que você está trabalhando" hidden onchange="trocarPerfilTrabalhoUI(this.value)"></select>
       <div class="avatar" id="menuUsuarioAvatar">…</div>
       <button type="button" class="menu-user-sair" id="menuUsuarioSair" title="Sair do sistema" onclick="sairDoSistemaUI()">Sair</button>
     </div>
