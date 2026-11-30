@@ -32,7 +32,6 @@ apps/
   01-Model/                                      acesso à planilha: constantes de colunas e Read*()
     Model.js                                     ReadSheet, ReadSheetSeExistir, FindContext...
     01-SheetModel.js                             classe base SheetModel (usada por EquipmentsModel)
-    02-SheetModel.js                             SheetModel2 (versão nova, em desenvolvimento)
     <Entidade>Model.js                           um arquivo por aba
   Controller/<Modulo>/
     back/*.js                                    funções de servidor do módulo
@@ -54,7 +53,7 @@ xOld-Apps/                                       código antigo, não usado
 | | `ConsultaChamadoBackend.js` | `filtrarChamados`, `buscarChamadoDetalhado`, `alterarStatusChamado`, `desativarChamado`, `reativarChamado`, anotações |
 | | `ChamadoContratoBackend.js` | `buscarContratoVigentePorEquipamento`, `calcularPrazosChamado`, `avaliarAtrasoChamado`, `listarEquipamentosPorLocalizacao`, `verificarPatrimonioChamado`, `listarContratosParaFiltro` |
 | | `ChamadoChecklistBackend.js` | `buscarChecklistChamado`, `salvarChecklistChamado`, `contarPendentesChecklistChamado`, `abrirCorretivaItemChecklist` |
-| | `PreventivasBackend.js` | `gerarPreventivasDoMes`, `gerarPreventivasDoMesManual`, `instalarGatilhoPreventivas`, `usuarioEhAdmin` |
+| | `PreventivasBackend.js` | `gerarPreventivasDoMes`, `gerarPreventivasDoMesManual`, `gerarPreventivasPeriodoManual`, `instalarGatilhoPreventivas`, `usuarioEhAdmin` |
 | | `MigracaoChamadosBackend.js` | `preencherCamposNovosChamados` (rotina de uso único) |
 | Contratos | `CadastroContratoBackend.js` | `salvarContratoBackend`, `buscarContratoParaEdicao`, `salvar{Equipamentos,Servicos,Produtos,Checklist,Sla}Contrato`, `proximoIdTabela` |
 | | `ConsultaContratoBackend.js` | `filtrarContratos`, `desativarContrato`, `reativarContrato` |

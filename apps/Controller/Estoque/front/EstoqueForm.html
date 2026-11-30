@@ -81,7 +81,7 @@
           <h1>📜 Movimentações de estoque</h1>
           <div class="nf-cabecalho-botoes">
             <button type="button" class="btn-secondary" onclick="limparFiltrosMovimentosEstoque()">Limpar</button>
-            <button type="button" class="btn-secondary" title="Refaz as entradas de estoque de todas as notas fiscais" onclick="sincronizarEntradasNotasUI()">↻ Atualizar entradas das notas</button>
+            <button type="button" class="btn-secondary" title="Refaz as entradas de estoque das notas fiscais (por período, nº da nota ou item)" onclick="sincronizarEntradasNotasUI()">↻ Atualizar entradas das notas</button>
             <button type="button" class="btn-success" onclick="abrirMovimentoEstoqueUI('saida')">+ Movimentação</button>
             <button type="button" class="btn-primary" onclick="consultarMovimentosEstoque()">Consultar</button>
           </div>
@@ -125,7 +125,7 @@
             <label class="field__label" for="estMovFiltroTexto">Busca</label>
             <input class="field__input" type="text" id="estMovFiltroTexto" placeholder="Documento, observação...">
           </div>
-          <label class="nf-filtro-check"><input type="checkbox" id="estMovFiltroEstornados"> Mostrar estornadas</label>
+          <label class="nf-filtro-check"><input type="checkbox" id="estMovFiltroEstornados"> Mostrar excluídas</label>
           <button type="submit" style="display:none;"></button>
         </form>
 

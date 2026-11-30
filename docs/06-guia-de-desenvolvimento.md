@@ -24,7 +24,12 @@ Regras que todo código novo deve seguir. Antes de mudar qualquer coisa, leia o 
 - **Modais de formulário:** os botões (Cancelar / Salvar / Enviar...) ficam no **topo**, logo abaixo do título, num `<div class="modal-actions modal-acoes-topo">` (faixa separada dos campos). Modais só de confirmação ou aviso mantêm os botões embaixo do texto.
 - **Mensagens:** use `mostrarMensagem(texto, tipo)` (`apps/Modal/ModalJS.html`); `tipo` é `sucesso`, `erro`, `aviso` ou `info`. Abre o modal `#modalMensagem`, enfileira mensagens seguidas e devolve uma Promise resolvida quando a pessoa fecha.
   - `alert()` é redirecionado para esse modal, com o tipo deduzido do texto. Diferente do alert do navegador, ele **não bloqueia**: o código depois dele continua rodando.
-  - O alert original fica em `window.alertNativo`. O `confirm()` continua sendo o do navegador.
+  - O alert original fica em `window.alertNativo`.
+- **Login e permissões:** `apps/Controller/Login`. No servidor, `sessaoAtual_()` devolve o usuário logado (com `grupo` e `nivel`: administrador 3, diretor 2, usuário 1) e `nivelUsuarioLogado_()` serve para conferir a permissão de uma ação. Um menu novo entra em `MENUS_SISTEMA` (LoginBackend) e, se abrir uma página nova, em `MENU_DA_PAGINA` (LoginJS).
+- **Confirmações e perguntas:** não use `confirm()` nem `prompt()` do navegador. Use `await confirmarModal(texto, { titulo, confirmar, cancelar })` (devolve `true`/`false`) e `await pedirTextoModal(texto, { titulo, confirmar, rotulo, valor, obrigatorio })` (devolve o texto ou `null`), em `apps/Modal/ModalJS.html`.
+- **Sair sem salvar em modais:** chame `marcarEstadoModal(id)` depois de abrir e preencher o modal e use `fecharModalComAviso(id)` no ✕ e no Cancelar; com alteração, aparece o mesmo aviso das páginas de cadastro (`js/IndexSPAJS.html`). Ao salvar, feche com `fecharModal(id)`.
+- **Busca nas caixas de seleção:** `apps/Helper/SelectBuscaJS.html` abre um painel com busca no clique de todo `<select>` com 8 opções ou mais. O select continua sendo o controle real (a escolha dispara `input` e `change`). `data-busca` força e `data-sem-busca` desliga.
+- **Paginação das consultas:** `apps/Helper/PaginacaoJS.html`; para uma lista nova, inclua o id do corpo (tbody/`.gtable-body`) em `PAGINACAO_LISTAS`.
 - **Arquivos de template:** os `*JS.html` envolvem o código em `<script>`. Os `*CSS.html` contêm CSS puro, sem `<style>`.
 
 ## Planilha
@@ -55,7 +60,6 @@ Antes de mexer em colunas, confira qual convenção o arquivo usa.
 
 ## Armadilhas conhecidas
 
-- **Classes duplicadas:** `01-SheetModel.js` declara `class SheetModel` e `02-SheetModel.js` declara `class SheetModel2`. Os métodos estáticos de `SheetModel2` (`registerModel`, `getModel`, `readById`, `readContext`) ainda usam `SheetModel.modelsRegistry`, que não existe em `SheetModel`, e falham se forem chamados.
 - **Numeração no `SheetModel`:** a classe base trabalha com colunas 1-based. Subclasses com constantes 0-based (caso do `EquipmentsModel`) precisam ligar `this.colunasBaseZero = true` no construtor. A classe base converte com `colunaPlanilha(col)` ao filtrar os excluídos e ao gravar a exclusão. Sem isso, ela confere a coluna errada: no `EquipmentsModel`, conferia a R (data de alteração) no lugar da S (data de exclusão).
 - **Arquivos fora do servidor:** o `clasp push` envia **todo** `.js`/`.html` da pasta. Arquivos auxiliares locais (scripts Node, backups) precisam ir para o `.claspignore` ou sair da pasta.
 - **Ordem dos `include()`:** em `index.html`, uma função de cliente declarada depois sobrescreve a homônima declarada antes.
