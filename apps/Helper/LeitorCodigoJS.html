@@ -1,0 +1,196 @@
+<script>
+  // =====================================================
+  // LEITOR DE QR CODE / CÓDIGO DE BARRAS pela câmera
+  //   const codigo = await lerCodigoCamera();   // texto lido ou null (cancelou)
+  // Modal #modalLeitorCodigo (apps/Modal/Modal.html), CSS em
+  // apps/Helper/LeitorCodigoCSS.
+  // - Câmera ao vivo (getUserMedia, câmera traseira); lê sozinho a cada
+  //   ~0,3 s. Se o navegador não liberar a câmera, o modal oferece
+  //   "Tirar foto do código" (abre a câmera do celular e lê a foto).
+  // - Decodificador: o do próprio navegador (BarcodeDetector, Chrome no
+  //   Android) ou, sem ele (iPhone), a biblioteca ZXing, carregada do
+  //   servidor só na primeira leitura (bibliotecaLeitorCodigo).
+  // =====================================================
+
+  const LEITOR_FORMATOS = ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'upc_a', 'upc_e', 'itf', 'codabar', 'data_matrix'];
+  const LEITOR_INTERVALO_MS = 300;
+  let leitorResolver = null;
+  let leitorStream = null;
+  let leitorTimer = null;
+  let leitorOcupado = false;
+  let leitorDetector = null;      // BarcodeDetector do navegador
+  let leitorZX = null;            // ZXing.MultiFormatReader
+  let leitorZXingPromessa = null;
+  let leitorCanvas = null;
+
+  function leitorStatus(texto, tipo) {
+    const el = document.getElementById('leitorStatus');
+    if (!el) return;
+    el.textContent = texto || '';
+    el.className = 'leitor-status' + (tipo ? ' leitor-status--' + tipo : '');
+  }
+
+  // Abre o modal e devolve o código lido (string) ou null se cancelar
+  function lerCodigoCamera() {
+    if (leitorResolver) terminarLeitor(null);
+    const foto = document.getElementById('leitorFoto');
+    if (foto) foto.value = '';
+    const box = document.getElementById('leitorVideoBox');
+    if (box) box.hidden = false;
+    leitorStatus('Abrindo a câmera...');
+    exibirModal('modalLeitorCodigo');
+    const promessa = new Promise(resolve => { leitorResolver = resolve; });
+    iniciarCameraLeitor();
+    return promessa;
+  }
+
+  function cancelarLeitorCodigo() { terminarLeitor(null); }
+
+  function terminarLeitor(valor) {
+    clearInterval(leitorTimer); leitorTimer = null;
+    if (leitorStream) { leitorStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* ignora */ } }); leitorStream = null; }
+    const video = document.getElementById('leitorVideo');
+    if (video) { try { video.pause(); } catch (e) { /* ignora */ } video.srcObject = null; }
+    fecharModal('modalLeitorCodigo');
+    const r = leitorResolver;
+    leitorResolver = null;
+    if (r) r(valor === undefined ? null : valor);
+  }
+
+  async function iniciarCameraLeitor() {
+    const video = document.getElementById('leitorVideo');
+    const box = document.getElementById('leitorVideoBox');
+    const semCamera = (msg) => {
+      if (box) box.hidden = true;
+      leitorStatus(msg || 'Não foi possível abrir a câmera aqui. Toque em "Tirar foto do código".', 'aviso');
+    };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !video) { semCamera(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (!leitorResolver) { stream.getTracks().forEach(t => t.stop()); return; }   // cancelou enquanto abria
+      leitorStream = stream;
+      video.setAttribute('playsinline', ''); video.muted = true;
+      video.srcObject = stream;
+      await video.play();
+      await prepararDecodificadorLeitor();
+      if (!leitorResolver) return;
+      leitorStatus('Aponte a câmera para o QR Code ou o código de barras.');
+      leitorTimer = setInterval(lerQuadroLeitor, LEITOR_INTERVALO_MS);
+    } catch (e) {
+      console.warn('Leitor: câmera indisponível', e);
+      if (leitorStream) { leitorStream.getTracks().forEach(t => t.stop()); leitorStream = null; }
+      const negou = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      semCamera(negou ? 'A câmera não foi liberada. Toque em "Tirar foto do código" (ou libere a câmera para este site).' : undefined);
+    }
+  }
+
+  async function lerQuadroLeitor() {
+    const modal = document.getElementById('modalLeitorCodigo');
+    // fechado por fora (Esc, clique no fundo): para a câmera
+    if (!modal || !modal.classList.contains('aberto')) { terminarLeitor(null); return; }
+    const video = document.getElementById('leitorVideo');
+    if (leitorOcupado || !video || video.readyState < 2) return;
+    leitorOcupado = true;
+    try {
+      const texto = await decodificarImagemLeitor(video, video.videoWidth, video.videoHeight);
+      if (texto && leitorResolver) {
+        if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) { /* ignora */ } }
+        terminarLeitor(texto);
+      }
+    } finally {
+      leitorOcupado = false;
+    }
+  }
+
+  // "Tirar foto do código": lê a imagem escolhida/fotografada
+  async function lerCodigoDaFoto(input) {
+    const arq = input && input.files && input.files[0];
+    if (!arq) return;
+    leitorStatus('Lendo a foto...');
+    const url = URL.createObjectURL(arq);
+    try {
+      const img = new Image();
+      img.src = url;
+      await (img.decode ? img.decode() : new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; }));
+      await prepararDecodificadorLeitor();
+      const texto = await decodificarImagemLeitor(img, img.naturalWidth, img.naturalHeight);
+      if (texto) { terminarLeitor(texto); return; }
+      leitorStatus('Não encontrei código na foto. Tente de novo: mais perto, com luz e o código reto.', 'aviso');
+    } catch (e) {
+      console.warn('Leitor: erro na foto', e);
+      leitorStatus('Não foi possível ler a foto. Tente de novo.', 'aviso');
+    } finally {
+      URL.revokeObjectURL(url);
+      input.value = '';
+    }
+  }
+
+  // Decodificador do navegador (BarcodeDetector) ou ZXing
+  async function prepararDecodificadorLeitor() {
+    if (leitorDetector || leitorZX) return;
+    if ('BarcodeDetector' in window) {
+      try {
+        const suportados = await window.BarcodeDetector.getSupportedFormats();
+        const formatos = LEITOR_FORMATOS.filter(f => suportados.indexOf(f) !== -1);
+        if (formatos.length) { leitorDetector = new window.BarcodeDetector({ formats: formatos }); return; }
+      } catch (e) { /* usa a ZXing */ }
+    }
+    await carregarZXingLeitor();
+    const Z = window.ZXing;
+    const dicas = new Map();
+    dicas.set(Z.DecodeHintType.TRY_HARDER, true);
+    dicas.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128,
+      Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.CODE_93, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.ITF, Z.BarcodeFormat.CODABAR, Z.BarcodeFormat.DATA_MATRIX]);
+    leitorZX = new Z.MultiFormatReader();
+    leitorZX.setHints(dicas);
+  }
+
+  // A biblioteca vem do servidor (cópia no projeto) só na primeira vez
+  function carregarZXingLeitor() {
+    if (window.ZXing) return Promise.resolve();
+    if (!leitorZXingPromessa) {
+      leitorZXingPromessa = (async () => {
+        leitorStatus('Preparando o leitor...');
+        const html = await runServerFunction('bibliotecaLeitorCodigo');
+        const m = String(html || '').match(/<script>([\s\S]*)<\/script>/);
+        if (!m) throw new Error('Biblioteca do leitor não encontrada.');
+        const s = document.createElement('script');
+        s.text = m[1];
+        document.head.appendChild(s);
+        if (!window.ZXing) throw new Error('Biblioteca do leitor não carregou.');
+      })().catch(e => { leitorZXingPromessa = null; throw e; });
+    }
+    return leitorZXingPromessa;
+  }
+
+  // fonte: <video> ou <img>. Devolve o texto lido ou null.
+  async function decodificarImagemLeitor(fonte, largura, altura) {
+    if (!largura || !altura) return null;
+    if (leitorDetector) {
+      try {
+        const r = await leitorDetector.detect(fonte);
+        return r && r.length ? String(r[0].rawValue || '') || null : null;
+      } catch (e) { return null; }
+    }
+    if (!leitorZX) return null;
+    // foto grande: reduz (mais rápido); se não achar, tenta no tamanho maior
+    for (const max of [1280, 2000]) {
+      const escala = Math.min(1, max / Math.max(largura, altura));
+      if (!leitorCanvas) leitorCanvas = document.createElement('canvas');
+      leitorCanvas.width = Math.round(largura * escala);
+      leitorCanvas.height = Math.round(altura * escala);
+      const ctx = leitorCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(fonte, 0, 0, leitorCanvas.width, leitorCanvas.height);
+      try {
+        const Z = window.ZXing;
+        const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(leitorCanvas)));
+        return leitorZX.decodeWithState(bitmap).getText();
+      } catch (e) {
+        if (escala === 1) break;   // já estava no tamanho real
+      } finally {
+        try { leitorZX.reset(); } catch (e) { /* ignora */ }
+      }
+    }
+    return null;
+  }
+</script>

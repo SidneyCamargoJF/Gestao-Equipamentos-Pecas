@@ -13,6 +13,13 @@ function salvarPeca(dadosPeca) {
       return { sucesso: false, mensagem: "O campo 'Nome da Peça' é obrigatório." };
     }
 
+    // código de barras / QR: sem espaços nas pontas e sem repetir em outro item ativo
+    const codigoBarras = String(dadosPeca.codigoBarras || '').trim();
+    const repetido = codigoBarrasEmUso_(codigoBarras, dadosPeca.id);
+    if (repetido) {
+      return { sucesso: false, mensagem: "O código de barras " + codigoBarras + " já está no item nº " + repetido.id + " (" + repetido.nome + ")." };
+    }
+
     if (dadosPeca.id) {
       const idBuscado = Number(dadosPeca.id)
       const ultimaLinha = abaRegistroPecas.getLastRow();
@@ -51,6 +58,7 @@ function salvarPeca(dadosPeca) {
             abaRegistroPecas.getRange(linhaReal, partsDtAlteracaoCol + 1).setValue(dataAlteracao);
             abaRegistroPecas.getRange(linhaReal, partsTipoCol + 1).setValue(tipoItemEstoque_(dadosPeca.tipo));
             abaRegistroPecas.getRange(linhaReal, partsCategoriaCol + 1).setValue(dadosPeca.categoria || '');
+            abaRegistroPecas.getRange(linhaReal, partsCodigoBarrasCol + 1).setValue(codigoBarras);
 
             return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Produto atualizado" : "Peça atualizada") + " com sucesso!", id: idBuscado};
           }
@@ -89,7 +97,8 @@ function salvarPeca(dadosPeca) {
       '',                                  // data de alteração
       '',                                  // data de exclusão
       tipoItemEstoque_(dadosPeca.tipo),    // S: peça | produto
-      dadosPeca.categoria || ''            // T: categoria (elétrica, hidráulica...)
+      dadosPeca.categoria || '',           // T: categoria (elétrica, hidráulica...)
+      codigoBarras                         // U: código de barras / QR
     ];
 
     abaRegistroPecas.appendRow(linhaNova);
@@ -130,7 +139,8 @@ function buscarPecaPorId(id) {
           valor: linha[partsValueCol],
           seiNum: String(linha[partsSEINumCol] || ''),
           tipo: tipoItemEstoque_(linha[partsTipoCol]),
-          categoria: String(linha[partsCategoriaCol] || '')
+          categoria: String(linha[partsCategoriaCol] || ''),
+          codigoBarras: String(linha[partsCodigoBarrasCol] || '')
         };
       }
     }
@@ -140,6 +150,20 @@ function buscarPecaPorId(id) {
     Logger.log("Erro ao buscar peça por ID: " + e.message);
     return null;
   }
+}
+
+/**
+ * Item ativo (outro que não idIgnorar) que já usa o código de barras:
+ * { id, nome } ou null. Sem diferenciar maiúsculas.
+ */
+function codigoBarrasEmUso_(codigo, idIgnorar) {
+  const c = String(codigo || '').trim().toLowerCase();
+  if (!c) return null;
+  const l = ReadParts().find(function (x) {
+    return Number(x[partsIdCol]) !== Number(idIgnorar || 0) && !String(x[partsDtExclusaoCol] || '').trim() &&
+      String(x[partsCodigoBarrasCol] || '').trim().toLowerCase() === c;
+  });
+  return l ? { id: Number(l[partsIdCol]), nome: String(l[partsNameCol] || '') } : null;
 }
 
 /**

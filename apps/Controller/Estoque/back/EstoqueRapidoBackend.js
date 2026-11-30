@@ -45,6 +45,7 @@ function listarEstoqueRapido(tela) {
         return {
           id: id, nome: String(l[partsNameCol] || ''), marca: String(l[partsBrandCol] || ''), modelo: String(l[partsModelCol] || ''),
           numeroSerie: String(l[partsNSCol] || ''), localizacao: String(l[partsLocalCol] || ''), categoria: String(l[partsCategoriaCol] || ''),
+          codigoBarras: String(l[partsCodigoBarrasCol] || '').trim(),
           saldo: (saldos[id] || { saldo: 0 }).saldo, unidade: (params[id] && params[id].unidade) || 'UN',
           contadoEm: contagem[id] ? contagem[id].data : ''
         };

@@ -34,6 +34,7 @@ O cadastro **Cadastros → Peças e Produtos** guarda peças e produtos adquirid
 
 **Campos:**
 - tipo, nome, marca, modelo, capacidade e número de série;
+- **código de barras / QR**: o código da embalagem (EAN) ou de uma etiqueta colada no item. É o que a câmera lê na Baixa rápida e no Inventário rápido. Não pode repetir em outro item ativo;
 - local e fornecedor;
 - nota fiscal (número e data) e garantia (prazo e data final);
 - modalidade, valor e processo SEI.
@@ -136,7 +137,9 @@ Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida
 - Entradas de nota fiscal mostram "pela nota": altere ou desative a nota em Compras.
 
 **Baixa rápida e Inventário rápido (celular):** são duas telas separadas, cada uma com o seu menu: **Estoque → Baixa rápida (celular)** e **Estoque → Inventário rápido (celular)**. Telas mínimas, um item por vez:
-- **Buscar:** digite parte do nome, marca, modelo, nº de série, local, categoria ou o nº do item (`12` ou `#12`); toque no item.
+- **Buscar:** digite parte do nome, marca, modelo, nº de série, local, categoria, código de barras ou o nº do item (`12` ou `#12`); toque no item.
+- **Ler código (📷):** o botão ao lado da busca abre a câmera e lê **QR Code** ou **código de barras** (EAN-13, EAN-8, UPC, Code 128, Code 39, ITF, Codabar, Data Matrix). Se o código lido for o de um item (pelo **código de barras** do cadastro, pelo **nº de série** ou pelo **nº do item** — também num QR com `peca=12` ou `item:12`), o item já abre; se não, o código fica na busca. Se o navegador não liberar a câmera ao vivo, toque em **📸 Tirar foto do código**: abre a câmera do celular e o sistema lê a foto. **Cancelar** fecha e desliga a câmera.
+- **Leitor de código de barras (USB ou Bluetooth):** com o cursor na busca, leia o código; o leitor digita e dá Enter, e o item abre sozinho. O Enter também abre o item quando a busca por texto tem um só resultado.
 - **Baixa rápida:** quantidade (botões − e +), e o destino: **chamado nº**, **patrimônio** ou **observação** (pelo menos um). **Dar baixa** grava uma saída, com as mesmas regras da saída manual (não passa do saldo). O destino fica preenchido para a próxima baixa; a lista só mostra itens com saldo.
 - **Inventário rápido:** informe a **quantidade contada** (− e + começam no saldo do sistema); a tela mostra o ajuste que vai ser feito. **Confirmar contagem** lança a diferença como ajuste de inventário. Se a contagem confere, fica registrado "Contagem confere" (ajuste de quantidade 0, que não muda o saldo), para saber o que já foi contado. No alto, **Contados hoje: X de Y**, e a opção **Só os não contados hoje**.
 - **Modo celular:** o botão ⛶ esconde o menu do sistema e deixa só esta tela; **Menu completo**, no rodapé, volta. Para abrir direto no celular, salve o endereço do sistema com `?tela=baixa` ou `?tela=inventario` no fim (por exemplo, `.../exec?tela=baixa`): depois do login, abre só aquela tela.

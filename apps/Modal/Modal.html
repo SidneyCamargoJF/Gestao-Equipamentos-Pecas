@@ -760,6 +760,25 @@
       </div>
     </div>
 
+    <!-- LEITOR DE QR CODE / CÓDIGO DE BARRAS (câmera) -- ver lerCodigoCamera em apps/Helper/LeitorCodigoJS -->
+    <div class="modal-overlay" id="modalLeitorCodigo" role="dialog" aria-modal="true" aria-labelledby="modalLeitorCodigoTitulo">
+      <div class="modal leitor-modal">
+        <div class="leitor-cabecalho">
+          <h3 id="modalLeitorCodigoTitulo">📷 Ler código</h3>
+          <button type="button" class="btn-secondary" onclick="cancelarLeitorCodigo()">Cancelar</button>
+        </div>
+        <div class="leitor-video-box" id="leitorVideoBox">
+          <video id="leitorVideo" playsinline muted autoplay></video>
+          <div class="leitor-mira" aria-hidden="true"></div>
+        </div>
+        <p class="leitor-status" id="leitorStatus" role="status"></p>
+        <label class="btn-primary leitor-foto">
+          📸 Tirar foto do código
+          <input type="file" id="leitorFoto" accept="image/*" capture="environment" onchange="lerCodigoDaFoto(this)">
+        </label>
+      </div>
+    </div>
+
     <!-- MODAL DE MENSAGEM (substitui o alert do navegador -- ver mostrarMensagem em ModalJS) -->
     <div class="modal-overlay" id="modalMensagem" role="alertdialog" aria-modal="true" aria-labelledby="modalMensagemTitulo">
       <div class="modal modal-mensagem">

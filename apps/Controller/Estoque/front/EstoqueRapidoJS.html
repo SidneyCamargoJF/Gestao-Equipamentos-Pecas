@@ -74,9 +74,10 @@
 
   function erContadoHoje(it) { return !!erHoje && it.contadoEm === erHoje; }
 
+  // filtra e mostra a lista; devolve os itens achados
   function filtrarEstoqueRapido() {
     const lista = erEl('Lista');
-    if (!lista) return;
+    if (!lista) return [];
     const inventario = erTela === 'inventario';
     const texto = erSemAcento((erEl('Busca') || {}).value || '').trim();
     const termos = texto.split(/\s+/).filter(Boolean);
@@ -87,7 +88,7 @@
       if (soPendentes && erContadoHoje(it)) return false;
       if (!termos.length) return true;
       if (numero !== null && it.id === numero) return true;
-      const alvo = erSemAcento([it.nome, it.marca, it.modelo, it.numeroSerie, it.localizacao, it.categoria].join(' '));
+      const alvo = erSemAcento([it.nome, it.marca, it.modelo, it.numeroSerie, it.localizacao, it.categoria, it.codigoBarras].join(' '));
       return termos.every(t => alvo.indexOf(t) !== -1);
     });
     if (numero !== null) achados.sort((a, b) => (b.id === numero) - (a.id === numero));
@@ -97,7 +98,7 @@
 
     if (!achados.length) {
       lista.innerHTML = '<div class="er-vazio">' + (erItens.length ? 'Nenhum item encontrado.' : (inventario ? 'Nenhum item cadastrado.' : 'Nenhum item com saldo.')) + '</div>';
-      return;
+      return achados;
     }
     const mais = achados.length - ER_MAX_LISTA;
     lista.innerHTML = achados.slice(0, ER_MAX_LISTA).map(it => {
@@ -108,6 +109,54 @@
         '<div class="er-linha-detalhe">' + erEsc(detalhe || ('nº ' + it.id)) + '</div>' + contado + '</span>' +
         '<span class="er-linha-saldo">' + erNum(it.saldo) + ' <small>' + erEsc(it.unidade) + '</small></span></button>';
     }).join('') + (mais > 0 ? '<div class="er-vazio">+ ' + mais + ' item(ns). Digite mais para filtrar.</div>' : '');
+    return achados;
+  }
+
+  // ----- leitura de código (câmera, ou leitor USB/Bluetooth que "digita" o código e dá Enter)
+
+  // Item pelo código lido. Ordem: código de barras do cadastro, nº de série,
+  // nº do item ("12", "#12" ou um QR com "peca=12" / "item:12"). Só devolve
+  // se achar um único item; senão, null.
+  function itemPorCodigoEstoqueRapido(codigo) {
+    const c = String(codigo || '').trim().toLowerCase();
+    if (!c) return null;
+    const unico = lista => (lista.length === 1 ? lista[0] : null);
+    const porCodigo = erItens.filter(it => String(it.codigoBarras || '').trim().toLowerCase() === c);
+    if (porCodigo.length) return unico(porCodigo);
+    const porSerie = erItens.filter(it => String(it.numeroSerie || '').trim().toLowerCase() === c);
+    if (porSerie.length) return unico(porSerie);
+    const m = c.match(/^#?(\d{1,9})$/) || c.match(/(?:peca|pe[çc]a|item|id)\s*[=:#\-]\s*(\d{1,9})\b/i);
+    if (m) return erItens.find(it => it.id === Number(m[1])) || null;
+    return null;
+  }
+
+  // Código lido ou Enter na busca: um item -> abre direto; senão, filtra a lista
+  function buscarPorCodigoEstoqueRapido(codigo) {
+    const c = String(codigo || '').trim();
+    const busca = erEl('Busca');
+    if (!c) return;
+    const item = itemPorCodigoEstoqueRapido(c);
+    if (busca) busca.value = c;
+    if (item) { abrirItemEstoqueRapido(item.id); return; }
+    const achados = filtrarEstoqueRapido();
+    // só um resultado na busca por texto: abre também
+    if (achados.length === 1) { abrirItemEstoqueRapido(achados[0].id); return; }
+    if (!achados.length) {
+      erAviso('Nenhum item ' + (erTela === 'baixa' ? 'com saldo ' : '') + 'com o código ' + c + '. Confira o código no cadastro da peça.', 'info');
+    }
+  }
+
+  function teclaBuscaEstoqueRapido(e) {
+    if (!e || e.key !== 'Enter') return;
+    e.preventDefault();
+    buscarPorCodigoEstoqueRapido(e.target ? e.target.value : '');
+  }
+
+  async function lerCodigoEstoqueRapido() {
+    if (typeof lerCodigoCamera !== 'function') return;
+    const tela = erTela;
+    const codigo = await lerCodigoCamera();
+    if (codigo && tela === erTela) buscarPorCodigoEstoqueRapido(codigo);
   }
 
   function abrirItemEstoqueRapido(id) {
@@ -117,7 +166,7 @@
     erEl('BuscaBox').hidden = true;
     erEl('Card').hidden = false;
     erEl('CardNome').textContent = it.nome;
-    erEl('CardDetalhe').textContent = ['nº ' + it.id, it.marca, it.modelo, it.numeroSerie ? 'NS ' + it.numeroSerie : '', it.localizacao].filter(Boolean).join(' · ');
+    erEl('CardDetalhe').textContent = ['nº ' + it.id, it.marca, it.modelo, it.numeroSerie ? 'NS ' + it.numeroSerie : '', it.codigoBarras ? 'Cód. ' + it.codigoBarras : '', it.localizacao].filter(Boolean).join(' · ');
     erEl('CardSaldo').textContent = erNum(it.saldo) + ' ' + it.unidade;
     const q = erEl('Qtd');
     if (erTela === 'baixa') {

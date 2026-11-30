@@ -17,7 +17,10 @@
       <div class="er-aviso" id="ebAviso" role="status" hidden></div>
 
       <div id="ebBuscaBox">
-        <input type="search" class="er-busca" id="ebBusca" placeholder="Buscar item: nome, marca, local ou nº" autocomplete="off" oninput="filtrarEstoqueRapido()">
+        <div class="er-busca-linha">
+          <input type="search" class="er-busca" id="ebBusca" placeholder="Nome, local, nº ou código" autocomplete="off" enterkeyhint="search" oninput="filtrarEstoqueRapido()" onkeydown="teclaBuscaEstoqueRapido(event)">
+          <button type="button" class="er-icone er-camera" title="Ler QR Code ou código de barras" onclick="lerCodigoEstoqueRapido()">📷</button>
+        </div>
         <div class="er-lista" id="ebLista"></div>
       </div>
 
@@ -74,7 +77,10 @@
 
       <div id="eiBuscaBox">
         <div class="er-progresso" id="eiProgresso"></div>
-        <input type="search" class="er-busca" id="eiBusca" placeholder="Buscar item: nome, marca, local ou nº" autocomplete="off" oninput="filtrarEstoqueRapido()">
+        <div class="er-busca-linha">
+          <input type="search" class="er-busca" id="eiBusca" placeholder="Nome, local, nº ou código" autocomplete="off" enterkeyhint="search" oninput="filtrarEstoqueRapido()" onkeydown="teclaBuscaEstoqueRapido(event)">
+          <button type="button" class="er-icone er-camera" title="Ler QR Code ou código de barras" onclick="lerCodigoEstoqueRapido()">📷</button>
+        </div>
         <label class="er-pendentes">
           <input type="checkbox" id="eiSoPendentes" onchange="filtrarEstoqueRapido()"> Só os não contados hoje
         </label>
