@@ -188,6 +188,7 @@
     menusPermitidos = null;
     limparOpcoesAdmin();
     document.body.classList.remove('perfil-admin', 'perfil-reduzido');
+    if (typeof fecharMenuMobile === 'function') fecharMenuMobile();
     const sel = document.getElementById('menuPerfilTrabalho');
     if (sel) { sel.hidden = true; sel.innerHTML = ''; }
     document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));

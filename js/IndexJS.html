@@ -32,6 +32,51 @@
       if (boxEl) boxEl.title = [nome, u.lotacao && u.setor ? u.lotacao + ' / ' + u.setor : setor, u.email].filter(Boolean).join('\n');
     }
 
+    // ===== Menu no celular (até 48rem): vertical, aberto/recolhido pelo ☰ =====
+    // CSS em css/IndexCSS ("MENU NO CELULAR"). Submenus abrem com toque;
+    // escolher uma tela, tocar fora ou Esc fecha o menu.
+    const MENU_MOBILE_MQ = window.matchMedia ? window.matchMedia('(max-width: 48rem)') : null;
+    function menuModoMobile() { return !!(MENU_MOBILE_MQ && MENU_MOBILE_MQ.matches); }
+
+    function alternarMenuMobile(abrir) {
+      const nav = document.querySelector('.top-menu');
+      if (!nav) return;
+      const aberto = typeof abrir === 'boolean' ? abrir : !nav.classList.contains('menu-aberto');
+      nav.classList.toggle('menu-aberto', aberto);
+      document.body.classList.toggle('menu-mobile-aberto', aberto);
+      const btn = document.getElementById('menuHamburguer');
+      if (btn) { btn.setAttribute('aria-expanded', aberto ? 'true' : 'false'); btn.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu'); }
+      // ao abrir, já mostra o submenu da tela atual
+      nav.querySelectorAll('.menu-dropdown').forEach(d => d.classList.toggle('aberto', aberto && d.classList.contains('active-parent')));
+    }
+
+    function fecharMenuMobile() { alternarMenuMobile(false); }
+
+    document.addEventListener('click', (e) => {
+      const nav = document.querySelector('.top-menu');
+      if (!nav || !nav.classList.contains('menu-aberto')) return;
+      if (!nav.contains(e.target)) { fecharMenuMobile(); return; }   // tocou fora
+      const lista = document.getElementById('menuItens');
+      if (!lista || !lista.contains(e.target)) return;
+      const destino = e.target.closest('[onclick]');
+      if (destino && lista.contains(destino)) { fecharMenuMobile(); return; }   // escolheu uma tela
+      // cabeçalho de submenu: abre/recolhe só ele
+      const grupo = e.target.closest('.menu-dropdown');
+      if (grupo && !e.target.closest('.dropdown-content')) {
+        const abrir = !grupo.classList.contains('aberto');
+        lista.querySelectorAll('.menu-dropdown.aberto').forEach(d => d.classList.remove('aberto'));
+        grupo.classList.toggle('aberto', abrir);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenuMobile(); });
+    // voltou a tela grande (girou o tablet, por exemplo): menu normal
+    if (MENU_MOBILE_MQ) {
+      const aoMudar = () => { if (!menuModoMobile()) fecharMenuMobile(); };
+      if (MENU_MOBILE_MQ.addEventListener) MENU_MOBILE_MQ.addEventListener('change', aoMudar);
+      else if (MENU_MOBILE_MQ.addListener) MENU_MOBILE_MQ.addListener(aoMudar);
+    }
+
     // "Maria da Silva Souza" -> "MS"; "fulano.tal" -> "FT"
     function iniciaisUsuarioMenu(nome) {
       const ignorar = ['da', 'de', 'do', 'das', 'dos', 'e'];

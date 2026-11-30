@@ -1,5 +1,9 @@
   <!-- Persistent Sticky Top Navigation Menu -->
   <nav class="top-menu">
+    <!-- celular: abre/recolhe o menu vertical (js/IndexJS: alternarMenuMobile) -->
+    <button type="button" class="menu-hamburguer" id="menuHamburguer" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuItens" onclick="alternarMenuMobile()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
     <div class="menu-brand" onclick="trocarPagina('dashboard')">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
@@ -7,7 +11,7 @@
       <span>Manutenção</span>
     </div>
 
-    <ul class="menu-items">
+    <ul class="menu-items" id="menuItens">
       <li class="menu-item active" id="nav-dashboard" onclick="trocarPagina('dashboard')">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span>Dashboard</span>
