@@ -7,6 +7,7 @@ function filtrarContratos(criterios) {
   let seiBuscado = (criterios && criterios.sei) ? String(criterios.sei).trim().toLowerCase() : "";
   let empresaBuscada = (criterios && criterios.empresa) ? String(criterios.empresa).trim().toLowerCase() : "";
   let situacaoBuscada = (criterios && criterios.situacao) ? String(criterios.situacao).trim().toLowerCase() : "";
+  const verExcluidos = verExcluidos_(criterios);
 
   let hoje = new Date();
 
@@ -19,6 +20,8 @@ function filtrarContratos(criterios) {
   for (let i = 0; i < dados.length; i++) {
     let linha = dados[i];
     if (!linha[contractIdCol]) continue;
+    // excluído (ATIVO = N): só para administrador que pedir
+    if (String(linha[contractActiveCol] || '').trim().toUpperCase() === 'N' && !verExcluidos) continue;
 
     let colNumero = String(linha[contractNumberCol] || '').trim().toLowerCase();
     let colNome = String(linha[contractNameCol] || '').trim().toLowerCase();

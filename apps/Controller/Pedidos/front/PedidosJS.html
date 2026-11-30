@@ -40,6 +40,7 @@ function formatarValorPedido(v) {
 
 async function consultarPedidos() {
   const criterios = {
+    incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('pedFiltroExcluidos')),
     texto: document.getElementById('pedFiltroTexto')?.value.trim() || '',
     status: document.getElementById('pedFiltroStatus')?.value || '',
     de: document.getElementById('pedFiltroDe')?.value || '',

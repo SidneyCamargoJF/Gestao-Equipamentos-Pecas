@@ -16,6 +16,7 @@ function filtrarFornecedores(criterios) {
   let cidadeBuscada = (criterios && criterios.cidade) ? String(criterios.cidade).trim().toLowerCase() : "";
   // 'prestador' | 'distribuidor' | '' (todos)
   let tipoBuscado = (criterios && criterios.tipo) ? String(criterios.tipo).trim().toLowerCase() : "";
+  const verExcluidos = verExcluidos_(criterios);
 
   for (let i = 0; i < dados.length; i++) {
     let colCNPJ = String(dados[i][5] || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
@@ -25,6 +26,7 @@ function filtrarFornecedores(criterios) {
     let colCidade = String(dados[i][16] || '').trim().toLowerCase();
     let colStatus = String(dados[i][21] || '').trim().toLowerCase();
     let desativado = (colStatus === 'inativo');
+    if (desativado && !verExcluidos) continue;   // excluídos: só administrador que pedir
     let prestadorServico = String(dados[i][1] || '').trim().toLowerCase() === 'sim';
     let distribuidorProdutos = String(dados[i][2] || '').trim().toLowerCase() === 'sim';
 

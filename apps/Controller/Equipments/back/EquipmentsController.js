@@ -87,6 +87,7 @@ function filtrarEquipamentos(criterios) {
       desativada: !!(l[model.colDtExclusao] && String(l[model.colDtExclusao]).trim() !== '')
     }))
     .filter(eq => eq.nome || eq.patrimonio)
+    .filter(eq => !eq.desativada || verExcluidos_(criterios))   // excluídos: só administrador que pedir
     .filter(eq => nomeOuPatrimonioBusca === '' || eq.nome.toLowerCase().includes(nomeOuPatrimonioBusca) || eq.patrimonio.toLowerCase().includes(nomeOuPatrimonioBusca))
     .filter(eq => capacidadeBusca === '' || eq.capacidade.replace(/\D/g, '').includes(capacidadeBusca))
     .filter(eq => marcaBusca === '' || eq.marca.toLowerCase().includes(marcaBusca))

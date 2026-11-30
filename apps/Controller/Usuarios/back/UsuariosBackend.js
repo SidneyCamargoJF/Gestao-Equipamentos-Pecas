@@ -21,6 +21,8 @@ function filtrarUsuarios(criterios) {
     if (!nome) continue;
 
     if (busca && !nome.toLowerCase().includes(busca)) continue;
+    // excluídos (data de exclusão): só para administrador que pedir
+    if (String(dados[i][userDtExclusaoCol] || "").trim() && !verExcluidos_(criterios)) continue;
 
     res.push({
       id: dados[i][userIdCol],

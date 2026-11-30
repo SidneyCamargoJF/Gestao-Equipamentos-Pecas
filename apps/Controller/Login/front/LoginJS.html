@@ -23,6 +23,18 @@
   // grupo de quem está logado (para as outras telas)
   function grupoSessaoUsuario() { return sessaoUsuario ? sessaoUsuario.grupo : null; }
 
+  // "Mostrar excluídos" das consultas: só vale para administrador (o servidor confere de novo)
+  function filtroMostrarExcluidos(id) {
+    const el = document.getElementById(id);
+    return !!(el && el.checked && sessaoUsuario && sessaoUsuario.grupo === 'administrador');
+  }
+
+  // opções só de administrador (.so-admin): desmarcadas/voltam ao padrão ao trocar de usuário
+  function limparOpcoesAdmin() {
+    document.querySelectorAll('.so-admin input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+    document.querySelectorAll('.so-admin select').forEach(sel => { sel.selectedIndex = 0; });
+  }
+
   function menuDaPagina(paginaId, param) {
     if (MENU_COM_PARAMETRO[paginaId]) return MENU_COM_PARAMETRO[paginaId][0] + (param || MENU_COM_PARAMETRO[paginaId][1]);
     return MENU_DA_PAGINA[paginaId] || null;
@@ -85,6 +97,8 @@
   function entrarNoSistemaUI(sessao) {
     sessaoUsuario = sessao;
     menusPermitidos = new Set(sessao.menus || []);
+    limparOpcoesAdmin();
+    document.body.classList.toggle('perfil-admin', sessao.grupo === 'administrador');
     aplicarPermissoesMenu();
     ['loginSenha', 'primSenha', 'primConfirmacao', 'cadSenha', 'cadConfirmacao', 'redSenha', 'redConfirmacao', 'redCodigo'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
@@ -122,6 +136,8 @@
     clearInterval(verificacaoSessao);
     sessaoUsuario = null;
     menusPermitidos = null;
+    limparOpcoesAdmin();
+    document.body.classList.remove('perfil-admin');
     document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));
     document.body.classList.add('sem-sessao');
     document.getElementById('telaLogin').hidden = false;

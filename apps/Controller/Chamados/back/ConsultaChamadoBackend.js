@@ -17,6 +17,7 @@ function filtrarChamados(criterios) {
     let contratoBuscado = (criterios && criterios.contratoId) ? Number(criterios.contratoId) : 0;
     let origemBuscada = (criterios && criterios.origem) ? String(criterios.origem).trim().toLowerCase() : "";
     let somenteAtrasados = !!(criterios && criterios.atrasados);
+    const verExcluidos = verExcluidos_(criterios);
     const agora = new Date();
     const numeroContrato = {};
     ReadContracts().forEach(c => { numeroContrato[Number(c[contractIdCol])] = String(c[contractNumberCol] || ''); });
@@ -50,6 +51,9 @@ function filtrarChamados(criterios) {
     }
 
     for (let i = 0; i < dados.length; i++) {
+        // excluído (data de exclusão): só para administrador que pedir
+        const excluido = String(dados[i][ticketsDtExclusaoCol - 1] || '').trim() !== '';
+        if (excluido && !verExcluidos) continue;
         let colTipo = String(dados[i][3] || '').trim().toLowerCase();
         let preventiva = (colTipo === 'preventiva');
 
@@ -99,6 +103,7 @@ function filtrarChamados(criterios) {
                 dataAbertura: dados[i][5],
                 status: dados[i][11],
                 desativado: desativado,
+                excluido: excluido,
                 concluido: concluido,
                 temAnexo: idsComAnexo.has(Number(dados[i][0])),
                 contrato: colContrato ? (numeroContrato[colContrato] || ('#' + colContrato)) : '',

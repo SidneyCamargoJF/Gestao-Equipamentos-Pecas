@@ -162,7 +162,7 @@ function listarMovimentosEstoque(filtros) {
         };
       })
       .filter(function (m) {
-        if (!f.incluirEstornados && m.estornado) return false;
+        if (m.estornado && !(f.incluirEstornados && verExcluidos_({ incluirExcluidos: true }))) return false;   // excluídas: só administrador
         if (f.pecaId && m.pecaId !== Number(f.pecaId)) return false;
         if (f.tipo && m.tipo !== f.tipo) return false;
         if (f.origem && m.origem !== f.origem) return false;

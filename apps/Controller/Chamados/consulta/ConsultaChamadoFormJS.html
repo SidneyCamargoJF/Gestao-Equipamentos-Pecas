@@ -125,6 +125,7 @@ function consultarChamados() {
     const status = document.getElementById('filtro-chamado-status').value.trim();
 
     const criterios = {
+        incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-chamado-excluidos')),
         equipamento: equipamento,
         motivo: motivo,
         tipo: tipo,

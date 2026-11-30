@@ -29,7 +29,7 @@
 
     // Um único campo de nome busca tanto em Razão Social quanto Nome Fantasia
     // (o backend filtra os dois com o mesmo texto e junta o resultado).
-    const criterios = { cnpj, razaoSocial: nome, nomeFantasia: nome, estado, cidade, tipo };
+    const criterios = { cnpj, razaoSocial: nome, nomeFantasia: nome, estado, cidade, tipo, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-fornecedor-excluidos')) };
 
     mostrarCarregandoFornecedores(true);
 

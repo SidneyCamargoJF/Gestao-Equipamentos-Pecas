@@ -8,7 +8,7 @@ Navegação: o menu superior troca de página sem recarregar. O botão **Voltar*
 
 Padrões das consultas:
 
-- **Filtros e lista:** cada consulta tem filtros no topo e a lista de resultados abaixo. Os registros desativados aparecem por último, com fundo vermelho.
+- **Filtros e lista:** cada consulta tem filtros no topo e a lista de resultados abaixo. Os registros **excluídos** (desativados) **não aparecem**. Só **administradores** veem a opção **Mostrar excluídos** em cada consulta; com ela marcada, os excluídos aparecem por último, com fundo vermelho (e dá para reativar). O servidor confere: quem não é administrador não recebe excluídos mesmo pedindo.
 - **Itens por página:** abaixo da lista, escolha quantos itens exibir (10, 20, 50 ou 100; padrão 10) e navegue com « ‹ › », vendo "1–10 de 57" e a página atual. A escolha fica guardada no navegador para cada lista. Uma nova consulta volta à página 1. Vale para chamados, contratos, equipamentos, fornecedores, marcas, localizações, peças e produtos, garantias, notas fiscais, produtos x fornecedores, estoque, movimentações, usuários e modelos de e-mail.
 - **Desativar e reativar:** os registros não são apagados. Desativar grava a data de exclusão; reativar limpa essa data.
 - **Detalhes:** a lupa ou o clique na linha abre um modal com os detalhes do registro.
@@ -81,7 +81,7 @@ Menu **Compras** na barra principal, com **Notas fiscais** e **Produtos x fornec
 
 ### Notas fiscais
 
-**Consulta:** busca (número, chave, item, código), fornecedor, período de emissão, situação (ativas, desativadas, todas) e "só com itens sem relação com o cadastro". A lista mostra número/série, fornecedor, emissão, valor, itens (com quantos estão sem relação), garantia e anexos, com **✏️ Editar** e **🗑️ Desativar** (♻️ reativa).
+**Consulta:** busca (número, chave, item, código), fornecedor, período de emissão, situação (ativas, desativadas, todas — só para administradores; os demais veem só as ativas) e "só com itens sem relação com o cadastro". A lista mostra número/série, fornecedor, emissão, valor, itens (com quantos estão sem relação), garantia e anexos, com **✏️ Editar** e **🗑️ Desativar** (♻️ reativa).
 
 **Cadastro (+ Nova nota):**
 - **📥 Importar XML da NF-e:** primeiro mostra um **resumo para confirmar** (nota, fornecedor, itens e quantos já vêm relacionados ao cadastro); nada é preenchido antes de clicar em **Importar**. Ao importar, preenche número, série, chave, emissão, valor, fornecedor (o do cadastro com o mesmo CNPJ) e os itens (código no fornecedor, descrição, NCM, quantidade e valores). O XML também fica guardado como anexo da nota.
@@ -130,7 +130,7 @@ Menu **Estoque**, com **Saldo de estoque** e **Movimentações**. O saldo de cad
 - O botão do modal de movimentação é **Salvar**.
 - A lista tem filtros por item, tipo, origem, período e busca. Entradas sem nota, saídas e ajustes têm:
   - **✏️ Editar:** abre o modal preenchido. O tipo não muda (para trocar, exclua e lance de novo). Vale a mesma validação da inclusão, com o saldo calculado sem a própria movimentação; nenhuma alteração pode deixar saldo negativo, nem no item anterior quando o item é trocado. No ajuste, a quantidade contada é o saldo que deve ficar. Saída ligada a chamado registra a alteração no histórico do chamado.
-  - **🗑️ Excluir:** pede o motivo (obrigatório) num modal; é exclusão lógica (a movimentação continua na lista com **Mostrar excluídas**) e não pode deixar o saldo negativo.
+  - **🗑️ Excluir:** pede o motivo (obrigatório) num modal; é exclusão lógica (administradores veem a movimentação na lista com **Mostrar excluídas**) e não pode deixar o saldo negativo.
 - Entradas de nota fiscal mostram "pela nota": altere ou desative a nota em Compras.
 
 ## Marcas e Localizações

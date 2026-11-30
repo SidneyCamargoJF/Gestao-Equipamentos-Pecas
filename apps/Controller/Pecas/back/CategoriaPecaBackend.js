@@ -24,7 +24,8 @@ function filtrarCategoriasPeca(criterios) {
   });
 
   res.sort((a, b) => (a.desativada ? 1 : 0) - (b.desativada ? 1 : 0));
-  return res;
+  // excluídas: só para administrador que pedir
+  return verExcluidos_(criterios) ? res : res.filter(c => !c.desativada);
 }
 
 function cadastrarCategoriaPeca(nomeInput) {

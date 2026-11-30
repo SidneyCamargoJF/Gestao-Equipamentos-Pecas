@@ -440,6 +440,16 @@ function alterarAcessoUsuario(idInput, dados) {
   }
 }
 
+// ===================== registros excluídos nas consultas =====================
+
+/**
+ * Consultas: os registros excluídos (exclusão lógica) só vêm quando a tela
+ * pede (criterios.incluirExcluidos) E quem pediu é administrador.
+ */
+function verExcluidos_(criterios) {
+  return !!(criterios && criterios.incluirExcluidos) && usuarioEhAdmin();
+}
+
 // ===================== permissões dos menus =====================
 
 function permissoesSalvas_() {
