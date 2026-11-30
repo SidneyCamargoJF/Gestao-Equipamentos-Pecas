@@ -782,11 +782,14 @@
       .top-menu .menu-dropdown.aberto .dropdown-content { display: block; }
       .top-menu .dropdown-item { padding: 0.7rem 0.75rem; font-size: 0.9375rem; white-space: normal; }
 
-      /* fundo escurecido atrás do menu aberto (tocar nele fecha) */
+      /* fundo escurecido atrás do menu aberto (tocar nele fecha). O menu
+         aberto fica sempre acima dele: outros CSS (DashboardCSS) mudam o
+         z-index da barra, por isso o seletor mais específico (nav.top-menu). */
       body.menu-mobile-aberto .menu-fundo {
         display: block; position: fixed; top: 4rem; left: 0; right: 0; bottom: 0;
-        z-index: 450; background: rgba(15, 23, 42, 0.45); cursor: pointer;
+        z-index: 550; background: rgba(15, 23, 42, 0.45); cursor: pointer;
       }
+      body.menu-mobile-aberto nav.top-menu.menu-aberto { z-index: 560; }
       body.menu-mobile-aberto { overflow: hidden; }
     }
 
