@@ -1,5 +1,5 @@
 <style>
-/* ===== ESTOQUE RÁPIDO (celular) -- #page-estoque-rapido ===== */
+/* ===== ESTOQUE RÁPIDO (celular) -- #page-estoque-rapido-baixa e #page-estoque-rapido-inventario ===== */
 .er-pagina { max-width: 34rem; margin: 0 auto; }
 .er-pagina input[type="text"], .er-pagina input[type="search"] {
   width: 100%;
@@ -12,13 +12,10 @@
 }
 
 .er-topo { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
-.er-abas { flex: 1; display: flex; background: var(--color-slate-100, #f1f5f9); border-radius: 0.625rem; padding: 0.25rem; }
-.er-aba {
-  flex: 1; border: 0; background: transparent; padding: 0.6rem 0.5rem; border-radius: 0.5rem;
-  font-size: 0.9375rem; font-weight: 700; color: var(--color-slate-600, #475569); cursor: pointer;
-}
-.er-aba.ativa { background: #fff; color: #1e3a8a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15); }
-.er-aba[hidden] { display: none; }
+.er-titulo { flex: 1; margin: 0; font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+/* espaço para o botão global de voltar (fixo no canto); no modo celular ele some */
+.er-pagina .er-topo { padding-left: 3.25rem; min-height: 2.5rem; }
+body.modo-rapido .er-pagina .er-topo { padding-left: 0; }
 .er-icone {
   border: 1px solid var(--color-slate-300, #cbd5e1); background: #fff; border-radius: 0.5rem;
   width: 2.5rem; height: 2.5rem; font-size: 1.1rem; cursor: pointer; flex: none;
@@ -30,10 +27,8 @@
 .er-aviso--info { background: #e0e7ff; color: #3730a3; }
 
 .er-progresso { font-size: 0.875rem; color: var(--color-slate-600, #475569); margin-bottom: 0.5rem; }
-.er-progresso[hidden] { display: none; }
 .er-progresso b { color: #1e3a8a; }
 .er-pendentes { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; margin: 0.5rem 0 0; }
-.er-pendentes[hidden] { display: none; }
 
 .er-lista { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .er-linha {
@@ -57,9 +52,7 @@
 .er-card-detalhe { font-size: 0.8125rem; color: var(--color-slate-500, #64748b); margin-top: 0.125rem; }
 .er-saldo { margin: 0.75rem 0; font-size: 1rem; }
 .er-saldo b { font-size: 1.25rem; color: #1e3a8a; }
-.er-modo { display: none; flex-direction: column; gap: 0.35rem; }
-.er-pagina[data-tela="baixa"] .er-modo[data-modo="baixa"],
-.er-pagina[data-tela="inventario"] .er-modo[data-modo="inventario"] { display: flex; }
+.er-campos { display: flex; flex-direction: column; gap: 0.35rem; }
 .er-rotulo { font-size: 0.8125rem; font-weight: 700; color: var(--color-slate-600, #475569); margin-top: 0.35rem; }
 .er-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .er-qtd { display: flex; gap: 0.5rem; }
@@ -83,5 +76,5 @@ body.modo-rapido .er-rodape {
   margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid var(--color-slate-200, #e2e8f0); font-size: 0.875rem;
 }
 body.modo-rapido .er-rodape span { margin-right: auto; color: var(--color-slate-500, #64748b); }
-body.modo-rapido #erBtnModo { display: none; }
+body.modo-rapido .er-btn-modo { display: none; }
 </style>

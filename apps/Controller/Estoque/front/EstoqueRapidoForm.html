@@ -1,81 +1,113 @@
     <!-- ===================================================== -->
-    <!-- ESTOQUE RÁPIDO (celular): Baixa e Inventário           -->
+    <!-- ESTOQUE RÁPIDO (celular): duas telas, um menu cada    -->
+    <!--   #page-estoque-rapido-baixa      (ids eb...)         -->
+    <!--   #page-estoque-rapido-inventario (ids ei...)         -->
     <!-- EstoqueRapidoJS / back/EstoqueRapidoBackend            -->
     <!-- Link direto: URL do sistema + ?tela=baixa ou           -->
-    <!-- ?tela=inventario (abre só esta tela, sem o menu).      -->
+    <!-- ?tela=inventario (abre só a tela, sem o menu).         -->
     <!-- ===================================================== -->
-    <section id="page-estoque-rapido" class="spa-page er-pagina">
+
+    <!-- ===== BAIXA RÁPIDA ===== -->
+    <section id="page-estoque-rapido-baixa" class="spa-page er-pagina">
       <div class="er-topo">
-        <div class="er-abas" role="tablist">
-          <button type="button" class="er-aba" data-tela="baixa" onclick="trocarTelaEstoqueRapido('baixa')">📤 Baixa</button>
-          <button type="button" class="er-aba" data-tela="inventario" onclick="trocarTelaEstoqueRapido('inventario')">📋 Inventário</button>
-        </div>
-        <button type="button" class="er-icone" id="erBtnModo" title="Só esta tela (modo celular)" onclick="alternarModoEstoqueRapido()">⛶</button>
+        <h1 class="er-titulo">📤 Baixa de estoque</h1>
+        <button type="button" class="er-icone er-btn-modo" title="Só esta tela (modo celular)" onclick="alternarModoEstoqueRapido()">⛶</button>
       </div>
 
-      <div class="er-aviso" id="erAviso" role="status" hidden></div>
+      <div class="er-aviso" id="ebAviso" role="status" hidden></div>
 
-      <!-- busca e lista de itens -->
-      <div id="erBuscaBox">
-        <div class="er-progresso" id="erProgresso" hidden></div>
-        <input type="search" class="er-busca" id="erBusca" placeholder="Buscar item: nome, marca, local ou nº" autocomplete="off" oninput="filtrarEstoqueRapido()">
-        <label class="er-pendentes" id="erPendentesBox" hidden>
-          <input type="checkbox" id="erSoPendentes" onchange="filtrarEstoqueRapido()"> Só os não contados hoje
-        </label>
-        <div class="er-lista" id="erLista"></div>
+      <div id="ebBuscaBox">
+        <input type="search" class="er-busca" id="ebBusca" placeholder="Buscar item: nome, marca, local ou nº" autocomplete="off" oninput="filtrarEstoqueRapido()">
+        <div class="er-lista" id="ebLista"></div>
       </div>
 
-      <!-- item escolhido -->
-      <div class="er-card" id="erCard" hidden>
+      <div class="er-card" id="ebCard" hidden>
         <div class="er-card-topo">
           <div>
-            <div class="er-card-nome" id="erCardNome"></div>
-            <div class="er-card-detalhe" id="erCardDetalhe"></div>
+            <div class="er-card-nome" id="ebCardNome"></div>
+            <div class="er-card-detalhe" id="ebCardDetalhe"></div>
           </div>
           <button type="button" class="er-icone" title="Escolher outro item" onclick="fecharItemEstoqueRapido()">✕</button>
         </div>
-        <div class="er-saldo">Saldo no sistema: <b id="erCardSaldo"></b></div>
+        <div class="er-saldo">Saldo no sistema: <b id="ebCardSaldo"></b></div>
 
-        <div class="er-modo" data-modo="baixa">
-          <label class="er-rotulo" for="erQtd">Quantidade</label>
+        <div class="er-campos">
+          <label class="er-rotulo" for="ebQtd">Quantidade</label>
           <div class="er-qtd">
-            <button type="button" onclick="passoQtdEstoqueRapido('erQtd', -1)">−</button>
-            <input type="text" id="erQtd" inputmode="decimal" value="1">
-            <button type="button" onclick="passoQtdEstoqueRapido('erQtd', 1)">+</button>
+            <button type="button" onclick="passoQtdEstoqueRapido(-1)">−</button>
+            <input type="text" id="ebQtd" inputmode="decimal" value="1">
+            <button type="button" onclick="passoQtdEstoqueRapido(1)">+</button>
           </div>
           <div class="er-grade">
             <div>
-              <label class="er-rotulo" for="erChamado">Chamado nº</label>
-              <input type="text" id="erChamado" inputmode="numeric" autocomplete="off">
+              <label class="er-rotulo" for="ebChamado">Chamado nº</label>
+              <input type="text" id="ebChamado" inputmode="numeric" autocomplete="off">
             </div>
             <div>
-              <label class="er-rotulo" for="erPatrimonio">Patrimônio</label>
-              <input type="text" id="erPatrimonio" autocomplete="off">
+              <label class="er-rotulo" for="ebPatrimonio">Patrimônio</label>
+              <input type="text" id="ebPatrimonio" autocomplete="off">
             </div>
           </div>
-          <label class="er-rotulo" for="erObs">Observação</label>
-          <input type="text" id="erObs" autocomplete="off" placeholder="Para onde foi / motivo">
+          <label class="er-rotulo" for="ebObs">Observação</label>
+          <input type="text" id="ebObs" autocomplete="off" placeholder="Para onde foi / motivo">
           <p class="er-dica">Informe pelo menos um: chamado, patrimônio ou observação. Eles ficam para a próxima baixa.</p>
-          <button type="button" class="btn-success er-botao" id="erBtnBaixa" onclick="darBaixaEstoqueRapido()">Dar baixa</button>
-        </div>
-
-        <div class="er-modo" data-modo="inventario">
-          <label class="er-rotulo" for="erContado">Quantidade contada</label>
-          <div class="er-qtd">
-            <button type="button" onclick="passoQtdEstoqueRapido('erContado', -1)">−</button>
-            <input type="text" id="erContado" inputmode="decimal" oninput="mostrarDiferencaEstoqueRapido()">
-            <button type="button" onclick="passoQtdEstoqueRapido('erContado', 1)">+</button>
-          </div>
-          <div class="er-diferenca" id="erDiferenca"></div>
-          <label class="er-rotulo" for="erObsInv">Observação (opcional)</label>
-          <input type="text" id="erObsInv" autocomplete="off">
-          <button type="button" class="btn-primary er-botao" id="erBtnContagem" onclick="confirmarContagemEstoqueRapido()">Confirmar contagem</button>
+          <button type="button" class="btn-success er-botao" id="ebBtnSalvar" onclick="darBaixaEstoqueRapido()">Dar baixa</button>
         </div>
       </div>
 
       <!-- modo celular: sem o menu do sistema -->
       <div class="er-rodape">
-        <span id="erUsuario"></span>
+        <span class="er-usuario"></span>
+        <button type="button" class="btn-link" onclick="sairModoEstoqueRapido()">Menu completo</button>
+        <button type="button" class="btn-link" onclick="sairDoSistemaUI()">Sair</button>
+      </div>
+    </section>
+
+    <!-- ===== INVENTÁRIO RÁPIDO ===== -->
+    <section id="page-estoque-rapido-inventario" class="spa-page er-pagina">
+      <div class="er-topo">
+        <h1 class="er-titulo">📋 Inventário</h1>
+        <button type="button" class="er-icone er-btn-modo" title="Só esta tela (modo celular)" onclick="alternarModoEstoqueRapido()">⛶</button>
+      </div>
+
+      <div class="er-aviso" id="eiAviso" role="status" hidden></div>
+
+      <div id="eiBuscaBox">
+        <div class="er-progresso" id="eiProgresso"></div>
+        <input type="search" class="er-busca" id="eiBusca" placeholder="Buscar item: nome, marca, local ou nº" autocomplete="off" oninput="filtrarEstoqueRapido()">
+        <label class="er-pendentes">
+          <input type="checkbox" id="eiSoPendentes" onchange="filtrarEstoqueRapido()"> Só os não contados hoje
+        </label>
+        <div class="er-lista" id="eiLista"></div>
+      </div>
+
+      <div class="er-card" id="eiCard" hidden>
+        <div class="er-card-topo">
+          <div>
+            <div class="er-card-nome" id="eiCardNome"></div>
+            <div class="er-card-detalhe" id="eiCardDetalhe"></div>
+          </div>
+          <button type="button" class="er-icone" title="Escolher outro item" onclick="fecharItemEstoqueRapido()">✕</button>
+        </div>
+        <div class="er-saldo">Saldo no sistema: <b id="eiCardSaldo"></b></div>
+
+        <div class="er-campos">
+          <label class="er-rotulo" for="eiQtd">Quantidade contada</label>
+          <div class="er-qtd">
+            <button type="button" onclick="passoQtdEstoqueRapido(-1)">−</button>
+            <input type="text" id="eiQtd" inputmode="decimal" oninput="mostrarDiferencaEstoqueRapido()">
+            <button type="button" onclick="passoQtdEstoqueRapido(1)">+</button>
+          </div>
+          <div class="er-diferenca" id="eiDiferenca"></div>
+          <label class="er-rotulo" for="eiObs">Observação (opcional)</label>
+          <input type="text" id="eiObs" autocomplete="off">
+          <button type="button" class="btn-primary er-botao" id="eiBtnSalvar" onclick="confirmarContagemEstoqueRapido()">Confirmar contagem</button>
+        </div>
+      </div>
+
+      <!-- modo celular: sem o menu do sistema -->
+      <div class="er-rodape">
+        <span class="er-usuario"></span>
         <button type="button" class="btn-link" onclick="sairModoEstoqueRapido()">Menu completo</button>
         <button type="button" class="btn-link" onclick="sairDoSistemaUI()">Sair</button>
       </div>

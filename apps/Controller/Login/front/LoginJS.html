@@ -16,12 +16,10 @@
     'produto-fornecedor-view': 'nav-produto-fornecedor-view', 'pedidos-view': 'nav-pedidos-view', 'pedido-form': 'nav-pedidos-view',
     'agenda': 'nav-agenda', 'equipments-view': 'nav-equipamentos', 'equipments-form': 'nav-equipamentos', 'equipamentos': 'nav-equipamentos',
     'pecas-view': 'nav-pecas', 'pecas-form': 'nav-pecas', 'contratos-view': 'nav-contratos-form', 'contratos-form': 'nav-contratos-form',
-    'fornecedor-view': 'nav-fornecedores', 'fornecedor-form': 'nav-fornecedores'
+    'fornecedor-view': 'nav-fornecedores', 'fornecedor-form': 'nav-fornecedores',
+    'estoque-rapido-baixa': 'nav-estoque-rapido-baixa', 'estoque-rapido-inventario': 'nav-estoque-rapido-inventario'
   };
-  const MENU_COM_PARAMETRO = {
-    'relatorios': ['nav-relatorios-', 'checklist'], 'marcas-view': ['nav-marcas-view-', 'marcas'], 'configuracoes': ['nav-configuracoes-', 'usuarios'],
-    'estoque-rapido': ['nav-estoque-rapido-', 'baixa']
-  };
+  const MENU_COM_PARAMETRO = { 'relatorios': ['nav-relatorios-', 'checklist'], 'marcas-view': ['nav-marcas-view-', 'marcas'], 'configuracoes': ['nav-configuracoes-', 'usuarios'] };
 
   // grupo de quem está logado (para as outras telas)
   function grupoSessaoUsuario() { return sessaoUsuario ? sessaoUsuario.grupo : null; }
@@ -107,9 +105,9 @@
     document.body.classList.remove('sem-sessao');
     // link com ?tela=baixa|inventario: abre direto na tela rápida do estoque (celular)
     const tela = document.body.getAttribute('data-tela-inicial') || '';
-    if (tela && paginaPermitidaSessao('estoque-rapido', tela)) {
+    if (tela && paginaPermitidaSessao('estoque-rapido-' + tela)) {
       document.body.classList.add('modo-rapido');
-      if (typeof trocarPagina === 'function') trocarPagina('estoque-rapido', tela);
+      if (typeof trocarPagina === 'function') trocarPagina('estoque-rapido-' + tela);
     } else if (typeof trocarPagina === 'function') trocarPagina('dashboard');
     if (typeof carregarUsuarioMenu === 'function') carregarUsuarioMenu();
     clearInterval(verificacaoSessao);
@@ -151,8 +149,9 @@
       if (typeof carregarUsuarioMenu === 'function') carregarUsuarioMenu();
       // continua na tela rápida do estoque, se o perfil tiver; senão, Dashboard
       const ativa = document.querySelector('.spa-page.active');
-      if (ativa && ativa.id === 'page-estoque-rapido' && typeof telaEstoqueRapidoAtual === 'function' && paginaPermitidaSessao('estoque-rapido', telaEstoqueRapidoAtual())) {
-        trocarPagina('estoque-rapido', telaEstoqueRapidoAtual());
+      const paginaRapida = ativa && /^page-estoque-rapido-/.test(ativa.id) ? ativa.id.replace('page-', '') : '';
+      if (paginaRapida && paginaPermitidaSessao(paginaRapida)) {
+        trocarPagina(paginaRapida);
       } else if (typeof trocarPagina === 'function') trocarPagina('dashboard');
     };
     if (typeof formularioAlterado === 'function' && formularioAlterado() && typeof confirmarSaidaSemSalvar === 'function') {
