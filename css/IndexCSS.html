@@ -734,13 +734,13 @@
       .metrics-grid { grid-template-columns: 1fr; }
     }
 
-    /* ===== MENU NO CELULAR (até 48rem): vertical, aberto pelo ☰ =====
+    /* ===== MENU NO CELULAR (até 48rem ou tela de toque): vertical, aberto pelo ☰ =====
        alternarMenuMobile / fecharMenuMobile em js/IndexJS. O painel desce
        abaixo da barra; os submenus abrem com toque (classe .aberto), não
-       com o mouse em cima. */
-    .menu-hamburguer { display: none; }
+       com o mouse em cima. A mesma media query está em MENU_MOBILE_MQ. */
+    .menu-hamburguer, .menu-fundo { display: none; }
 
-    @media (max-width: 48rem) {
+    @media (max-width: 48rem), (hover: none) and (pointer: coarse) {
       .top-menu { gap: 0.5rem; justify-content: flex-start; }
       .menu-user { margin-left: auto; gap: 0.5rem; }
       .menu-user-perfil { max-width: 7.5rem; }
@@ -783,8 +783,9 @@
       .top-menu .dropdown-item { padding: 0.7rem 0.75rem; font-size: 0.9375rem; white-space: normal; }
 
       /* fundo escurecido atrás do menu aberto (tocar nele fecha) */
-      body.menu-mobile-aberto::before {
-        content: ''; position: fixed; inset: 4rem 0 0 0; z-index: 450; background: rgba(15, 23, 42, 0.45);
+      body.menu-mobile-aberto .menu-fundo {
+        display: block; position: fixed; top: 4rem; left: 0; right: 0; bottom: 0;
+        z-index: 450; background: rgba(15, 23, 42, 0.45); cursor: pointer;
       }
       body.menu-mobile-aberto { overflow: hidden; }
     }

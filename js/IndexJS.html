@@ -32,10 +32,12 @@
       if (boxEl) boxEl.title = [nome, u.lotacao && u.setor ? u.lotacao + ' / ' + u.setor : setor, u.email].filter(Boolean).join('\n');
     }
 
-    // ===== Menu no celular (até 48rem): vertical, aberto/recolhido pelo ☰ =====
+    // ===== Menu no celular (até 48rem ou tela de toque): vertical, aberto/recolhido pelo ☰ =====
     // CSS em css/IndexCSS ("MENU NO CELULAR"). Submenus abrem com toque;
-    // escolher uma tela, tocar fora ou Esc fecha o menu.
-    const MENU_MOBILE_MQ = window.matchMedia ? window.matchMedia('(max-width: 48rem)') : null;
+    // escolher uma tela, tocar fora (#menuFundo) ou Esc fecha o menu.
+    // Os eventos ficam direto em cada elemento: no Safari do iPhone o toque
+    // em <li>/<div> não chega até o document (delegação não funciona).
+    const MENU_MOBILE_MQ = window.matchMedia ? window.matchMedia('(max-width: 48rem), (hover: none) and (pointer: coarse)') : null;
     function menuModoMobile() { return !!(MENU_MOBILE_MQ && MENU_MOBILE_MQ.matches); }
 
     function alternarMenuMobile(abrir) {
@@ -52,22 +54,37 @@
 
     function fecharMenuMobile() { alternarMenuMobile(false); }
 
-    document.addEventListener('click', (e) => {
+    function menuMobileAberto() {
       const nav = document.querySelector('.top-menu');
-      if (!nav || !nav.classList.contains('menu-aberto')) return;
-      if (!nav.contains(e.target)) { fecharMenuMobile(); return; }   // tocou fora
+      return !!(nav && nav.classList.contains('menu-aberto'));
+    }
+
+    function ligarMenuMobile() {
+      const nav = document.querySelector('.top-menu');
       const lista = document.getElementById('menuItens');
-      if (!lista || !lista.contains(e.target)) return;
-      const destino = e.target.closest('[onclick]');
-      if (destino && lista.contains(destino)) { fecharMenuMobile(); return; }   // escolheu uma tela
-      // cabeçalho de submenu: abre/recolhe só ele
-      const grupo = e.target.closest('.menu-dropdown');
-      if (grupo && !e.target.closest('.dropdown-content')) {
-        const abrir = !grupo.classList.contains('aberto');
-        lista.querySelectorAll('.menu-dropdown.aberto').forEach(d => d.classList.remove('aberto'));
-        grupo.classList.toggle('aberto', abrir);
-      }
-    });
+      if (!nav || !lista || nav.dataset.menuMobileLigado) return;
+      nav.dataset.menuMobileLigado = '1';
+      // escolheu uma tela (itens com onclick, inclusive marca e Sair): fecha
+      nav.querySelectorAll('[onclick]').forEach(el => {
+        if (el.id === 'menuHamburguer') return;
+        el.addEventListener('click', () => { if (menuMobileAberto()) fecharMenuMobile(); });
+      });
+      // cabeçalho de submenu: abre/recolhe só ele (um por vez)
+      lista.querySelectorAll('.menu-dropdown').forEach(grupo => {
+        grupo.addEventListener('click', (e) => {
+          if (!menuMobileAberto() || e.target.closest('.dropdown-content')) return;
+          const abrir = !grupo.classList.contains('aberto');
+          lista.querySelectorAll('.menu-dropdown.aberto').forEach(d => d.classList.remove('aberto'));
+          grupo.classList.toggle('aberto', abrir);
+        });
+      });
+      // tocou fora: fundo escurecido atrás do menu
+      const fundo = document.getElementById('menuFundo');
+      if (fundo) fundo.addEventListener('click', fecharMenuMobile);
+    }
+
+    ligarMenuMobile();
+    document.addEventListener('DOMContentLoaded', ligarMenuMobile);
 
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenuMobile(); });
     // voltou a tela grande (girou o tablet, por exemplo): menu normal
