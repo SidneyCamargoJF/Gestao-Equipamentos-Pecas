@@ -75,15 +75,14 @@ async function renderDashboardPecas() {
     document.getElementById('dashPecasTotal').textContent = dados.totalAtivas;
     document.getElementById('dashPecasCadastradas30').textContent = dados.cadastradas30Dias;
 
+    // só as garantias em vigor: ativa e vencendo (as vencidas não entram)
     document.getElementById('dashPecasGarantia').innerHTML = desenharRosca([
       { label: 'Ativa', valor: dados.garantia.ativa, cor: '#16a34a' },
-      { label: 'Vencendo (≤7 dias)', valor: dados.garantia.vencendo, cor: '#f59e0b' },
-      { label: 'Vencida', valor: dados.garantia.vencida, cor: '#dc2626' }
+      { label: 'Vencendo (≤7 dias)', valor: dados.garantia.vencendo, cor: '#f59e0b' }
     ]);
     registrarExportDash('dashPecasGarantia', ['Garantia', 'Quantidade'], [
       ['Ativa', dados.garantia.ativa],
-      ['Vencendo (≤7 dias)', dados.garantia.vencendo],
-      ['Vencida', dados.garantia.vencida]
+      ['Vencendo (≤7 dias)', dados.garantia.vencendo]
     ]);
 
     document.getElementById('dashPecasPorMarca').innerHTML = desenharRankingBarras(
@@ -224,10 +223,18 @@ async function renderDashboardManutencao() {
       { label: 'Em andamento', valor: p.andamento, cor: '#f59e0b' },
       { label: 'Pendentes', valor: p.pendentes, cor: '#2563eb' }
     ];
-    document.getElementById('dashManutSituacao').innerHTML = desenharRosca(situacao) +
-      (p.atrasadas ? '<p class="dash-vazio" style="color:#b91c1c;">' + p.atrasadas + ' atrasada(s): data prevista já passou.</p>' : '');
-    registrarExportDash('dashManutSituacao', ['Situação', 'Quantidade'],
-      situacao.map(s => [s.label, s.valor]).concat([['Atrasadas', p.atrasadas]]));
+    // preventivas com a data prevista já passada (de qualquer mês): lista, mais atrasadas primeiro
+    const atrasadas = dados.preventivasAtrasadasLista || [];
+    const atrasadasHtml = p.atrasadas
+      ? '<div class="dash-atrasadas"><p class="dash-atrasadas-titulo">⚠️ ' + p.atrasadas + ' atrasada' + (p.atrasadas === 1 ? '' : 's') + ' (data prevista já passou)</p>' +
+        '<ul class="dash-lista-simples">' + atrasadas.map(a => '<li onclick="irParaChamadoDash(' + Number(a.id) + ')">#' + escapeHtml(String(a.id)) + ' — ' +
+          escapeHtml(a.motivo) + ' — prevista ' + escapeHtml(a.prevista) + ' (' + a.dias + ' dia' + (a.dias === 1 ? '' : 's') + ' de atraso) — ' + escapeHtml(a.status) + '</li>').join('') + '</ul>' +
+        (p.atrasadas > atrasadas.length ? '<p class="dash-vazio">e mais ' + (p.atrasadas - atrasadas.length) + '…</p>' : '') + '</div>'
+      : '';
+    document.getElementById('dashManutSituacao').innerHTML = desenharRosca(situacao) + atrasadasHtml;
+    registrarExportDash('dashManutSituacao', ['Situação', 'Quantidade', 'Chamado', 'Assunto', 'Data prevista', 'Dias de atraso', 'Status'],
+      situacao.map(s => [s.label, s.valor, '', '', '', '', '']).concat([['Atrasadas', p.atrasadas, '', '', '', '', '']])
+        .concat(atrasadas.map(a => ['Atrasada', '', a.id, a.motivo, a.prevista, a.dias, a.status])));
 
     const corretivasEl = document.getElementById('dashManutCorretivas');
     if (!dados.corretivasForaPrazoLista.length) {
@@ -390,17 +397,14 @@ async function renderDashboardContratos() {
       ? formatarValorContrato(dados.valorTotalVigentes)
       : dados.valorTotalVigentes;
 
+    // só os contratos em vigor: ativo e vencendo em até 30 dias (vencidos e encerrados não entram)
     document.getElementById('dashContratosSituacao').innerHTML = desenharRosca([
       { label: 'Ativo', valor: dados.situacao.ativo, cor: '#16a34a' },
-      { label: 'Vencendo (≤30 dias)', valor: dados.situacao.vencendo, cor: '#f59e0b' },
-      { label: 'Vencido', valor: dados.situacao.vencido, cor: '#dc2626' },
-      { label: 'Encerrado', valor: dados.situacao.encerrado, cor: '#94a3b8' }
+      { label: 'Vencendo (≤30 dias)', valor: dados.situacao.vencendo, cor: '#f59e0b' }
     ]);
     registrarExportDash('dashContratosSituacao', ['Situação', 'Quantidade'], [
       ['Ativo', dados.situacao.ativo],
-      ['Vencendo (≤30 dias)', dados.situacao.vencendo],
-      ['Vencido', dados.situacao.vencido],
-      ['Encerrado', dados.situacao.encerrado]
+      ['Vencendo (≤30 dias)', dados.situacao.vencendo]
     ]);
 
     const vencendoEl = document.getElementById('dashContratosVencendo');

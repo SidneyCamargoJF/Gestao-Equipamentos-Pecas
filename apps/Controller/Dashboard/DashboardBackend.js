@@ -286,11 +286,22 @@ function buscarIndicadoresManutencao() {
 
   // Atrasadas: TODA preventiva não concluída com a data prevista vencida,
   // de qualquer competência (a do mês passado que ficou para trás também conta).
-  prev.atrasadas = chamados.filter(l => {
-    if (tipo(l) !== 'preventiva' || status(l) === 'concluido') return false;
-    const prevista = parseDataFlex(l[ticketsDataPrevistaCol - 1]);
-    return !!prevista && inicioDoDia(prevista) < inicioDoDia(agora);
-  }).length;
+  // A lista (mais atrasadas primeiro) aparece no painel "Situação das preventivas".
+  const hojeIni = inicioDoDia(agora);
+  const atrasadasLista = chamados
+    .filter(l => tipo(l) === 'preventiva' && status(l) !== 'concluido')
+    .map(l => ({ l: l, prevista: parseDataFlex(l[ticketsDataPrevistaCol - 1]) }))
+    .filter(x => x.prevista && inicioDoDia(x.prevista) < hojeIni)
+    .map(x => ({
+      id: x.l[0],
+      motivo: String(x.l[ticketsReasonCol - 1] || ''),
+      competencia: String(x.l[ticketsCompetenciaCol - 1] || '').trim(),
+      prevista: Utilities.formatDate(x.prevista, tz, 'dd/MM/yyyy'),
+      dias: Math.round((hojeIni - inicioDoDia(x.prevista)) / 86400000),
+      status: String(x.l[ticketsStatusCol - 1] || '').trim() || 'Aberto'
+    }))
+    .sort((a, b) => (b.dias - a.dias) || (Number(a.id) - Number(b.id)));
+  prev.atrasadas = atrasadasLista.length;
 
   const idsPreventivas = new Set(preventivas.map(l => Number(l[0])));
   const itens = ReadTicketChecklist().filter(l =>
@@ -333,6 +344,7 @@ function buscarIndicadoresManutencao() {
   return {
     competencia: competencia,
     preventivas: prev,
+    preventivasAtrasadasLista: atrasadasLista.slice(0, 8),
     itens: { total: itens.length, executados: executados, percentual: itens.length ? Math.round(executados * 100 / itens.length) : 0 },
     corretivasForaPrazo: corretivasForaPrazo.length,
     corretivasForaPrazoLista: corretivasForaPrazo.slice(0, 8),

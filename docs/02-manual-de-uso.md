@@ -318,7 +318,7 @@ As seções têm botão de exportação em CSV.
 
 - **Indicadores:** preventivas da competência atual, percentual de itens de checklist executados, preventivas atrasadas (de qualquer mês, não só do atual) e corretivas fora do prazo.
 - **Painéis:**
-  - situação das preventivas;
+  - situação das preventivas (concluídas, em andamento e pendentes do mês). Quando há preventiva **atrasada** (data prevista já passou, de qualquer mês, não concluída), o painel lista quais são, das mais atrasadas para as menos: nº do chamado, assunto, data prevista, dias de atraso e status; clicar abre o chamado (até 8 na tela; o CSV traz a lista);
   - lista das corretivas com SLA vencido;
   - ranking dos equipamentos com mais corretivas nos últimos 12 meses.
 - **Atalhos:** clicar num indicador abre a Consulta de Chamados já filtrada. Clicar num item da lista abre o chamado.
@@ -328,7 +328,7 @@ As seções têm botão de exportação em CSV.
 
 ### Demais seções
 
-Chamados, Contratos (vigentes, vencendo em 30 dias, vencidos, encerrados), Equipamentos, Peças e Fornecedores. Em Peças, o indicador **Estoque abaixo do mínimo** leva ao Saldo de estoque filtrado, e os indicadores **Garantias em andamento** e **Garantias com prazo vencido** e a lista das garantias em andamento levam à tela de Garantias.
+Chamados, Contratos, Equipamentos, Peças e Fornecedores. Os gráficos de situação mostram só o que está em vigor: em **Contratos → Situação**, **Ativo** e **Vencendo (≤30 dias)** (vencidos e encerrados não entram); em **Peças → Garantia**, **Ativa** e **Vencendo (≤7 dias)** (vencidas não entram). Em Peças, o indicador **Estoque abaixo do mínimo** leva ao Saldo de estoque filtrado, e os indicadores **Garantias em andamento** e **Garantias com prazo vencido** e a lista das garantias em andamento levam à tela de Garantias.
 
 ## Relatórios
 
