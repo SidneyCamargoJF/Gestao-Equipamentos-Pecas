@@ -207,7 +207,7 @@
         const tipo = document.getElementById('filtro-tipo')?.value || '';
         const categoria = document.getElementById('pecaCategoriaSearch')?.value.trim() || '';
 
-        const criterios = { nome, marca, localizacao, fornecedor, garantia, tipo, categoria };
+        const criterios = { nome, marca, localizacao, fornecedor, garantia, tipo, categoria, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-peca-excluidos')) };
 
         mostrarCarregandoPecas(true);
 

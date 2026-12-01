@@ -2,13 +2,15 @@
 
 Navegação: o menu superior troca de página sem recarregar. O botão **Voltar** retorna à página anterior. Ordem do menu: Dashboard, Chamados, Estoque, Garantias, Compras, Agenda, Relatórios, Cadastros e Configuração.
 
+**Menu no celular** (telas até 768 px de largura): o menu fica recolhido atrás do botão **☰**, no canto esquerdo da barra. Um toque abre o menu na vertical, com os nomes; tocar num grupo (Estoque, Compras, Relatórios...) abre ou recolhe os itens dele, e o grupo da tela atual já vem aberto. Escolher uma tela, tocar fora do menu, tocar de novo no ☰ ou Esc fecha o menu.
+
 **Sair sem salvar:** nos cadastros e edições (chamado, contrato, equipamento, fornecedor e peça), se você alterou algum dado e tenta sair sem salvar (menu, Voltar, Cancelar ou fechar a aba), o sistema avisa e pergunta: **Continuar editando** mantém você na tela com o que digitou; **Sair sem salvar** descarta as alterações. Campos de busca não contam como alteração. Depois de salvar, a saída é direta. O mesmo aviso vale ao fechar (✕ ou Cancelar) os modais de movimentação de estoque e de estoque mínimo/unidade com algo alterado.
 
 **Caixas de seleção com busca:** nas caixas de seleção com muitas opções (fornecedor, marca, localização, item, contrato...), ao clicar na seta abre uma lista com **campo de busca** (sem diferenciar acentos e maiúsculas). Use ↑/↓ e Enter para escolher e Esc para fechar.
 
 Padrões das consultas:
 
-- **Filtros e lista:** cada consulta tem filtros no topo e a lista de resultados abaixo. Os registros desativados aparecem por último, com fundo vermelho.
+- **Filtros e lista:** cada consulta tem filtros no topo e a lista de resultados abaixo. Os registros **excluídos** (desativados) **não aparecem**. Só **administradores** veem a opção **Mostrar excluídos** em cada consulta; com ela marcada, os excluídos aparecem por último, com fundo vermelho (e dá para reativar). O servidor confere: quem não é administrador não recebe excluídos mesmo pedindo.
 - **Itens por página:** abaixo da lista, escolha quantos itens exibir (10, 20, 50 ou 100; padrão 10) e navegue com « ‹ › », vendo "1–10 de 57" e a página atual. A escolha fica guardada no navegador para cada lista. Uma nova consulta volta à página 1. Vale para chamados, contratos, equipamentos, fornecedores, marcas, localizações, peças e produtos, garantias, notas fiscais, produtos x fornecedores, estoque, movimentações, usuários e modelos de e-mail.
 - **Desativar e reativar:** os registros não são apagados. Desativar grava a data de exclusão; reativar limpa essa data.
 - **Detalhes:** a lupa ou o clique na linha abre um modal com os detalhes do registro.
@@ -32,6 +34,7 @@ O cadastro **Cadastros → Peças e Produtos** guarda peças e produtos adquirid
 
 **Campos:**
 - tipo, nome, marca, modelo, capacidade e número de série;
+- **código de barras / QR**: o código da embalagem (EAN) ou de uma etiqueta colada no item. É o que a câmera lê na Baixa rápida e no Inventário rápido. Não pode repetir em outro item ativo;
 - local e fornecedor;
 - nota fiscal (número e data) e garantia (prazo e data final);
 - modalidade, valor e processo SEI.
@@ -81,7 +84,7 @@ Menu **Compras** na barra principal, com **Notas fiscais** e **Produtos x fornec
 
 ### Notas fiscais
 
-**Consulta:** busca (número, chave, item, código), fornecedor, período de emissão, situação (ativas, desativadas, todas) e "só com itens sem relação com o cadastro". A lista mostra número/série, fornecedor, emissão, valor, itens (com quantos estão sem relação), garantia e anexos, com **✏️ Editar** e **🗑️ Desativar** (♻️ reativa).
+**Consulta:** busca (número, chave, item, código), fornecedor, período de emissão, situação (ativas, desativadas, todas — só para administradores; os demais veem só as ativas) e "só com itens sem relação com o cadastro". A lista mostra número/série, fornecedor, emissão, valor, itens (com quantos estão sem relação), garantia e anexos, com **✏️ Editar** e **🗑️ Desativar** (♻️ reativa).
 
 **Cadastro (+ Nova nota):**
 - **📥 Importar XML da NF-e:** primeiro mostra um **resumo para confirmar** (nota, fornecedor, itens e quantos já vêm relacionados ao cadastro); nada é preenchido antes de clicar em **Importar**. Ao importar, preenche número, série, chave, emissão, valor, fornecedor (o do cadastro com o mesmo CNPJ) e os itens (código no fornecedor, descrição, NCM, quantidade e valores). O XML também fica guardado como anexo da nota.
@@ -114,7 +117,7 @@ Lista como cada fornecedor identifica as peças/produtos do cadastro (código e 
 
 ## Estoque
 
-Menu **Estoque**, com **Saldo de estoque** e **Movimentações**. O saldo de cada peça/produto do cadastro é a soma das movimentações.
+Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida (celular)** e **Inventário rápido (celular)**. O saldo de cada peça/produto do cadastro é a soma das movimentações.
 
 **Saldo de estoque:**
 - Cartões com os itens com saldo, abaixo do mínimo e zerados (clique para filtrar).
@@ -130,8 +133,17 @@ Menu **Estoque**, com **Saldo de estoque** e **Movimentações**. O saldo de cad
 - O botão do modal de movimentação é **Salvar**.
 - A lista tem filtros por item, tipo, origem, período e busca. Entradas sem nota, saídas e ajustes têm:
   - **✏️ Editar:** abre o modal preenchido. O tipo não muda (para trocar, exclua e lance de novo). Vale a mesma validação da inclusão, com o saldo calculado sem a própria movimentação; nenhuma alteração pode deixar saldo negativo, nem no item anterior quando o item é trocado. No ajuste, a quantidade contada é o saldo que deve ficar. Saída ligada a chamado registra a alteração no histórico do chamado.
-  - **🗑️ Excluir:** pede o motivo (obrigatório) num modal; é exclusão lógica (a movimentação continua na lista com **Mostrar excluídas**) e não pode deixar o saldo negativo.
+  - **🗑️ Excluir:** pede o motivo (obrigatório) num modal; é exclusão lógica (administradores veem a movimentação na lista com **Mostrar excluídas**) e não pode deixar o saldo negativo.
 - Entradas de nota fiscal mostram "pela nota": altere ou desative a nota em Compras.
+
+**Baixa rápida e Inventário rápido (celular):** são duas telas separadas, cada uma com o seu menu: **Estoque → Baixa rápida (celular)** e **Estoque → Inventário rápido (celular)**. Telas mínimas, um item por vez:
+- **Buscar:** digite parte do nome, marca, modelo, nº de série, local, categoria, código de barras ou o nº do item (`12` ou `#12`); toque no item.
+- **Ler código (📷):** o botão ao lado da busca abre a câmera e lê **QR Code** ou **código de barras** (EAN-13, EAN-8, UPC, Code 128, Code 39, ITF, Codabar, Data Matrix). Se o código lido for o de um item (pelo **código de barras** do cadastro, pelo **nº de série** ou pelo **nº do item** — também num QR com `peca=12` ou `item:12`), o item já abre; se não, o código fica na busca. Se o navegador não liberar a câmera ao vivo, toque em **📸 Tirar foto do código**: abre a câmera do celular e o sistema lê a foto. **Cancelar** fecha e desliga a câmera.
+- **Leitor de código de barras (USB ou Bluetooth):** com o cursor na busca, leia o código; o leitor digita e dá Enter, e o item abre sozinho. O Enter também abre o item quando a busca por texto tem um só resultado.
+- **Baixa rápida:** quantidade (botões − e +), e o destino: **chamado nº**, **patrimônio** ou **observação** (pelo menos um). **Dar baixa** grava uma saída, com as mesmas regras da saída manual (não passa do saldo). O destino fica preenchido para a próxima baixa; a lista só mostra itens com saldo.
+- **Inventário rápido:** informe a **quantidade contada** (− e + começam no saldo do sistema); a tela mostra o ajuste que vai ser feito. **Confirmar contagem** lança a diferença como ajuste de inventário. Se a contagem confere, fica registrado "Contagem confere" (ajuste de quantidade 0, que não muda o saldo), para saber o que já foi contado. No alto, **Contados hoje: X de Y**, e a opção **Só os não contados hoje**.
+- **Modo celular:** o botão ⛶ esconde o menu do sistema e deixa só esta tela; **Menu completo**, no rodapé, volta. Para abrir direto no celular, salve o endereço do sistema com `?tela=baixa` ou `?tela=inventario` no fim (por exemplo, `.../exec?tela=baixa`): depois do login, abre só aquela tela.
+- Permissões: cada tela tem o seu item de menu, liberado separadamente em **Configuração → Permissões dos grupos** (um grupo pode ter só a baixa, só o inventário ou os dois). Se as permissões de um grupo já tinham sido salvas antes, as telas rápidas vêm desmarcadas para ele: marque e salve.
 
 ## Marcas e Localizações
 
@@ -377,6 +389,7 @@ O sistema abre na **tela de login** (usuário e senha); o resto só aparece depo
 
 - Quem libera um usuário (administrador ou diretor) escolhe o grupo, **nunca acima do próprio**, e não mexe em quem está acima nem no próprio acesso.
 - Gerar preventivas: administrador e diretor.
+- **Perfil de trabalho (administrador):** na barra do usuário, ao lado do nome, o administrador escolhe com que nível vai trabalhar: **Administrador**, **Como Diretor** (gestor) ou **Como Usuário**. Valem os menus e as permissões daquele grupo (por exemplo, como Diretor não vê Migrações nem "Mostrar excluídos"), e o seletor fica em amarelo para lembrar. Para voltar, escolha **Administrador** no mesmo seletor; ao sair do sistema, volta sozinho. Diretores e usuários não têm o seletor.
 - Usuários que já existiam: quem está na propriedade `ADMINS` é **Administrador**; os demais, **Usuário** (todos ativos). Veja o documento [07](07-implantacao-e-operacao.md).
 
 ### Configuração → Permissões dos grupos

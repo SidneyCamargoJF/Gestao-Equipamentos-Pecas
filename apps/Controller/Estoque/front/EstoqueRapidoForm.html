@@ -1,0 +1,120 @@
+    <!-- ===================================================== -->
+    <!-- ESTOQUE RÁPIDO (celular): duas telas, um menu cada    -->
+    <!--   #page-estoque-rapido-baixa      (ids eb...)         -->
+    <!--   #page-estoque-rapido-inventario (ids ei...)         -->
+    <!-- EstoqueRapidoJS / back/EstoqueRapidoBackend            -->
+    <!-- Link direto: URL do sistema + ?tela=baixa ou           -->
+    <!-- ?tela=inventario (abre só a tela, sem o menu).         -->
+    <!-- ===================================================== -->
+
+    <!-- ===== BAIXA RÁPIDA ===== -->
+    <section id="page-estoque-rapido-baixa" class="spa-page er-pagina">
+      <div class="er-topo">
+        <h1 class="er-titulo">📤 Baixa de estoque</h1>
+        <button type="button" class="er-icone er-btn-modo" title="Só esta tela (modo celular)" onclick="alternarModoEstoqueRapido()">⛶</button>
+      </div>
+
+      <div class="er-aviso" id="ebAviso" role="status" hidden></div>
+
+      <div id="ebBuscaBox">
+        <div class="er-busca-linha">
+          <input type="search" class="er-busca" id="ebBusca" placeholder="Nome, local, nº ou código" autocomplete="off" enterkeyhint="search" oninput="filtrarEstoqueRapido()" onkeydown="teclaBuscaEstoqueRapido(event)">
+          <button type="button" class="er-icone er-camera" title="Ler QR Code ou código de barras" onclick="lerCodigoEstoqueRapido()">📷</button>
+        </div>
+        <div class="er-lista" id="ebLista"></div>
+      </div>
+
+      <div class="er-card" id="ebCard" hidden>
+        <div class="er-card-topo">
+          <div>
+            <div class="er-card-nome" id="ebCardNome"></div>
+            <div class="er-card-detalhe" id="ebCardDetalhe"></div>
+          </div>
+          <button type="button" class="er-icone" title="Escolher outro item" onclick="fecharItemEstoqueRapido()">✕</button>
+        </div>
+        <div class="er-saldo">Saldo no sistema: <b id="ebCardSaldo"></b></div>
+
+        <div class="er-campos">
+          <label class="er-rotulo" for="ebQtd">Quantidade</label>
+          <div class="er-qtd">
+            <button type="button" onclick="passoQtdEstoqueRapido(-1)">−</button>
+            <input type="text" id="ebQtd" inputmode="decimal" value="1">
+            <button type="button" onclick="passoQtdEstoqueRapido(1)">+</button>
+          </div>
+          <div class="er-grade">
+            <div>
+              <label class="er-rotulo" for="ebChamado">Chamado nº</label>
+              <input type="text" id="ebChamado" inputmode="numeric" autocomplete="off">
+            </div>
+            <div>
+              <label class="er-rotulo" for="ebPatrimonio">Patrimônio</label>
+              <input type="text" id="ebPatrimonio" autocomplete="off">
+            </div>
+          </div>
+          <label class="er-rotulo" for="ebObs">Observação</label>
+          <input type="text" id="ebObs" autocomplete="off" placeholder="Para onde foi / motivo">
+          <p class="er-dica">Informe pelo menos um: chamado, patrimônio ou observação. Eles ficam para a próxima baixa.</p>
+          <button type="button" class="btn-success er-botao" id="ebBtnSalvar" onclick="darBaixaEstoqueRapido()">Dar baixa</button>
+        </div>
+      </div>
+
+      <!-- modo celular: sem o menu do sistema -->
+      <div class="er-rodape">
+        <span class="er-usuario"></span>
+        <button type="button" class="btn-link" onclick="sairModoEstoqueRapido()">Menu completo</button>
+        <button type="button" class="btn-link" onclick="sairDoSistemaUI()">Sair</button>
+      </div>
+    </section>
+
+    <!-- ===== INVENTÁRIO RÁPIDO ===== -->
+    <section id="page-estoque-rapido-inventario" class="spa-page er-pagina">
+      <div class="er-topo">
+        <h1 class="er-titulo">📋 Inventário</h1>
+        <button type="button" class="er-icone er-btn-modo" title="Só esta tela (modo celular)" onclick="alternarModoEstoqueRapido()">⛶</button>
+      </div>
+
+      <div class="er-aviso" id="eiAviso" role="status" hidden></div>
+
+      <div id="eiBuscaBox">
+        <div class="er-progresso" id="eiProgresso"></div>
+        <div class="er-busca-linha">
+          <input type="search" class="er-busca" id="eiBusca" placeholder="Nome, local, nº ou código" autocomplete="off" enterkeyhint="search" oninput="filtrarEstoqueRapido()" onkeydown="teclaBuscaEstoqueRapido(event)">
+          <button type="button" class="er-icone er-camera" title="Ler QR Code ou código de barras" onclick="lerCodigoEstoqueRapido()">📷</button>
+        </div>
+        <label class="er-pendentes">
+          <input type="checkbox" id="eiSoPendentes" onchange="filtrarEstoqueRapido()"> Só os não contados hoje
+        </label>
+        <div class="er-lista" id="eiLista"></div>
+      </div>
+
+      <div class="er-card" id="eiCard" hidden>
+        <div class="er-card-topo">
+          <div>
+            <div class="er-card-nome" id="eiCardNome"></div>
+            <div class="er-card-detalhe" id="eiCardDetalhe"></div>
+          </div>
+          <button type="button" class="er-icone" title="Escolher outro item" onclick="fecharItemEstoqueRapido()">✕</button>
+        </div>
+        <div class="er-saldo">Saldo no sistema: <b id="eiCardSaldo"></b></div>
+
+        <div class="er-campos">
+          <label class="er-rotulo" for="eiQtd">Quantidade contada</label>
+          <div class="er-qtd">
+            <button type="button" onclick="passoQtdEstoqueRapido(-1)">−</button>
+            <input type="text" id="eiQtd" inputmode="decimal" oninput="mostrarDiferencaEstoqueRapido()">
+            <button type="button" onclick="passoQtdEstoqueRapido(1)">+</button>
+          </div>
+          <div class="er-diferenca" id="eiDiferenca"></div>
+          <label class="er-rotulo" for="eiObs">Observação (opcional)</label>
+          <input type="text" id="eiObs" autocomplete="off">
+          <button type="button" class="btn-primary er-botao" id="eiBtnSalvar" onclick="confirmarContagemEstoqueRapido()">Confirmar contagem</button>
+        </div>
+      </div>
+
+      <!-- modo celular: sem o menu do sistema -->
+      <div class="er-rodape">
+        <span class="er-usuario"></span>
+        <button type="button" class="btn-link" onclick="sairModoEstoqueRapido()">Menu completo</button>
+        <button type="button" class="btn-link" onclick="sairDoSistemaUI()">Sair</button>
+      </div>
+    </section>

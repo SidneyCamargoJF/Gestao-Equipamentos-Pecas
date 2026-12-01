@@ -27,6 +27,7 @@
 
   function consultarEquipamentos() {
     const criterios = {
+      incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-equipamento-excluidos')),
       nome: document.getElementById('equipmentSearch')?.value.trim() || '',
       capacidade: document.getElementById('filtroEquipCapacidade')?.value.trim() || '',
       marca: document.getElementById('filtroEquipMarca')?.value.trim() || '',

@@ -1,0 +1,26 @@
+<style>
+/* ===== LEITOR DE QR CODE / CÓDIGO DE BARRAS (#modalLeitorCodigo) -- apps/Helper/LeitorCodigoJS ===== */
+/* acima do botão global de voltar (400): com a câmera ligada, nada de navegar por trás */
+#modalLeitorCodigo { z-index: 450; }
+.leitor-modal { width: 100%; max-width: 30rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.leitor-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.leitor-cabecalho h3 { margin: 0; font-size: 1.05rem; }
+.leitor-cabecalho .btn-secondary { width: auto; }
+
+.leitor-video-box { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #0f172a; border-radius: 0.625rem; overflow: hidden; }
+.leitor-video-box[hidden] { display: none; }
+.leitor-video-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* moldura no centro para mirar o código */
+.leitor-mira {
+  position: absolute; left: 12%; right: 12%; top: 25%; bottom: 25%;
+  border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 0.5rem;
+  box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.35);
+}
+
+.leitor-status { margin: 0; font-size: 0.875rem; color: var(--color-slate-600, #475569); text-align: center; }
+.leitor-status--aviso { color: #b45309; font-weight: 600; }
+
+/* o input de arquivo fica escondido dentro do botão (o toque no rótulo abre a câmera) */
+.leitor-foto { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.75rem; cursor: pointer; text-align: center; }
+.leitor-foto input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+</style>

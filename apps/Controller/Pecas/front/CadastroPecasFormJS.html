@@ -365,7 +365,7 @@
       // Sem id = Nova Peça -- limpa os campos de texto, senão ficava com
       // os valores da última edição (os 3 selects já resetam sozinhos
       // porque preencherSelect reconstrói as options do zero).
-      ['nomePeca', 'modelo', 'capacidade', 'numeroSerie', 'notaFiscal', 'dataNota',
+      ['nomePeca', 'modelo', 'capacidade', 'numeroSerie', 'codigoBarras', 'notaFiscal', 'dataNota',
         'garantia', 'dtGarantia', 'modalidade', 'valor', 'seiNum'].forEach(elId => {
         const el = document.getElementById(elId);
         if (el) el.value = '';
@@ -585,6 +585,7 @@
             modelo: peca.modelo,
             capacidade: peca.capacidade,
             numeroSerie: peca.numero_serie,
+            codigoBarras: peca.codigoBarras,
             notaFiscal: peca.notaFiscal,
             dataNota: peca.dataNotaFiscal,
             garantia: peca.garantia,
@@ -634,6 +635,7 @@
       modelo: document.getElementById('modelo')?.value.trim() || '',
       capacidade: document.getElementById('capacidade')?.value.trim() || '',
       numero_serie: document.getElementById('numeroSerie')?.value.trim() || '',
+      codigoBarras: document.getElementById('codigoBarras')?.value.trim() || '',
       local: document.getElementById('localSelect')?.value || '',
       fornecedor: document.getElementById('fornecedorSelect')?.value || '',
       notaFiscal: document.getElementById('notaFiscal')?.value.trim() || '',

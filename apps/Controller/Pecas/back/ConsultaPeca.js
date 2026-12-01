@@ -15,6 +15,7 @@ function FiltrarPecas(criterios) {
   if (!dados || dados.length === 0) return "NoData";
 
   criterios = criterios || {};
+  const verExcluidosPecas = verExcluidos_(criterios);
   let cNomeFiltro        = String(criterios.nome || '').trim().toLowerCase();
   let cMarcaFiltro       = String(criterios.marca || '').trim().toLowerCase();
   let cLocalizacaoFiltro = String(criterios.localizacao || '').trim().toLowerCase();
@@ -75,6 +76,7 @@ function FiltrarPecas(criterios) {
 
       let valorDtExclusao = dados[l][partsDtExclusaoCol];
       let desativada = !!(valorDtExclusao && String(valorDtExclusao).trim() !== '');
+      if (desativada && !verExcluidosPecas) continue;   // excluídas: só administrador que pedir
 
       let objRes = {
         id: dados[l][partsIdCol],

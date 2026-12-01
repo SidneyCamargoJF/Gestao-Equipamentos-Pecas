@@ -351,7 +351,8 @@ function listarNotasFiscais(filtros) {
         };
       })
       .filter(function (n) {
-        const sit = f.situacao || 'ativas';
+        // desativadas / todas: só para administrador
+        const sit = (f.situacao === 'desativadas' || f.situacao === 'todas') && usuarioEhAdmin() ? f.situacao : 'ativas';
         if (sit === 'ativas' && n.desativada) return false;
         if (sit === 'desativadas' && !n.desativada) return false;
         if (texto && n._busca.indexOf(texto) === -1) return false;

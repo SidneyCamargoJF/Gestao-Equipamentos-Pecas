@@ -59,6 +59,7 @@
           <button type="button" class="btn-secondary" style="width:auto; display:none;" id="usuarioBtnCancelar" onclick="cancelarEdicaoUsuarioUI()">Cancelar</button>
         </form>
 
+        <p style="margin:0 0 0.5rem;"><label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-usuario-excluidos" data-ignorar-alteracao onchange="consultarUsuarios()"> Mostrar excluídos</label></p>
         <div class="table-wrapper">
           <table class="data-table">
             <thead>

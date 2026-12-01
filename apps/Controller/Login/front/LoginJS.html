@@ -16,12 +16,25 @@
     'produto-fornecedor-view': 'nav-produto-fornecedor-view', 'pedidos-view': 'nav-pedidos-view', 'pedido-form': 'nav-pedidos-view',
     'agenda': 'nav-agenda', 'equipments-view': 'nav-equipamentos', 'equipments-form': 'nav-equipamentos', 'equipamentos': 'nav-equipamentos',
     'pecas-view': 'nav-pecas', 'pecas-form': 'nav-pecas', 'contratos-view': 'nav-contratos-form', 'contratos-form': 'nav-contratos-form',
-    'fornecedor-view': 'nav-fornecedores', 'fornecedor-form': 'nav-fornecedores'
+    'fornecedor-view': 'nav-fornecedores', 'fornecedor-form': 'nav-fornecedores',
+    'estoque-rapido-baixa': 'nav-estoque-rapido-baixa', 'estoque-rapido-inventario': 'nav-estoque-rapido-inventario'
   };
   const MENU_COM_PARAMETRO = { 'relatorios': ['nav-relatorios-', 'checklist'], 'marcas-view': ['nav-marcas-view-', 'marcas'], 'configuracoes': ['nav-configuracoes-', 'usuarios'] };
 
   // grupo de quem está logado (para as outras telas)
   function grupoSessaoUsuario() { return sessaoUsuario ? sessaoUsuario.grupo : null; }
+
+  // "Mostrar excluídos" das consultas: só vale para administrador (o servidor confere de novo)
+  function filtroMostrarExcluidos(id) {
+    const el = document.getElementById(id);
+    return !!(el && el.checked && sessaoUsuario && sessaoUsuario.grupo === 'administrador');
+  }
+
+  // opções só de administrador (.so-admin): desmarcadas/voltam ao padrão ao trocar de usuário
+  function limparOpcoesAdmin() {
+    document.querySelectorAll('.so-admin input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+    document.querySelectorAll('.so-admin select').forEach(sel => { sel.selectedIndex = 0; });
+  }
 
   function menuDaPagina(paginaId, param) {
     if (MENU_COM_PARAMETRO[paginaId]) return MENU_COM_PARAMETRO[paginaId][0] + (param || MENU_COM_PARAMETRO[paginaId][1]);
@@ -83,19 +96,69 @@
   }
 
   function entrarNoSistemaUI(sessao) {
-    sessaoUsuario = sessao;
-    menusPermitidos = new Set(sessao.menus || []);
-    aplicarPermissoesMenu();
+    aplicarSessaoUI(sessao);
     ['loginSenha', 'primSenha', 'primConfirmacao', 'cadSenha', 'cadConfirmacao', 'redSenha', 'redConfirmacao', 'redCodigo'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
     loginMensagem('');
     document.getElementById('telaLogin').hidden = true;
     document.body.classList.remove('sem-sessao');
-    if (typeof trocarPagina === 'function') trocarPagina('dashboard');
+    // link com ?tela=baixa|inventario: abre direto na tela rápida do estoque (celular)
+    const tela = document.body.getAttribute('data-tela-inicial') || '';
+    if (tela && paginaPermitidaSessao('estoque-rapido-' + tela)) {
+      document.body.classList.add('modo-rapido');
+      if (typeof trocarPagina === 'function') trocarPagina('estoque-rapido-' + tela);
+    } else if (typeof trocarPagina === 'function') trocarPagina('dashboard');
     if (typeof carregarUsuarioMenu === 'function') carregarUsuarioMenu();
     clearInterval(verificacaoSessao);
     verificacaoSessao = setInterval(conferirSessaoUI, VERIFICAR_SESSAO_MS);
+  }
+
+  // Grupo, menus e opções de administrador conforme a sessão (perfil de trabalho)
+  function aplicarSessaoUI(sessao) {
+    sessaoUsuario = sessao;
+    menusPermitidos = new Set(sessao.menus || []);
+    limparOpcoesAdmin();
+    document.body.classList.toggle('perfil-admin', sessao.grupo === 'administrador');
+    document.body.classList.toggle('perfil-reduzido', !!sessao.grupoReal && sessao.grupoReal !== sessao.grupo);
+    aplicarPermissoesMenu();
+    preencherPerfilTrabalho();
+  }
+
+  // Seletor "trabalhar como" na barra do usuário: só para administrador
+  function preencherPerfilTrabalho() {
+    const sel = document.getElementById('menuPerfilTrabalho');
+    if (!sel) return;
+    const perfis = (sessaoUsuario && sessaoUsuario.perfis) || [];
+    sel.hidden = perfis.length < 2;
+    sel.innerHTML = perfis.map(p => '<option value="' + p.grupo + '">' + (p.grupo === sessaoUsuario.grupoReal ? p.texto : 'Como ' + p.texto) + '</option>').join('');
+    if (sessaoUsuario) sel.value = sessaoUsuario.grupo;
+  }
+
+  // Administrador troca o nível com que vai trabalhar (diretor/gestor ou usuário) e volta quando quiser
+  async function trocarPerfilTrabalhoUI(grupo) {
+    const sel = document.getElementById('menuPerfilTrabalho');
+    const atual = sessaoUsuario ? sessaoUsuario.grupo : '';
+    if (sel) sel.value = atual;   // só muda depois de gravar
+    if (!grupo || grupo === atual) return;
+    const executar = async () => {
+      let r = null;
+      try { r = await runServerFunction('alterarPerfilTrabalho', grupo); } catch (e) { r = null; }
+      if (!r || !r.logado) { mostrarMensagem((r && r.mensagem) || 'Não foi possível trocar o perfil.', 'erro'); return; }
+      aplicarSessaoUI(r.sessao);
+      if (typeof carregarUsuarioMenu === 'function') carregarUsuarioMenu();
+      // continua na tela rápida do estoque, se o perfil tiver; senão, Dashboard
+      const ativa = document.querySelector('.spa-page.active');
+      const paginaRapida = ativa && /^page-estoque-rapido-/.test(ativa.id) ? ativa.id.replace('page-', '') : '';
+      if (paginaRapida && paginaPermitidaSessao(paginaRapida)) {
+        trocarPagina(paginaRapida);
+      } else if (typeof trocarPagina === 'function') trocarPagina('dashboard');
+    };
+    if (typeof formularioAlterado === 'function' && formularioAlterado() && typeof confirmarSaidaSemSalvar === 'function') {
+      confirmarSaidaSemSalvar(executar);
+      return;
+    }
+    await executar();
   }
 
   // Esconde os itens do menu que o grupo não tem (e o submenu que ficar vazio)
@@ -115,13 +178,18 @@
     let r = null;
     try { r = await runServerFunction('obterSessao'); } catch (e) { return; }
     if (r && r.sucesso !== false && !r.logado) voltarParaLoginUI('Sua sessão terminou. Entre de novo.', 'info');
-    else if (r && r.logado) { menusPermitidos = new Set(r.sessao.menus || []); sessaoUsuario = r.sessao; aplicarPermissoesMenu(); }
+    else if (r && r.logado) { menusPermitidos = new Set(r.sessao.menus || []); sessaoUsuario = r.sessao; aplicarPermissoesMenu(); preencherPerfilTrabalho(); }
   }
 
   function voltarParaLoginUI(mensagem, tipo) {
     clearInterval(verificacaoSessao);
     sessaoUsuario = null;
     menusPermitidos = null;
+    limparOpcoesAdmin();
+    document.body.classList.remove('perfil-admin', 'perfil-reduzido');
+    if (typeof fecharMenuMobile === 'function') fecharMenuMobile();
+    const sel = document.getElementById('menuPerfilTrabalho');
+    if (sel) { sel.hidden = true; sel.innerHTML = ''; }
     document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));
     document.body.classList.add('sem-sessao');
     document.getElementById('telaLogin').hidden = false;

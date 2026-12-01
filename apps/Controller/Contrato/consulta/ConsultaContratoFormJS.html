@@ -25,7 +25,7 @@ function consultarContratos() {
     const empresa = document.getElementById('empresaContratoSearch').value.trim();
     const situacao = document.getElementById('filtro-contrato-situacao').value.trim();
 
-    const criterios = { numero, contrato, sei, empresa, situacao };
+    const criterios = { numero, contrato, sei, empresa, situacao, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-contrato-excluidos')) };
 
     mostrarCarregandoContratos(true);
 

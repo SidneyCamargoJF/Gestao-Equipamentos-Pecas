@@ -1,6 +1,6 @@
 let PartsTableName = 'tbl_pecas'
 let firstLineParts  = 3
-let numColumnsParts = 20
+let numColumnsParts = 21
 
 let partsIdCol = 0
 let partsNameCol  = 1
@@ -27,6 +27,9 @@ let partsTipoCol = 18
 // aberta cadastrada em tbl_categoria_peca (ver CategoriaPecaModel.js). Não
 // confundir com partsTipoCol acima (peça x produto) -- eixos diferentes.
 let partsCategoriaCol = 19
+// U -- código de barras / QR Code do item (EAN da embalagem ou etiqueta),
+// lido nas telas rápidas de estoque (Baixa e Inventário). Coluna nova, no fim da aba.
+let partsCodigoBarrasCol = 20
 
 // 'produto' ou 'peca' (padrão)
 function tipoItemEstoque_(valor) {

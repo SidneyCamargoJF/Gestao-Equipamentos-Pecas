@@ -43,7 +43,7 @@ async function consultarUsuarios() {
     if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
 
     try {
-        const usuarios = await runServerFunction('filtrarUsuarios', {});
+        const usuarios = await runServerFunction('filtrarUsuarios', { incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-usuario-excluidos')) });
         usuariosLista = Array.isArray(usuarios) ? usuarios : [];
         renderTabelaUsuarios(usuarios);
     } catch (error) {

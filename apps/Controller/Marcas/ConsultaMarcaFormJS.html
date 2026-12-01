@@ -50,7 +50,7 @@ class MarcaController {
   consultar() {
     const marcaInput = document.getElementById('marcaSearch');
     const marca = marcaInput ? marcaInput.value.trim().toLowerCase() : '';
-    const criterios = { marca };
+    const criterios = { marca, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-marca-excluidos')) };
 
     google.script.run
       .withSuccessHandler(objmarcas => this.retorno(objmarcas))
@@ -382,7 +382,7 @@ class LocalizacaoController {
     google.script.run
       .withSuccessHandler(objLocalizacoes => this.retorno(objLocalizacoes))
       .withFailureHandler(err => console.error('Erro ao consultar localizações: ', err))
-      .filtrarLocalizacoes({ nome });
+      .filtrarLocalizacoes({ nome, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-localizacao-excluidos')) });
   }
 
   retorno(objLocalizacoes) {
@@ -701,7 +701,7 @@ class CategoriaPecaController {
     google.script.run
       .withSuccessHandler(obj => this.retorno(obj))
       .withFailureHandler(err => console.error('Erro ao consultar categorias: ', err))
-      .filtrarCategoriasPeca({ nome });
+      .filtrarCategoriasPeca({ nome, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-categoria-excluidos')) });
   }
 
   retorno(obj) {

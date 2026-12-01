@@ -162,7 +162,7 @@ function listarPedidos(filtros) {
         };
       })
       .filter(function (p) {
-        if (!f.incluirDesativados && p.desativado) return false;
+        if (p.desativado && !verExcluidos_({ incluirExcluidos: f.incluirDesativados || f.incluirExcluidos })) return false;   // excluídos: só administrador
         if (f.status && p.status !== f.status) return false;
         if (texto && p._busca.indexOf(texto) === -1) return false;
         const d = parseDataFlex(p.data);
