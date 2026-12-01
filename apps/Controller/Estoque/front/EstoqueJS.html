@@ -301,6 +301,10 @@
     } finally {
       fecharModal('processando');
     }
+    if (r && r.sucesso === false) {
+      alert(r.mensagem || 'Erro ao buscar os itens para o pedido.');
+      return;
+    }
     const itens = (r && r.itens) || [];
     if (!itens.length) {
       alert('Nenhum item está abaixo do mínimo no momento.');

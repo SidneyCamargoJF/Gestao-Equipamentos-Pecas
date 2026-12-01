@@ -55,15 +55,30 @@ function mapaPecasPedido_() {
 function gerarSugestaoPedido() {
   try {
     const r = listarEstoque({});
+    // DEBUG TEMPORÁRIO -- remover depois de achar o bug.
+    Logger.log('DEBUG gerarSugestaoPedido: listarEstoque sucesso=' + r.sucesso + ' total itens=' + (r.itens || []).length);
+    Logger.log('DEBUG situacoes=' + JSON.stringify((r.itens || []).map(function (i) {
+      return { id: i.id, nome: i.nome, saldo: i.saldo, minimo: i.minimo, situacao: i.situacao, movimentado: i.movimentado };
+    })));
     if (!r.sucesso) return { sucesso: false, mensagem: r.mensagem, itens: [] };
+    // mapaPecasPedido_() só pra fornecedor/preço (listarEstoque já traz o
+    // resto) -- montado uma vez só, nunca dentro do .map() abaixo: cada
+    // peça/produto fazia essa função reler as abas inteiras de novo, o que
+    // deixava "Gerar lista de pedidos" bem lento com a planilha maior.
+    const pecas = mapaPecasPedido_();
     const itens = r.itens
       .filter(function (it) { return it.situacao === 'abaixo' || it.situacao === 'zerado'; })
       .map(function (it) {
         const minimo = it.minimo === '' ? 0 : Number(it.minimo);
         const faltam = Math.max(1, Math.round((minimo - it.saldo) * 10000) / 10000);
-        return montarItemSugeridoPedido_(it.id, faltam);
-      })
-      .filter(function (i) { return i !== null; });
+        const p = pecas[Number(it.id)] || {};
+        return {
+          pecaId: it.id, nome: it.nome, marca: it.marca, modelo: it.modelo, tipo: it.tipo, categoria: it.categoria,
+          fornecedor: p.fornecedor || '', precoUnitario: p.valor === undefined ? '' : p.valor,
+          saldoAtual: it.saldo, estoqueMinimo: it.minimo, unidade: it.unidade || 'UN',
+          quantidade: faltam
+        };
+      });
     return { sucesso: true, itens: itens };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message, itens: [] };
@@ -101,6 +116,8 @@ function buscarItensParaPedido(texto) {
   try {
     const t = String(texto || '').trim().toLowerCase();
     const pecas = mapaPecasPedido_();
+    // DEBUG TEMPORÁRIO -- remover depois de achar o bug.
+    Logger.log('DEBUG buscarItensParaPedido: total pecas no mapa=' + Object.keys(pecas).length + ' amostra=' + JSON.stringify(Object.keys(pecas).slice(0, 3).map(function (k) { return pecas[k]; })));
     const lista = Object.keys(pecas).map(function (k) { return pecas[k]; })
       .filter(function (p) { return !p.desativada && (!t || [p.nome, p.marca, p.modelo].join(' ').toLowerCase().indexOf(t) !== -1); })
       .sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); })

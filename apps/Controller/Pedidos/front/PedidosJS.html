@@ -163,8 +163,12 @@ async function renderPedidoForm(param) {
     } else {
       try {
         const r = await runServerFunction('gerarSugestaoPedido');
-        pedidoItens = (r && r.itens) || [];
-        if (!pedidoItens.length) alert('Nenhum item está abaixo do mínimo no momento. Inclua produtos manualmente, se quiser mesmo assim gerar um pedido.');
+        if (r && r.sucesso === false) {
+          alert(r.mensagem || 'Erro ao gerar a sugestão de pedido.');
+        } else {
+          pedidoItens = (r && r.itens) || [];
+          if (!pedidoItens.length) alert('Nenhum item está abaixo do mínimo no momento. Inclua produtos manualmente, se quiser mesmo assim gerar um pedido.');
+        }
       } catch (e) {
         console.error('Erro ao gerar sugestão de pedido:', e);
       }
