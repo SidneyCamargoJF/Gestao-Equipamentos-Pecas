@@ -52,6 +52,25 @@
           </table>
         </div>
       </div>
+
+      <!-- Visão geral do pedido (só leitura) -->
+      <div class="modal-overlay" id="modalDetalhePedido">
+        <div class="modal pedido-detalhe-modal">
+          <div class="detalhe-chamado-cabecalho">
+            <h3 id="pedidoDetalheTitulo">Pedido</h3>
+            <button type="button" class="btn-modal-fechar" title="Fechar" onclick="fecharModal('modalDetalhePedido')">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <div id="pedidoDetalheConteudo"></div>
+          <div class="modal-actions pedido-detalhe-acoes">
+            <button type="button" class="btn-secondary" onclick="fecharModal('modalDetalhePedido')">Fechar</button>
+            <button type="button" class="btn-primary" id="pedidoDetalheEditar">✏️ Editar pedido</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ===================================================== -->
@@ -99,10 +118,9 @@
         <!-- Incluir produto manualmente -->
         <div class="equip-busca-section" style="margin-top:1rem;">
           <h4 class="sub-section-title">Incluir produto</h4>
-          <div class="form-grid-3">
-            <div class="field" style="grid-column: 1 / -1;">
-              <label class="field__label">Produto</label>
-              <div class="pedido-incluir">
+          <div class="pedido-item-campos">
+            <div class="field pedido-item-produto">
+              <label class="field__label" for="pedidoItemBusca">Produto</label>
               <div class="search-wrapper" id="pedidoItemBuscaWrapper">
                 <span class="search-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -112,8 +130,31 @@
                 <input class="search-input" type="text" id="pedidoItemBusca" placeholder="Digite o nome do produto/peça..." autocomplete="off">
                 <div class="search-dropdown" id="pedidoItemBuscaDropdown"></div>
               </div>
-              <button type="button" class="btn-success" id="pedidoItemAdicionar" onclick="adicionarProdutoEscolhidoPedido()">Adicionar</button>
-              </div>
+              <div class="pedido-item-carregando" id="pedidoItemCarregando" style="display:none;"><span class="spinner"></span>Buscando fornecedor, saldo e preço do produto...</div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="pedidoItemFornecedor">Fornecedor</label>
+              <input class="field__input" type="text" id="pedidoItemFornecedor" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="field__label" for="pedidoItemSaldo">Saldo atual</label>
+              <input class="field__input" type="text" id="pedidoItemSaldo" readonly tabindex="-1">
+            </div>
+            <div class="field">
+              <label class="field__label" for="pedidoItemMinimo">Mínimo</label>
+              <input class="field__input" type="text" id="pedidoItemMinimo" readonly tabindex="-1">
+            </div>
+            <div class="field">
+              <label class="field__label" for="pedidoItemQuantidade">Quantidade</label>
+              <input class="field__input" type="number" id="pedidoItemQuantidade" min="0" step="1">
+            </div>
+            <div class="field">
+              <label class="field__label" for="pedidoItemPreco">Preço unitário</label>
+              <input class="field__input" type="number" id="pedidoItemPreco" min="0" step="0.01" placeholder="0,00">
+            </div>
+            <div class="pedido-item-botoes">
+              <button type="button" class="btn-secondary" id="pedidoItemCancelarEdicao" style="display:none;" onclick="limparFormularioItemPedido(); renderizarItensPedido();">Cancelar</button>
+              <button type="button" class="btn-success" id="pedidoItemAdicionar" onclick="confirmarItemPedidoUI()">Adicionar</button>
             </div>
           </div>
         </div>

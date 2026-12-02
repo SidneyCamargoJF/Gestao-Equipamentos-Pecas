@@ -79,7 +79,10 @@ function renderTabelaPedidos(lista) {
   }
 
   tbody.innerHTML = lista.map(function (p) {
-    const btnEditar = '<button class="btn-acao btn-editar-linha" title="Editar" onclick="trocarPagina(\'pedido-form\', ' + p.id + ')">✏️</button>';
+    const nomes = p.nomesItens || [];
+    const resumoItens = nomes.slice(0, 3).map(escapeHtml).join(', ') + (nomes.length > 3 ? ' <small>+' + (nomes.length - 3) + '</small>' : '');
+    const btnVer = '<button class="btn-acao" title="Ver pedido completo" onclick="abrirDetalhePedidoUI(' + p.id + ')">👁️</button>';
+    const btnEditar ='<button class="btn-acao btn-editar-linha" title="Editar" onclick="trocarPagina(\'pedido-form\', ' + p.id + ')">✏️</button>';
     const btnExcluir = p.desativado
       ? '<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarPedidoUI(' + p.id + ')">♻️</button>'
       : '<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="excluirPedidoUI(' + p.id + ')">🗑️</button>';
@@ -91,13 +94,72 @@ function renderTabelaPedidos(lista) {
     return '<tr' + (p.desativado ? ' class="linha-desativada"' : '') + '>' +
       '<td>' + escapeHtml(p.data) + '</td>' +
       '<td>' + montarBadgeStatusPedido(p.status) + '</td>' +
-      '<td>' + p.qtdItens + '</td>' +
+      '<td><a href="#" class="pedido-itens-link" title="Ver itens" onclick="abrirDetalhePedidoUI(' + p.id + '); return false;"><strong>' + p.qtdItens + '</strong>' + (resumoItens ? ' — ' + resumoItens : '') + '</a></td>' +
       '<td>' + (p.fornecedores ? escapeHtml(p.fornecedores) : '--') + '</td>' +
       '<td>' + formatarValorPedido(p.valorTotal) + '</td>' +
       '<td>' + (p.observacao ? escapeHtml(p.observacao) : '--') + '</td>' +
-      '<td class="acao-cell">' + btnAvancar + btnEditar + btnExcluir + '</td>' +
+      '<td class="acao-cell">' + btnVer + btnAvancar + btnEditar + btnExcluir + '</td>' +
       '</tr>';
   }).join('');
+}
+
+// ===== VISÃO GERAL DO PEDIDO (modal só leitura) =====
+
+async function abrirDetalhePedidoUI(id) {
+  const titulo = document.getElementById('pedidoDetalheTitulo');
+  const conteudo = document.getElementById('pedidoDetalheConteudo');
+  const btnEditar = document.getElementById('pedidoDetalheEditar');
+  titulo.textContent = 'Pedido #' + id;
+  conteudo.innerHTML = '<p class="pedido-detalhe-vazio"><span class="spinner"></span>Carregando pedido...</p>';
+  btnEditar.onclick = function () { fecharModal('modalDetalhePedido'); trocarPagina('pedido-form', id); };
+  exibirModal('modalDetalhePedido');
+  let r;
+  try {
+    r = await runServerFunction('buscarPedidoDetalhado', id);
+  } catch (e) {
+    console.error('Erro ao carregar pedido:', e);
+    r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' };
+  }
+  if (!r || r.sucesso === false) {
+    conteudo.innerHTML = '<p class="pedido-detalhe-vazio">' + escapeHtml((r && r.mensagem) || 'Não foi possível carregar o pedido.') + '</p>';
+    return;
+  }
+  conteudo.innerHTML = montarDetalhePedidoHtml(r.pedido);
+}
+
+function montarDetalhePedidoHtml(p) {
+  const vazio = function (v) { return v === '' || v === undefined || v === null; };
+  const cartao = function (rotulo, valorHtml) {
+    return '<div class="detalhe-chamado-fixo-item"><span class="detalhe-chamado-fixo-rotulo">' + rotulo + '</span>' +
+      '<span class="detalhe-chamado-fixo-valor">' + valorHtml + '</span></div>';
+  };
+  const itens = p.itens || [];
+  const totalItens = itens.reduce(function (s, it) { return s + (Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0); }, 0);
+  const linhas = itens.length ? itens.map(function (it) {
+    return '<tr>' +
+      '<td>' + escapeHtml(it.nome) + (it.marca ? ' <small>(' + escapeHtml(it.marca) + (it.modelo ? ' ' + escapeHtml(it.modelo) : '') + ')</small>' : '') + (it.categoria ? ' <small>[' + escapeHtml(it.categoria) + ']</small>' : '') + '</td>' +
+      '<td>' + (it.fornecedor ? escapeHtml(it.fornecedor) : '--') + '</td>' +
+      '<td>' + textoNumeroPedido(it.quantidade) + '</td>' +
+      '<td>' + (vazio(it.precoUnitario) ? '--' : formatarValorPedido(it.precoUnitario)) + '</td>' +
+      '<td>' + formatarValorPedido((Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0)) + '</td>' +
+      '<td>' + (vazio(it.saldoNoMomento) ? '--' : textoNumeroPedido(it.saldoNoMomento)) + ' / ' + (vazio(it.estoqueMinimoNoMomento) ? '--' : textoNumeroPedido(it.estoqueMinimoNoMomento)) + '</td>' +
+      '<td>' + textoNumeroPedido(it.saldoAtual) + '</td>' +
+      '</tr>';
+  }).join('') : '<tr class="empty-row"><td colspan="7">Nenhum item neste pedido.</td></tr>';
+
+  return '<div class="detalhe-chamado-fixo">' +
+      cartao('Data', escapeHtml(p.data || '--')) +
+      cartao('Status', montarBadgeStatusPedido(p.status) + (p.desativado ? ' <small>(excluído)</small>' : '')) +
+      cartao('Itens', String(itens.length)) +
+      cartao('Valor total', formatarValorPedido(totalItens)) +
+      cartao('Criado por', escapeHtml(p.usuario || '--')) +
+    '</div>' +
+    (p.observacao ? '<div class="pedido-detalhe-obs"><strong>Observação:</strong> ' + escapeHtml(p.observacao) + '</div>' : '') +
+    '<div class="table-wrapper"><table class="data-table">' +
+      '<thead><tr><th>Produto</th><th>Fornecedor</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th>' +
+      '<th title="Saldo e mínimo quando o pedido foi salvo">Saldo / mín. no pedido</th><th>Saldo hoje</th></tr></thead>' +
+      '<tbody>' + linhas + '</tbody>' +
+    '</table></div>';
 }
 
 async function mudarStatusPedidoUI(id, status) {
@@ -143,6 +205,8 @@ let pedidoOpcoesItem = null;       // null = ainda carregando
 let pedidoOpcoesErro = '';
 let pedidoItemEscolhido = null;
 let pedidoBuscaIniciada = false;
+let pedidoItemForm = null;         // item carregado nos campos de "Incluir produto"
+let pedidoItemEditandoIdx = -1;    // >= 0: os campos estão editando essa linha da tabela
 
 // Setado pela tela de Estoque (confirmação "Gerar lista de pedidos") com os
 // itens já mostrados pra pessoa antes do redirecionamento -- assim o pedido
@@ -154,11 +218,10 @@ async function renderPedidoForm(param) {
   document.getElementById('pedidoData').value = new Date().toISOString().slice(0, 10);
   document.getElementById('pedidoStatus').value = 'aberto';
   document.getElementById('pedidoObservacao').value = '';
-  document.getElementById('pedidoItemBusca').value = '';
   document.getElementById('pedidoFormTitulo').textContent = '📝 Novo pedido';
   pedidoItens = [];
 
-  pedidoItemEscolhido = null;
+  limparFormularioItemPedido();
   renderizarItensPedido();
   carregarOpcoesItemPedido();
 
@@ -245,17 +308,30 @@ function iniciarBuscaItemPedido() {
   const abrir = function () { renderizarOpcoesItemPedido(); dropdown.classList.add('visible'); };
   input.addEventListener('focus', abrir);
   input.addEventListener('click', abrir);
-  input.addEventListener('input', function () { pedidoItemEscolhido = null; abrir(); });
+  input.addEventListener('input', function () {
+    pedidoItemEscolhido = null;
+    preencherCamposItemPedido(null);
+    mostrarCarregandoItemPedido(false);
+    abrir();
+  });
   input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); adicionarProdutoEscolhidoPedido(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const lista = pedidoItemEscolhido ? [] : opcoesFiltradasItemPedido();
+      if (lista.length === 1) escolherProdutoPedido(lista[0]);
+    }
     if (e.key === 'Escape' || e.key === 'Tab') dropdown.classList.remove('visible');
   });
   dropdown.addEventListener('click', function (e) {
     const op = e.target.closest('.search-option');
     if (!op) return;
-    pedidoItemEscolhido = (pedidoOpcoesItem || []).find(function (it) { return Number(it.id) === Number(op.dataset.id); }) || null;
-    input.value = pedidoItemEscolhido ? rotuloItemPedido(pedidoItemEscolhido) : '';
-    dropdown.classList.remove('visible');
+    const item = (pedidoOpcoesItem || []).find(function (it) { return Number(it.id) === Number(op.dataset.id); });
+    if (item) escolherProdutoPedido(item);
+  });
+  ['pedidoItemQuantidade', 'pedidoItemPreco', 'pedidoItemFornecedor'].forEach(function (id) {
+    document.getElementById(id).addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); confirmarItemPedidoUI(); }
+    });
   });
   document.addEventListener('click', function (e) {
     if (!wrapper.contains(e.target)) dropdown.classList.remove('visible');
@@ -288,43 +364,103 @@ function renderizarOpcoesItemPedido() {
   }).join('');
 }
 
-async function adicionarProdutoEscolhidoPedido() {
+// ===== CAMPOS DE "INCLUIR PRODUTO" (onde o item é preenchido/editado) =====
+
+function textoNumeroPedido(v) {
+  return v === '' || v === undefined || v === null ? '' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+}
+
+function preencherCamposItemPedido(item) {
+  pedidoItemForm = item;
+  const set = function (id, v) { document.getElementById(id).value = v; };
+  set('pedidoItemFornecedor', item ? item.fornecedor || '' : '');
+  set('pedidoItemSaldo', item ? textoNumeroPedido(item.saldoAtual) + ' ' + (item.unidade || 'UN') : '');
+  set('pedidoItemMinimo', item && item.estoqueMinimo !== '' && item.estoqueMinimo !== undefined ? textoNumeroPedido(item.estoqueMinimo) : (item ? '—' : ''));
+  set('pedidoItemQuantidade', item ? item.quantidade : '');
+  set('pedidoItemPreco', item && item.precoUnitario !== '' && item.precoUnitario !== undefined ? item.precoUnitario : '');
+}
+
+function limparFormularioItemPedido() {
+  pedidoItemEscolhido = null;
+  pedidoItemEditandoIdx = -1;
+  const busca = document.getElementById('pedidoItemBusca');
+  busca.value = '';
+  busca.disabled = false;
+  document.getElementById('pedidoItemBuscaDropdown').classList.remove('visible');
+  preencherCamposItemPedido(null);
+  mostrarCarregandoItemPedido(false);
+  document.getElementById('pedidoItemAdicionar').textContent = 'Adicionar';
+  document.getElementById('pedidoItemCancelarEdicao').style.display = 'none';
+}
+
+// Escolheu na lista: busca fornecedor/preço/mínimo atuais e preenche os campos
+async function escolherProdutoPedido(opcao) {
   const input = document.getElementById('pedidoItemBusca');
-  let item = pedidoItemEscolhido;
-  if (!item && input.value.trim()) {
-    const lista = opcoesFiltradasItemPedido();
-    if (lista.length === 1) item = lista[0];
-  }
-  if (!item) { alert('Escolha um produto da lista.'); return; }
-  const btn = document.getElementById('pedidoItemAdicionar');
-  if (btn.disabled) return;
-  btn.disabled = true;
+  pedidoItemEscolhido = opcao;
+  input.value = rotuloItemPedido(opcao);
+  document.getElementById('pedidoItemBuscaDropdown').classList.remove('visible');
+  preencherCamposItemPedido(null);
+  mostrarCarregandoItemPedido(true);
+  let r;
   try {
-    if (await adicionarItemAoPedidoUI(item.id)) {
-      pedidoItemEscolhido = null;
-      input.value = '';
-      document.getElementById('pedidoItemBuscaDropdown').classList.remove('visible');
-    }
-  } finally {
-    btn.disabled = false;
+    r = await runServerFunction('montarItemParaAdicionarPedido', opcao.id);
+  } catch (e) {
+    r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' };
+    console.error('Erro ao buscar produto do pedido:', e);
+  }
+  if (pedidoItemEscolhido !== opcao) return;   // trocou de produto enquanto carregava
+  mostrarCarregandoItemPedido(false);
+  try {
+    if (!r || r.sucesso === false) { preencherCamposItemPedido(null); alert((r && r.mensagem) || 'Erro ao buscar o produto.'); return; }
+    const item = r.item;
+    // abaixo do mínimo: já sugere o que falta pra voltar a ele
+    const falta = item.estoqueMinimo === '' || item.estoqueMinimo === undefined ? 0 : Number(item.estoqueMinimo) - Number(item.saldoAtual);
+    item.quantidade = falta > 0 ? Math.round(falta * 10000) / 10000 : 1;
+    preencherCamposItemPedido(item);
+    document.getElementById('pedidoItemQuantidade').focus();
+  } catch (e) {
+    console.error('Erro ao preencher produto do pedido:', e);
+    preencherCamposItemPedido(null);
   }
 }
 
-async function adicionarItemAoPedidoUI(pecaId) {
-  if (pedidoItens.some(function (i) { return Number(i.pecaId) === Number(pecaId); })) {
-    alert('Esse produto já está na lista.');
-    return;
-  }
-  try {
-    const r = await runServerFunction('montarItemParaAdicionarPedido', pecaId);
-    if (!r || r.sucesso === false) { alert((r && r.mensagem) || 'Erro ao adicionar produto.'); return; }
-    pedidoItens.push(r.item);
-    renderizarItensPedido();
-    return true;
-  } catch (e) {
-    console.error('Erro ao adicionar item ao pedido:', e);
-    alert('Erro ao conectar com o servidor.');
-  }
+function mostrarCarregandoItemPedido(sim) {
+  document.getElementById('pedidoItemCarregando').style.display = sim ? '' : 'none';
+}
+
+// Adicionar (ou salvar a edição): leva os campos para a tabela
+function confirmarItemPedidoUI() {
+  if (document.getElementById('pedidoItemCarregando').style.display !== 'none') return;   // ainda buscando o produto
+  if (!pedidoItemForm) { alert('Escolha um produto da lista.'); return; }
+  const quantidade = Number(document.getElementById('pedidoItemQuantidade').value);
+  if (!(quantidade > 0)) { alert('Informe uma quantidade maior que zero.'); document.getElementById('pedidoItemQuantidade').focus(); return; }
+  const precoTexto = document.getElementById('pedidoItemPreco').value;
+  const preco = precoTexto === '' ? '' : Number(precoTexto);
+  if (preco !== '' && !(preco >= 0)) { alert('Preço unitário inválido.'); return; }
+  const item = Object.assign({}, pedidoItemForm, {
+    fornecedor: document.getElementById('pedidoItemFornecedor').value.trim(),
+    quantidade: quantidade, precoUnitario: preco
+  });
+  if (pedidoItemEditandoIdx >= 0) pedidoItens[pedidoItemEditandoIdx] = item;
+  else pedidoItens.push(item);
+  limparFormularioItemPedido();
+  renderizarItensPedido();
+  document.getElementById('pedidoItemBusca').focus();
+}
+
+function editarItemPedidoUI(idx) {
+  const item = pedidoItens[idx];
+  if (!item) return;
+  pedidoItemEditandoIdx = idx;
+  pedidoItemEscolhido = { id: item.pecaId };
+  const busca = document.getElementById('pedidoItemBusca');
+  busca.value = rotuloItemPedido(item);
+  busca.disabled = true;
+  preencherCamposItemPedido(Object.assign({}, item));
+  document.getElementById('pedidoItemAdicionar').textContent = 'Salvar item';
+  document.getElementById('pedidoItemCancelarEdicao').style.display = '';
+  renderizarItensPedido();
+  document.getElementById('pedidoItemQuantidade').focus();
 }
 
 function renderizarItensPedido() {
@@ -338,27 +474,27 @@ function renderizarItensPedido() {
   }
 
   tbody.innerHTML = pedidoItens.map(function (it, i) {
-    const temMinimo = it.estoqueMinimo !== '' && it.estoqueMinimo !== undefined;
-    const critico = Number(it.saldoAtual) <= 0 || (temMinimo && Number(it.saldoAtual) <= Number(it.estoqueMinimo));
-    const alerta = !critico && temMinimo && Number(it.saldoAtual) <= Number(it.estoqueMinimo) + 5;
-    const linhaClasse = critico ? ' style="background:#fef2f2;"' : (alerta ? ' style="background:#fffbeb;"' : '');
-    return '<tr' + linhaClasse + '>' +
+    const classes = i === pedidoItemEditandoIdx ? 'pedido-linha-editando' : '';
+    const vazio = function (v) { return v === '' || v === undefined || v === null; };
+    return '<tr' + (classes ? ' class="' + classes + '"' : '') + '>' +
       '<td>' + escapeHtml(it.nome) + (it.marca ? ' <small>(' + escapeHtml(it.marca) + (it.modelo ? ' ' + escapeHtml(it.modelo) : '') + ')</small>' : '') + (it.categoria ? ' <small>[' + escapeHtml(it.categoria) + ']</small>' : '') + '</td>' +
-      '<td><input class="field__input" type="text" value="' + escapeHtml(it.fornecedor || '') + '" oninput="pedidoItens[' + i + '].fornecedor = this.value"></td>' +
-      '<td>' + (it.saldoAtual === '' || it.saldoAtual === undefined ? '--' : it.saldoAtual) + '</td>' +
-      '<td>' + (it.estoqueMinimo === '' || it.estoqueMinimo === undefined ? '--' : it.estoqueMinimo) + '</td>' +
-      '<td><input type="number" min="0.0001" step="0.0001" class="field__input" value="' + (it.quantidade === undefined ? 1 : it.quantidade) +
-        '" oninput="pedidoItens[' + i + '].quantidade = Number(this.value) || 0; atualizarValorTotalPedido();"></td>' +
-      '<td><input type="number" min="0" step="0.01" class="field__input" value="' + (it.precoUnitario === '' || it.precoUnitario === undefined ? '' : it.precoUnitario) +
-        '" placeholder="0,00" oninput="pedidoItens[' + i + '].precoUnitario = this.value === \'\' ? \'\' : (Number(this.value) || 0); atualizarValorTotalPedido();"></td>' +
+      '<td>' + (it.fornecedor ? escapeHtml(it.fornecedor) : '--') + '</td>' +
+      '<td>' + (vazio(it.saldoAtual) ? '--' : textoNumeroPedido(it.saldoAtual)) + '</td>' +
+      '<td>' + (vazio(it.estoqueMinimo) ? '--' : textoNumeroPedido(it.estoqueMinimo)) + '</td>' +
+      '<td>' + textoNumeroPedido(it.quantidade) + '</td>' +
+      '<td>' + (vazio(it.precoUnitario) ? '--' : formatarValorPedido(it.precoUnitario)) + '</td>' +
       '<td>' + formatarValorPedido((Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0)) + '</td>' +
-      '<td class="acao-cell"><button type="button" class="btn-acao btn-excluir-linha" title="Remover" onclick="removerItemPedido(' + i + ')">🗑️</button></td>' +
+      '<td class="acao-cell">' +
+        '<button type="button" class="btn-acao btn-editar-linha" title="Editar" onclick="editarItemPedidoUI(' + i + ')">✏️</button>' +
+        '<button type="button" class="btn-acao btn-excluir-linha" title="Remover" onclick="removerItemPedido(' + i + ')">🗑️</button></td>' +
       '</tr>';
   }).join('');
   atualizarValorTotalPedido();
 }
 
 function removerItemPedido(idx) {
+  if (idx === pedidoItemEditandoIdx) limparFormularioItemPedido();
+  else if (idx < pedidoItemEditandoIdx) pedidoItemEditandoIdx--;
   pedidoItens.splice(idx, 1);
   renderizarItensPedido();
 }

@@ -168,7 +168,7 @@ function listarPedidos(filtros) {
           statusTexto: STATUS_PEDIDO[String(l[pedidoStatusCol] || 'aberto')] || String(l[pedidoStatusCol] || ''),
           observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
           valorTotal: l[pedidoValorTotalCol] === '' ? 0 : Number(l[pedidoValorTotalCol]),
-          qtdItens: its.length, fornecedores: fornecedores.join(', '),
+          qtdItens: its.length, nomesItens: nomes.filter(Boolean), fornecedores: fornecedores.join(', '),
           desativado: String(l[pedidoDtExclusaoCol] || '').trim() !== '',
           _busca: [l[pedidoObservacaoCol], fornecedores.join(' '), nomes.join(' ')].join(' ').toLowerCase()
         };
