@@ -251,6 +251,11 @@
             await nfFornecedorCadastradoRapido(dados);
             return;
           }
+          // contrato: campo Empresa (select com busca e dados de contato)
+          if (contextoCadastroRapido === 'contratos' && typeof contratoFornecedorCadastradoRapido === 'function') {
+            await contratoFornecedorCadastradoRapido(dados);
+            return;
+          }
           const selectId = (SELECTS_CADASTRO_RAPIDO.fornecedor[contextoCadastroRapido]) || 'fornecedorSelect';
           const opcoesFornecedor = (await loadSuppliers()).map(linha => linha[3]).filter(Boolean);
           preencherSelect(selectId, opcoesFornecedor, 'Selecione o Fornecedor');

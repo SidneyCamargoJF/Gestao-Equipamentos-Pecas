@@ -60,17 +60,19 @@
             <input class="field__input" type="date" id="dataFechamento">
           </div>
 
-          <div class="field">
-            <label class="field__label">Empresa *</label>
-            <div class="search-wrapper" id="empresaWrapper">
-              <span class="search-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-              </span>
-              <input class="search-input" type="text" id="empresaSearch" placeholder="Selecione a empresa..." autocomplete="off">
-              <div class="search-dropdown" id="empresaDropdown"></div>
+          <!-- caixa de seleção com busca (data-busca, apps/Helper/SelectBuscaJS) + cadastro rápido de fornecedor -->
+          <div class="field-with-plus">
+            <div class="field">
+              <label class="field__label" for="empresaSelect">Empresa *</label>
+              <select id="empresaSelect" class="field__input field__select" data-busca onchange="preencherContatoEmpresa(this.value)">
+                <option value="">Carregando empresas...</option>
+              </select>
             </div>
+            <button type="button" class="btn-plus" title="Cadastrar nova empresa (fornecedor)" onclick="abrirModalCadastroFornecedor('contratos')">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
           </div>
 
         </div>

@@ -159,7 +159,7 @@ Ficam em **Cadastros → Marcas** e **Cadastros → Localizações** (cada item 
 
 O CNPJ não pode se repetir.
 
-O campo **Empresa** do contrato é preenchido a partir do fornecedor. Por isso o sistema reconhece o fornecedor de um chamado comparando esse campo com a razão social ou com o nome fantasia.
+O campo **Empresa** do contrato é uma caixa de seleção com busca que lista os fornecedores ativos. O botão **+** ao lado cadastra um novo fornecedor, que já fica escolhido. Por isso o sistema reconhece o fornecedor de um chamado comparando esse campo com a razão social ou com o nome fantasia.
 
 ## Contratos
 

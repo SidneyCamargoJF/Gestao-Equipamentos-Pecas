@@ -2,6 +2,7 @@
 
   async function renderContratosForm(id) {
     initTabs();
+    definirEmpresaContrato('');
     carregarFornecedoresParaEmpresa();
     carregarOpcoesEspecificacaoServico();
     registrarCampoAnexoCadastro('contratoAnexoArquivo', 'contratoAnexoLista');
@@ -54,7 +55,7 @@
     document.getElementById('formTitulo').textContent = id ? 'Editar Contrato' : 'Novo Contrato';
     document.getElementById('formStatus').textContent = id ? 'Edição' : 'Rascunho';
 
-    ['numero', 'contrato', 'sei', 'dataFechamento', 'empresaSearch', 'objeto',
+    ['numero', 'contrato', 'sei', 'dataFechamento', 'objeto',
       'observacoes', 'dataEncerramento', 'dataInicial', 'dataFinal', 'dataBasePreventiva', 'contatoEmpresa',
       'telefone', 'email', 'gestor'].forEach(function (campoId) {
       const el = document.getElementById(campoId);
@@ -96,28 +97,69 @@
     renderContratosForm();
   }
 
-  // EMPRESA
+  // EMPRESA -- caixa de seleção (com busca) com os fornecedores ativos.
+  // empresaContratoAtual guarda a empresa escolhida/carregada: a lista vem
+  // do servidor depois (assíncrona), então ao chegar ela repõe a escolha.
   let fornecedoresPorNome = {};
+  let empresaContratoAtual = '';
+  let carregamentoEmpresas = null;
 
-  async function carregarFornecedoresParaEmpresa() {
-    try {
-      const fornecedores = await runServerFunction('buscarFornecedoresParaEmpresa');
-      fornecedoresPorNome = {};
-      const nomes = (fornecedores || []).map(function (f) {
-        fornecedoresPorNome[f.nome] = { telefone: f.telefone, email: f.email };
-        return f.nome;
-      });
-      initSearch('empresaSearch', 'empresaDropdown', 'empresaWrapper', nomes, preencherContatoEmpresa);
-    } catch (error) {
-      console.error('Erro ao carregar fornecedores para Empresa:', error);
-      initSearch('empresaSearch', 'empresaDropdown', 'empresaWrapper', []);
+  function carregarFornecedoresParaEmpresa() {
+    carregamentoEmpresas = (async function () {
+      let nomes = [];
+      try {
+        const fornecedores = await runServerFunction('buscarFornecedoresParaEmpresa');
+        fornecedoresPorNome = {};
+        nomes = (fornecedores || []).map(function (f) {
+          fornecedoresPorNome[f.nome] = { telefone: f.telefone, email: f.email };
+          return f.nome;
+        });
+      } catch (error) {
+        console.error('Erro ao carregar fornecedores para Empresa:', error);
+      }
+      preencherSelectEmpresaContrato(nomes);
+    })();
+    return carregamentoEmpresas;
+  }
+
+  function preencherSelectEmpresaContrato(nomes) {
+    const select = document.getElementById('empresaSelect');
+    if (!select) return;
+    const lista = Array.from(new Set(nomes || [])).sort(function (a, b) { return String(a).localeCompare(String(b), 'pt-BR'); });
+    select.innerHTML = '<option value="">Selecione a empresa...</option>' + lista.map(function (n) {
+      return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+    }).join('');
+    definirEmpresaContrato(empresaContratoAtual);
+  }
+
+  // Escolhe a empresa no select. Contrato antigo com empresa que não está
+  // (mais) entre os fornecedores ativos: entra na lista mesmo assim, pra
+  // não perder o valor ao editar.
+  function definirEmpresaContrato(nome) {
+    empresaContratoAtual = String(nome || '').trim();
+    const select = document.getElementById('empresaSelect');
+    if (!select) return;
+    if (empresaContratoAtual && !Array.from(select.options).some(function (o) { return o.value === empresaContratoAtual; })) {
+      const opt = document.createElement('option');
+      opt.value = empresaContratoAtual;
+      opt.textContent = empresaContratoAtual;
+      select.appendChild(opt);
     }
+    select.value = empresaContratoAtual;
+  }
+
+  // Volta do cadastro rápido (+): recarrega a lista e já escolhe a nova empresa
+  async function contratoFornecedorCadastradoRapido(dados) {
+    empresaContratoAtual = String((dados && dados.razaoSocial) || '').trim();
+    await carregarFornecedoresParaEmpresa();
+    preencherContatoEmpresa(empresaContratoAtual);
   }
 
   // Preenche Telefone/E-mail com os dados da Empresa escolhida
   let contatoEmpresaAutoValor = { telefone: '', email: '' };
 
   function preencherContatoEmpresa(nomeEmpresa) {
+    empresaContratoAtual = String(nomeEmpresa || '').trim();
     const dados = fornecedoresPorNome[nomeEmpresa];
     if (!dados) return;
 
@@ -171,7 +213,8 @@
       if (prazoEl) prazoEl.value = dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes';
       const valorField = document.getElementById('valorContrato');
       if (valorField) valorField.value = formatarValorExibicaoContrato(dados.valor);
-      document.getElementById('empresaSearch').value = dados.empresa || '';
+      if (carregamentoEmpresas) await carregamentoEmpresas;
+      definirEmpresaContrato(dados.empresa || '');
       atualizarOpacidadeDataEncerramento();
 
       equipamentos = dados.equipamentos || [];
@@ -1121,7 +1164,7 @@ async function salvarContrato() {
       contrato: document.getElementById('contrato').value.trim(),
       sei: document.getElementById('sei').value.trim(),
       dataFechamento: document.getElementById('dataFechamento').value,
-      empresa: document.getElementById('empresaSearch').value.trim(),
+      empresa: document.getElementById('empresaSelect').value.trim(),
       objeto: document.getElementById('objeto').value.trim(),
       observacoes: document.getElementById('observacoes').value.trim(),
       dataEncerramento: document.getElementById('dataEncerramento').value,
