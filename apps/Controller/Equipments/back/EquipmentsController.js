@@ -211,7 +211,7 @@ function salvarEquipamento(dados) {
     // da máquina antiga que estava no lugar -- ex: ar-condicionado trocado).
     const patrimonioAnteriorBruto = String(dados.patrimonioAnterior || '').trim();
     if (patrimonioAnteriorBruto && !/^\d+$/.test(patrimonioAnteriorBruto)) {
-      return { sucesso: false, mensagem: "Patrimônio anterior deve conter só números." };
+      return { sucesso: false, mensagem: "Substituto do equipamento: informe o nº de patrimônio, só números." };
     }
 
     const model = new EquipmentsModel();

@@ -38,11 +38,6 @@
             <label class="field__label" for="cadEquipPatrimonio">Patrimonio *</label>
             <input class="field__input" type="text" id="cadEquipPatrimonio" placeholder="patrimonio" required>
           </div>
-
-          <div class="field">
-            <label class="field__label" for="cadEquipPatrimonioAnterior">Patrimônio anterior</label>
-            <input class="field__input" type="text" id="cadEquipPatrimonioAnterior" placeholder="Ex: 12345" inputmode="numeric" title="Patrimônio da máquina antiga que estava no lugar deste equipamento" oninput="this.value = this.value.replace(/\D/g, '')">
-          </div>
         </div>
 
         <div class="form-grid-3">
@@ -176,6 +171,12 @@
       <div class="field">
         <label class="field__label" for="cadEquipValorAquisicao">Valor de Aquisição (R$)</label>
         <input class="field__input" type="text" id="cadEquipValorAquisicao" placeholder="0,00" inputmode="numeric" oninput="this.value = aplicarMascaraMoedaEquip(this.value)">
+      </div>
+
+      <!-- substituto do equipamento: nº de patrimônio (coluna PATRIMONIO_ANTERIOR) -->
+      <div class="field">
+        <label class="field__label" for="cadEquipPatrimonioAnterior">Substituto do equipamento</label>
+        <input class="field__input" type="text" id="cadEquipPatrimonioAnterior" placeholder="Nº do patrimônio. Ex: 12345" inputmode="numeric" title="Nº de patrimônio do equipamento substituto (só números)" oninput="this.value = this.value.replace(/\D/g, '')">
       </div>
 
     </div>
