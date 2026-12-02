@@ -315,6 +315,32 @@
       </div>
     </div>
 
+    <!-- PEDIDOS: visão geral do pedido (só leitura) -->
+    <div class="modal-overlay" id="modalDetalhePedido">
+      <div class="modal modal-lg pedido-detalhe-modal">
+        <div class="modal-detalhes-header">
+          <h3 id="pedidoDetalheTitulo">Pedido</h3>
+          <button type="button" class="btn-modal-fechar" title="Fechar" onclick="fecharModal('modalDetalhePedido')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div id="pedidoDetalheConteudo"></div>
+        <div class="pedido-detalhe-acoes">
+          <div class="pedido-detalhe-acoes-grupo">
+            <button type="button" class="btn-secondary" id="pedidoDetalheEmail" onclick="enviarPedidoEmailUI()" disabled>📧 Enviar para meu e-mail</button>
+            <button type="button" class="btn-secondary" id="pedidoDetalhePdf" onclick="exportarPedidoPdfUI()" disabled>📄 Exportar PDF</button>
+            <button type="button" class="btn-secondary" id="pedidoDetalheImprimir" onclick="imprimirPedidoUI()" disabled>🖨️ Imprimir</button>
+          </div>
+          <div class="pedido-detalhe-acoes-grupo">
+            <button type="button" class="btn-secondary" onclick="fecharModal('modalDetalhePedido')">Fechar</button>
+            <button type="button" class="btn-primary" id="pedidoDetalheEditar">✏️ Editar pedido</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL DE EXCLUSÃO DE CONTRATO -->
     <div class="modal-overlay" id="modalExclusaoContrato">
       <div class="modal">

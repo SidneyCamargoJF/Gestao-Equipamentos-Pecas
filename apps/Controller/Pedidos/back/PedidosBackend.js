@@ -42,6 +42,13 @@ function valorPecaPedido_(v) {
   return isFinite(n) ? n : '';
 }
 
+// Pedidos antigos podem ter 'enviado', 'recebido' ou 'cancelado' (antes do
+// check "Finalizado"): recebido/cancelado contam como finalizado.
+function statusPedido_(valor) {
+  const s = String(valor || '').trim().toLowerCase();
+  return s === 'finalizado' || s === 'recebido' || s === 'cancelado' ? 'finalizado' : 'aberto';
+}
+
 function mapaPecasPedido_() {
   const mapa = {};
   ReadParts().forEach(function (l) {
@@ -164,8 +171,8 @@ function listarPedidos(filtros) {
         const fornecedores = [...new Set(its.map(function (i) { return String(i[pedidoItemFornecedorCol] || '').trim(); }).filter(Boolean))];
         const nomes = its.map(function (i) { return (pecas[Number(i[pedidoItemPecaIdCol])] || {}).nome || ''; });
         return {
-          id: id, data: String(l[pedidoDataCol] || ''), status: String(l[pedidoStatusCol] || 'aberto'),
-          statusTexto: STATUS_PEDIDO[String(l[pedidoStatusCol] || 'aberto')] || String(l[pedidoStatusCol] || ''),
+          id: id, data: String(l[pedidoDataCol] || ''), status: statusPedido_(l[pedidoStatusCol]),
+          statusTexto: STATUS_PEDIDO[statusPedido_(l[pedidoStatusCol])],
           observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
           valorTotal: l[pedidoValorTotalCol] === '' ? 0 : Number(l[pedidoValorTotalCol]),
           qtdItens: its.length, nomesItens: nomes.filter(Boolean), fornecedores: fornecedores.join(', '),
@@ -184,8 +191,10 @@ function listarPedidos(filtros) {
       })
       .map(function (p) { delete p._busca; return p; })
       .sort(function (a, b) {
+        // finalizados no fim da lista
+        const fa = a.status === 'finalizado' ? 1 : 0, fb = b.status === 'finalizado' ? 1 : 0;
         const da = parseDataFlex(a.data), db = parseDataFlex(b.data);
-        return ((db ? db.getTime() : 0) - (da ? da.getTime() : 0)) || b.id - a.id;
+        return (fa - fb) || ((db ? db.getTime() : 0) - (da ? da.getTime() : 0)) || b.id - a.id;
       });
     return { sucesso: true, pedidos: lista };
   } catch (e) {
@@ -217,7 +226,7 @@ function buscarPedidoDetalhado(idInput) {
     return {
       sucesso: true,
       pedido: {
-        id: id, data: String(l[pedidoDataCol] || ''), dataInput: dataPedidoParaInput_(l[pedidoDataCol]), status: String(l[pedidoStatusCol] || 'aberto'),
+        id: id, data: String(l[pedidoDataCol] || ''), dataInput: dataPedidoParaInput_(l[pedidoDataCol]), status: statusPedido_(l[pedidoStatusCol]),
         observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
         valorTotal: l[pedidoValorTotalCol] === '' ? 0 : Number(l[pedidoValorTotalCol]),
         desativado: String(l[pedidoDtExclusaoCol] || '').trim() !== '', itens: itens
@@ -231,7 +240,7 @@ function buscarPedidoDetalhado(idInput) {
 // ===== GRAVAÇÃO =====
 
 /**
- * dados: { id, data, status, observacao, itens: [{ pecaId, fornecedor,
+ * dados: { id, data, observacao, itens: [{ pecaId, fornecedor,
  * quantidade, precoUnitario, observacao }] }
  */
 function salvarPedido(dados) {
@@ -246,7 +255,6 @@ function salvarPedido_(d) {
   garantirAbasPedidos_();
   const data = d.data ? parseDataFlex(d.data) : new Date();
   if (!data) return { sucesso: false, mensagem: 'Data do pedido inválida.' };
-  const status = STATUS_PEDIDO[String(d.status || 'aberto')] ? String(d.status) : 'aberto';
   const observacao = String(d.observacao || '').trim();
 
   const pecas = mapaPecasPedido_();
@@ -285,14 +293,16 @@ function salvarPedido_(d) {
     const idx = pedidos.findIndex(function (l) { return Number(l[pedidoIdCol]) === pedidoId; });
     if (idx === -1) return { sucesso: false, mensagem: 'Pedido não encontrado.' };
     const linha = idx + firstLinePedidos;
-    abaPedidos.getRange(linha, pedidoDataCol + 1, 1, 3).setValues([[dataTexto, status, observacao]]);
+    // o status (Finalizado) só muda pelo check da consulta
+    abaPedidos.getRange(linha, pedidoDataCol + 1).setValue(dataTexto);
+    abaPedidos.getRange(linha, pedidoObservacaoCol + 1).setValue(observacao);
     abaPedidos.getRange(linha, pedidoValorTotalCol + 1).setValue(valorTotal);
     abaPedidos.getRange(linha, pedidoDtAlteracaoCol + 1).setValue(hoje);
   } else {
     const pos = proximoIdTabela(abaPedidos, firstLinePedidos);
     pedidoId = pos.novoId;
     abaPedidos.getRange(pos.proximaLinha, 1, 1, numColumnsPedidos).setValues([[
-      pedidoId, dataTexto, status, observacao, nomeUsuarioLogado(), valorTotal, hoje, '', ''
+      pedidoId, dataTexto, 'aberto', observacao, nomeUsuarioLogado(), valorTotal, hoje, '', ''
     ]]);
   }
 
@@ -313,18 +323,18 @@ function salvarPedido_(d) {
   return { sucesso: true, mensagem: 'Pedido ' + (d.id ? 'atualizado' : 'criado') + ' com sucesso!', id: pedidoId };
 }
 
-/** Troca só o status (ação rápida na consulta: Enviar / Marcar como recebido / Cancelar). */
-function atualizarStatusPedido(idInput, status) {
+/** Check "Finalizado" da consulta: marcado = finalizado, desmarcado = volta a em aberto. */
+function marcarPedidoFinalizado(idInput, finalizado) {
   try {
     return executarComLock(function () {
       const id = Number(idInput);
-      if (!STATUS_PEDIDO[String(status)]) return { sucesso: false, mensagem: 'Status inválido.' };
+      const status = finalizado ? 'finalizado' : 'aberto';
       const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(pedidosTableName);
       const idx = aba ? ReadPedidos().findIndex(function (l) { return Number(l[pedidoIdCol]) === id; }) : -1;
       if (idx === -1) return { sucesso: false, mensagem: 'Pedido não encontrado.' };
-      aba.getRange(idx + firstLinePedidos, pedidoStatusCol + 1).setValue(String(status));
+      aba.getRange(idx + firstLinePedidos, pedidoStatusCol + 1).setValue(status);
       aba.getRange(idx + firstLinePedidos, pedidoDtAlteracaoCol + 1).setValue(hojePedido_());
-      return { sucesso: true, mensagem: 'Pedido marcado como "' + STATUS_PEDIDO[String(status)] + '".' };
+      return { sucesso: true, status: status };
     });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
@@ -339,7 +349,7 @@ function alterarSituacaoPedido_(idInput, desativar) {
       const idx = aba ? ReadPedidos().findIndex(function (l) { return Number(l[pedidoIdCol]) === id; }) : -1;
       if (idx === -1) return { sucesso: false, mensagem: 'Pedido não encontrado.' };
       aba.getRange(idx + firstLinePedidos, pedidoDtExclusaoCol + 1).setValue(desativar ? hojePedido_() : '');
-      return { sucesso: true, mensagem: desativar ? 'Pedido excluído.' : 'Pedido reativado.' };
+      return { sucesso: true, mensagem: desativar ? 'Pedido excluído. Ele continua guardado em "Mostrar excluídos".' : 'Pedido reativado.' };
     });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
@@ -348,3 +358,116 @@ function alterarSituacaoPedido_(idInput, desativar) {
 
 function excluirPedido(id) { return alterarSituacaoPedido_(id, true); }
 function reativarPedido(id) { return alterarSituacaoPedido_(id, false); }
+
+// ===== E-MAIL / PDF / IMPRESSÃO DO PEDIDO =====
+// O mesmo HTML (estilos inline, para o e-mail) serve para os três.
+
+function escHtmlPedido_(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function milharPedido_(inteiro) { return String(inteiro).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+function moedaPedido_(v) {
+  const n = Math.round((Number(v) || 0) * 100) / 100;
+  const partes = Math.abs(n).toFixed(2).split('.');
+  return (n < 0 ? '-' : '') + 'R$ ' + milharPedido_(partes[0]) + ',' + partes[1];
+}
+
+function qtdPedido_(v) {
+  if (v === '' || v === null || v === undefined) return '--';
+  const n = Math.round((Number(v) || 0) * 10000) / 10000;
+  const partes = String(Math.abs(n)).split('.');
+  return (n < 0 ? '-' : '') + milharPedido_(partes[0]) + (partes[1] ? ',' + partes[1] : '');
+}
+
+function htmlPedido_(p) {
+  const td = 'padding:6px 8px;border:1px solid #cbd5e1;font-size:12px;vertical-align:top;';
+  const th = td + 'background:#f1f5f9;text-align:left;font-weight:bold;';
+  const num = td + 'text-align:right;white-space:nowrap;';
+  const total = p.itens.reduce(function (s, it) { return s + (Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0); }, 0);
+  const linhas = p.itens.map(function (it) {
+    const desc = [it.marca, it.modelo].filter(Boolean).join(' ');
+    return '<tr>' +
+      '<td style="' + td + '">' + escHtmlPedido_(it.nome) + (desc ? ' (' + escHtmlPedido_(desc) + ')' : '') + (it.categoria ? ' [' + escHtmlPedido_(it.categoria) + ']' : '') + '</td>' +
+      '<td style="' + td + '">' + escHtmlPedido_(it.fornecedor || '--') + '</td>' +
+      '<td style="' + num + '">' + qtdPedido_(it.quantidade) + '</td>' +
+      '<td style="' + num + '">' + (it.precoUnitario === '' ? '--' : moedaPedido_(it.precoUnitario)) + '</td>' +
+      '<td style="' + num + '">' + moedaPedido_((Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0)) + '</td>' +
+      '</tr>';
+  }).join('') || '<tr><td colspan="5" style="' + td + '">Nenhum item neste pedido.</td></tr>';
+  const info = function (rotulo, valor) {
+    return '<td style="padding:4px 16px 4px 0;font-size:12px;"><span style="color:#64748b;">' + rotulo + ':</span> <b>' + escHtmlPedido_(valor) + '</b></td>';
+  };
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pedido #' + p.id + '</title></head>' +
+    '<body style="font-family:Arial,Helvetica,sans-serif;color:#1e293b;margin:24px;">' +
+    '<h2 style="margin:0 0 12px;font-size:18px;">Pedido de compra #' + p.id + '</h2>' +
+    '<table style="border-collapse:collapse;margin-bottom:12px;"><tr>' +
+      info('Data', p.data || '--') + info('Situação', STATUS_PEDIDO[p.status] || p.status) +
+      info('Itens', String(p.itens.length)) + info('Valor total', moedaPedido_(total)) + info('Criado por', p.usuario || '--') +
+    '</tr></table>' +
+    (p.observacao ? '<p style="font-size:12px;margin:0 0 12px;white-space:pre-wrap;"><b>Observação:</b> ' + escHtmlPedido_(p.observacao) + '</p>' : '') +
+    '<table style="border-collapse:collapse;width:100%;">' +
+      '<thead><tr><th style="' + th + '">Produto</th><th style="' + th + '">Fornecedor</th><th style="' + th + 'text-align:right;">Quantidade</th>' +
+      '<th style="' + th + 'text-align:right;">Preço unitário</th><th style="' + th + 'text-align:right;">Total</th></tr></thead>' +
+      '<tbody>' + linhas + '</tbody>' +
+      '<tfoot><tr><td colspan="4" style="' + td + 'text-align:right;font-weight:bold;">Valor total</td><td style="' + num + 'font-weight:bold;">' + moedaPedido_(total) + '</td></tr></tfoot>' +
+    '</table>' +
+    '<p style="font-size:10px;color:#94a3b8;margin-top:16px;">Gestão de Equipamentos e Peças — gerado em ' + Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy HH:mm') + '</p>' +
+    '</body></html>';
+}
+
+function textoPedido_(p) {
+  const total = p.itens.reduce(function (s, it) { return s + (Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0); }, 0);
+  return ['Pedido de compra #' + p.id, 'Data: ' + (p.data || '--') + ' | Situação: ' + (STATUS_PEDIDO[p.status] || p.status), '']
+    .concat(p.itens.map(function (it) {
+      return '- ' + it.nome + ' | Fornecedor: ' + (it.fornecedor || '--') + ' | Qtd: ' + qtdPedido_(it.quantidade) +
+        ' | Preço: ' + (it.precoUnitario === '' ? '--' : moedaPedido_(it.precoUnitario));
+    }))
+    .concat(['', 'Valor total: ' + moedaPedido_(total)], p.observacao ? ['Observação: ' + p.observacao] : [])
+    .join('\n');
+}
+
+/** Envia o pedido para o e-mail do usuário logado (o do cadastro; sem ele, o da conta Google). */
+function enviarPedidoPorEmail(idInput) {
+  try {
+    const r = buscarPedidoDetalhado(idInput);
+    if (!r.sucesso) return r;
+    const u = buscarUsuarioLogado();
+    const para = String(u.emailContato || u.email || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return { sucesso: false, mensagem: 'Não achei um e-mail válido no seu cadastro de usuário.' };
+    if (MailApp.getRemainingDailyQuota() < 1) return { sucesso: false, mensagem: 'A cota diária de envio de e-mails da sua conta acabou. Tente amanhã.' };
+    MailApp.sendEmail({
+      to: para, subject: 'Pedido de compra #' + r.pedido.id + ' — ' + r.pedido.data,
+      body: textoPedido_(r.pedido), htmlBody: htmlPedido_(r.pedido), name: 'Gestão de Equipamentos e Peças'
+    });
+    return { sucesso: true, mensagem: 'Pedido enviado para ' + para + '.' };
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
+/** PDF do pedido em base64, para a tela baixar. */
+function exportarPedidoPdf(idInput) {
+  try {
+    const r = buscarPedidoDetalhado(idInput);
+    if (!r.sucesso) return r;
+    const nome = 'Pedido-' + r.pedido.id + '.pdf';
+    const pdf = Utilities.newBlob(htmlPedido_(r.pedido), 'text/html', 'pedido.html').getAs('application/pdf');
+    return { sucesso: true, nome: nome, base64: Utilities.base64Encode(pdf.getBytes()) };
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
+/** HTML do pedido para a tela mandar à impressora. */
+function htmlPedidoImpressao(idInput) {
+  try {
+    const r = buscarPedidoDetalhado(idInput);
+    if (!r.sucesso) return r;
+    return { sucesso: true, html: htmlPedido_(r.pedido) };
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}

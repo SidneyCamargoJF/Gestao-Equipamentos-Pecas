@@ -20,13 +20,11 @@
             <input class="field__input" type="text" id="pedFiltroTexto" placeholder="Produto, fornecedor, observação...">
           </div>
           <div class="field">
-            <label class="field__label" for="pedFiltroStatus">Status</label>
+            <label class="field__label" for="pedFiltroStatus">Situação</label>
             <select class="field__select" id="pedFiltroStatus">
               <option value="">Todos</option>
-              <option value="aberto">Aberto</option>
-              <option value="enviado">Enviado</option>
-              <option value="recebido">Recebido</option>
-              <option value="cancelado">Cancelado</option>
+              <option value="aberto">Em aberto</option>
+              <option value="finalizado">Finalizados</option>
             </select>
           </div>
           <div class="field">
@@ -38,39 +36,32 @@
             <input class="field__input" type="date" id="pedFiltroAte">
           </div>
           <button type="submit" style="display:none;"></button>
-          <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="pedFiltroExcluidos" data-ignorar-alteracao onchange="consultarPedidos()"> Mostrar excluídos</label>
         </form>
+
+        <div class="pedidos-opcoes-lista so-admin">
+          <label class="filtro-excluidos" title="Só administradores veem esta opção"><input type="checkbox" id="pedFiltroExcluidos" data-ignorar-alteracao onchange="consultarPedidos()"> Mostrar excluídos</label>
+        </div>
 
         <div id="pedidosResumo" class="nf-resumo"></div>
 
         <div class="table-wrapper">
-          <table class="data-table">
+          <table class="data-table pedidos-tabela">
             <thead>
-              <tr><th>Data</th><th>Status</th><th>Itens</th><th>Fornecedor(es)</th><th>Valor total</th><th>Observação</th><th>Ações</th></tr>
+              <tr>
+                <th class="pedido-col-finalizado">Finalizado</th>
+                <th class="pedido-col-data">Data</th>
+                <th class="pedido-col-itens">Itens</th>
+                <th class="pedido-col-fornecedor">Fornecedor(es)</th>
+                <th class="pedido-col-valor">Valor total</th>
+                <th class="pedido-col-obs">Observação</th>
+                <th class="pedido-col-acoes">Ações</th>
+              </tr>
             </thead>
             <tbody id="pedidosTableBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Visão geral do pedido (só leitura) -->
-      <div class="modal-overlay" id="modalDetalhePedido">
-        <div class="modal pedido-detalhe-modal">
-          <div class="detalhe-chamado-cabecalho">
-            <h3 id="pedidoDetalheTitulo">Pedido</h3>
-            <button type="button" class="btn-modal-fechar" title="Fechar" onclick="fecharModal('modalDetalhePedido')">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
-          </div>
-          <div id="pedidoDetalheConteudo"></div>
-          <div class="modal-actions pedido-detalhe-acoes">
-            <button type="button" class="btn-secondary" onclick="fecharModal('modalDetalhePedido')">Fechar</button>
-            <button type="button" class="btn-primary" id="pedidoDetalheEditar">✏️ Editar pedido</button>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- ===================================================== -->
@@ -97,15 +88,6 @@
           <div class="field">
             <label class="field__label" for="pedidoData">Data do pedido</label>
             <input class="field__input" type="date" id="pedidoData">
-          </div>
-          <div class="field">
-            <label class="field__label" for="pedidoStatus">Status</label>
-            <select class="field__select" id="pedidoStatus">
-              <option value="aberto">Aberto</option>
-              <option value="enviado">Enviado</option>
-              <option value="recebido">Recebido</option>
-              <option value="cancelado">Cancelado</option>
-            </select>
           </div>
         </div>
         <div class="form-grid-3">
@@ -153,8 +135,9 @@
               <input class="field__input" type="number" id="pedidoItemPreco" min="0" step="0.01" placeholder="0,00">
             </div>
             <div class="pedido-item-botoes">
+              <button type="button" class="btn-secondary" id="pedidoItemLimpar" title="Limpar o produto escolhido" onclick="limparFormularioItemPedido(); document.getElementById('pedidoItemBusca').focus();">Limpar</button>
               <button type="button" class="btn-secondary" id="pedidoItemCancelarEdicao" style="display:none;" onclick="limparFormularioItemPedido(); renderizarItensPedido();">Cancelar</button>
-              <button type="button" class="btn-success" id="pedidoItemAdicionar" onclick="confirmarItemPedidoUI()">Adicionar</button>
+              <button type="button" class="btn-success" id="pedidoItemAdicionar" onclick="confirmarItemPedidoUI()">Salvar</button>
             </div>
           </div>
         </div>
