@@ -24,14 +24,13 @@ function limparFiltrosPedidos() {
   consultarPedidos();
 }
 
-function rotuloStatusPedido(status) {
-  const map = { aberto: 'Aberto', enviado: 'Enviado', recebido: 'Recebido', cancelado: 'Cancelado' };
-  return map[status] || status;
+function montarBadgeStatusPedido(status) {
+  const finalizado = status === 'finalizado';
+  return '<span class="pedido-status-badge ' + (finalizado ? 'finalizado' : 'aberto') + '">' + (finalizado ? 'Finalizado' : 'Em aberto') + '</span>';
 }
 
-function montarBadgeStatusPedido(status) {
-  return '<span class="pedido-status-badge ' + status + '">' + rotuloStatusPedido(status) + '</span>';
-}
+// última lista da consulta (o check "Finalizado" reordena sem buscar de novo)
+let pedidosConsultaLista = [];
 
 function formatarValorPedido(v) {
   const n = Number(v) || 0;
@@ -55,7 +54,8 @@ async function consultarPedidos() {
       if (tbody) tbody.innerHTML = '<tr><td colspan="7">Erro ao buscar pedidos.</td></tr>';
       return;
     }
-    renderTabelaPedidos(r.pedidos || []);
+    pedidosConsultaLista = (r.pedidos || []).map(function (p, i) { p.ordemData = i; return p; });
+    renderTabelaPedidos(pedidosConsultaLista);
   } catch (e) {
     console.error('Erro ao consultar pedidos:', e);
     if (tbody) tbody.innerHTML = '<tr><td colspan="7">Erro ao conectar com o servidor.</td></tr>';
@@ -86,29 +86,61 @@ function renderTabelaPedidos(lista) {
     const btnExcluir = p.desativado
       ? '<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarPedidoUI(' + p.id + ')">♻️</button>'
       : '<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="excluirPedidoUI(' + p.id + ')">🗑️</button>';
-    let btnAvancar = '';
-    if (!p.desativado) {
-      if (p.status === 'aberto') btnAvancar = '<button class="btn-acao" title="Marcar como enviado" onclick="mudarStatusPedidoUI(' + p.id + ', \'enviado\')">📤</button>';
-      else if (p.status === 'enviado') btnAvancar = '<button class="btn-acao" title="Marcar como recebido" onclick="mudarStatusPedidoUI(' + p.id + ', \'recebido\')">📥</button>';
-    }
-    return '<tr' + (p.desativado ? ' class="linha-desativada"' : '') + '>' +
+    const finalizado = p.status === 'finalizado';
+    const classes = [p.desativado ? 'linha-desativada' : '', finalizado ? 'pedido-linha-finalizado' : ''].filter(Boolean).join(' ');
+    return '<tr' + (classes ? ' class="' + classes + '"' : '') + '>' +
+      '<td class="pedido-col-finalizado"><label class="pedido-check-finalizado" title="Marque quando não for mais usar esta lista">' +
+        '<input type="checkbox"' + (finalizado ? ' checked' : '') + (p.desativado ? ' disabled' : '') + ' onchange="marcarPedidoFinalizadoUI(' + p.id + ', this.checked)">' +
+        '<span>' + (finalizado ? 'Finalizado' : 'Em aberto') + '</span></label></td>' +
       '<td>' + escapeHtml(p.data) + '</td>' +
-      '<td>' + montarBadgeStatusPedido(p.status) + '</td>' +
       '<td><a href="#" class="pedido-itens-link" title="Ver itens" onclick="abrirDetalhePedidoUI(' + p.id + '); return false;"><strong>' + p.qtdItens + '</strong>' + (resumoItens ? ' — ' + resumoItens : '') + '</a></td>' +
       '<td>' + (p.fornecedores ? escapeHtml(p.fornecedores) : '--') + '</td>' +
       '<td>' + formatarValorPedido(p.valorTotal) + '</td>' +
       '<td>' + (p.observacao ? escapeHtml(p.observacao) : '--') + '</td>' +
-      '<td class="acao-cell">' + btnVer + btnAvancar + btnEditar + btnExcluir + '</td>' +
+      '<td class="acao-cell">' + btnVer + btnEditar + btnExcluir + '</td>' +
       '</tr>';
   }).join('');
 }
 
+// Marcado: finalizado (linha opaca, vai pro fim); desmarcado: volta ao normal
+async function marcarPedidoFinalizadoUI(id, finalizado) {
+  const p = pedidosConsultaLista.find(function (x) { return Number(x.id) === Number(id); });
+  if (!p) return;
+  const anterior = p.status;
+  p.status = finalizado ? 'finalizado' : 'aberto';
+  renderTabelaPedidos(ordenarPedidosConsulta(pedidosConsultaLista));
+  let r;
+  try {
+    r = await runServerFunction('marcarPedidoFinalizado', id, !!finalizado);
+  } catch (e) {
+    r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' };
+  }
+  if (!r || r.sucesso === false) {
+    p.status = anterior;
+    renderTabelaPedidos(ordenarPedidosConsulta(pedidosConsultaLista));
+    alert((r && r.mensagem) || 'Não foi possível alterar o pedido.');
+  }
+}
+
+// mesma ordem do servidor: em aberto primeiro, finalizados no fim, e dentro
+// de cada grupo a ordem por data que veio da consulta (ordemData)
+function ordenarPedidosConsulta(lista) {
+  pedidosConsultaLista = lista.slice().sort(function (a, b) {
+    return ((a.status === 'finalizado') - (b.status === 'finalizado')) || a.ordemData - b.ordemData;
+  });
+  return pedidosConsultaLista;
+}
+
 // ===== VISÃO GERAL DO PEDIDO (modal só leitura) =====
+
+let pedidoDetalheId = null;
 
 async function abrirDetalhePedidoUI(id) {
   const titulo = document.getElementById('pedidoDetalheTitulo');
   const conteudo = document.getElementById('pedidoDetalheConteudo');
   const btnEditar = document.getElementById('pedidoDetalheEditar');
+  pedidoDetalheId = null;
+  habilitarBotoesDetalhePedido(false);
   titulo.textContent = 'Pedido #' + id;
   conteudo.innerHTML = '<p class="pedido-detalhe-vazio"><span class="spinner"></span>Carregando pedido...</p>';
   btnEditar.onclick = function () { fecharModal('modalDetalhePedido'); trocarPagina('pedido-form', id); };
@@ -125,6 +157,71 @@ async function abrirDetalhePedidoUI(id) {
     return;
   }
   conteudo.innerHTML = montarDetalhePedidoHtml(r.pedido);
+  pedidoDetalheId = id;
+  habilitarBotoesDetalhePedido(true);
+}
+
+function habilitarBotoesDetalhePedido(sim) {
+  ['pedidoDetalheEmail', 'pedidoDetalhePdf', 'pedidoDetalheImprimir'].forEach(function (b) { document.getElementById(b).disabled = !sim; });
+}
+
+// Desabilita o botão e troca o texto enquanto o servidor trabalha
+async function comBotaoOcupadoPedido(idBotao, texto, fn) {
+  const btn = document.getElementById(idBotao);
+  if (btn.disabled) return;
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>' + texto;
+  try {
+    return await fn();
+  } catch (e) {
+    console.error(e);
+    return { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' };
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+}
+
+async function enviarPedidoEmailUI() {
+  if (!pedidoDetalheId) return;
+  const r = await comBotaoOcupadoPedido('pedidoDetalheEmail', 'Enviando...', function () { return runServerFunction('enviarPedidoPorEmail', pedidoDetalheId); });
+  alert((r && r.mensagem) || 'Não foi possível enviar o e-mail.');
+}
+
+async function exportarPedidoPdfUI() {
+  if (!pedidoDetalheId) return;
+  const r = await comBotaoOcupadoPedido('pedidoDetalhePdf', 'Gerando...', function () { return runServerFunction('exportarPedidoPdf', pedidoDetalheId); });
+  if (!r || r.sucesso === false) { alert((r && r.mensagem) || 'Não foi possível gerar o PDF.'); return; }
+  const bin = atob(r.base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = r.nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+}
+
+async function imprimirPedidoUI() {
+  if (!pedidoDetalheId) return;
+  const r = await comBotaoOcupadoPedido('pedidoDetalheImprimir', 'Preparando...', function () { return runServerFunction('htmlPedidoImpressao', pedidoDetalheId); });
+  if (!r || r.sucesso === false) { alert((r && r.mensagem) || 'Não foi possível preparar a impressão.'); return; }
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(frame);
+  const doc = frame.contentWindow.document;
+  doc.open();
+  doc.write(r.html);
+  doc.close();
+  setTimeout(function () {
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+    setTimeout(function () { frame.remove(); }, 1000);
+  }, 300);
 }
 
 function montarDetalhePedidoHtml(p) {
@@ -160,17 +257,6 @@ function montarDetalhePedidoHtml(p) {
       '<th title="Saldo e mínimo quando o pedido foi salvo">Saldo / mín. no pedido</th><th>Saldo hoje</th></tr></thead>' +
       '<tbody>' + linhas + '</tbody>' +
     '</table></div>';
-}
-
-async function mudarStatusPedidoUI(id, status) {
-  if (!confirm('Marcar este pedido como "' + rotuloStatusPedido(status) + '"?')) return;
-  try {
-    const r = await runServerFunction('atualizarStatusPedido', id, status);
-    if (r && r.sucesso === false) { alert(r.mensagem); return; }
-    consultarPedidos();
-  } catch (e) {
-    alert('Erro ao conectar com o servidor.');
-  }
 }
 
 function excluirPedidoUI(id) {
@@ -216,7 +302,6 @@ let pedidoSugestaoPendente = null;
 async function renderPedidoForm(param) {
   document.getElementById('pedidoId').value = '';
   document.getElementById('pedidoData').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('pedidoStatus').value = 'aberto';
   document.getElementById('pedidoObservacao').value = '';
   document.getElementById('pedidoFormTitulo').textContent = '📝 Novo pedido';
   pedidoItens = [];
@@ -250,7 +335,6 @@ async function renderPedidoForm(param) {
         const p = r.pedido;
         document.getElementById('pedidoId').value = p.id;
         document.getElementById('pedidoData').value = p.dataInput || '';
-        document.getElementById('pedidoStatus').value = p.status || 'aberto';
         document.getElementById('pedidoObservacao').value = p.observacao || '';
         document.getElementById('pedidoFormTitulo').textContent = '📝 Editar pedido #' + p.id;
         pedidoItens = (p.itens || []).map(function (it) {
@@ -513,7 +597,6 @@ async function salvarPedidoUI() {
   const dados = {
     id: document.getElementById('pedidoId')?.value || '',
     data: document.getElementById('pedidoData')?.value || '',
-    status: document.getElementById('pedidoStatus')?.value || 'aberto',
     observacao: document.getElementById('pedidoObservacao')?.value.trim() || '',
     itens: pedidoItens.map(function (it) {
       return { pecaId: it.pecaId, fornecedor: it.fornecedor || '', quantidade: it.quantidade, precoUnitario: it.precoUnitario };

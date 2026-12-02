@@ -13,7 +13,7 @@ let numColumnsPedidos = 9
 
 let pedidoIdCol = 0
 let pedidoDataCol = 1            // dd/MM/yyyy
-let pedidoStatusCol = 2          // 'aberto' | 'enviado' | 'recebido' | 'cancelado'
+let pedidoStatusCol = 2          // 'aberto' | 'finalizado' (ver statusPedido_)
 let pedidoObservacaoCol = 3
 let pedidoUsuarioCol = 4
 let pedidoValorTotalCol = 5
@@ -23,7 +23,7 @@ let pedidoDtExclusaoCol = 8
 
 const CABECALHO_PEDIDOS = ['ID', 'DATA_PEDIDO', 'STATUS', 'OBSERVACAO', 'USUARIO', 'VALOR_TOTAL', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'DATA_EXCLUSAO']
 
-const STATUS_PEDIDO = { aberto: 'Aberto', enviado: 'Enviado', recebido: 'Recebido', cancelado: 'Cancelado' }
+const STATUS_PEDIDO = { aberto: 'Em aberto', finalizado: 'Finalizado' }
 
 // ===== tbl_pedidos_itens: um produto por linha dentro do pedido =====
 let pedidoItensTableName = 'tbl_pedidos_itens'

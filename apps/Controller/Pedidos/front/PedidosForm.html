@@ -20,13 +20,11 @@
             <input class="field__input" type="text" id="pedFiltroTexto" placeholder="Produto, fornecedor, observação...">
           </div>
           <div class="field">
-            <label class="field__label" for="pedFiltroStatus">Status</label>
+            <label class="field__label" for="pedFiltroStatus">Situação</label>
             <select class="field__select" id="pedFiltroStatus">
               <option value="">Todos</option>
-              <option value="aberto">Aberto</option>
-              <option value="enviado">Enviado</option>
-              <option value="recebido">Recebido</option>
-              <option value="cancelado">Cancelado</option>
+              <option value="aberto">Em aberto</option>
+              <option value="finalizado">Finalizados</option>
             </select>
           </div>
           <div class="field">
@@ -46,31 +44,13 @@
         <div class="table-wrapper">
           <table class="data-table">
             <thead>
-              <tr><th>Data</th><th>Status</th><th>Itens</th><th>Fornecedor(es)</th><th>Valor total</th><th>Observação</th><th>Ações</th></tr>
+              <tr><th>Finalizado</th><th>Data</th><th>Itens</th><th>Fornecedor(es)</th><th>Valor total</th><th>Observação</th><th>Ações</th></tr>
             </thead>
             <tbody id="pedidosTableBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Visão geral do pedido (só leitura) -->
-      <div class="modal-overlay" id="modalDetalhePedido">
-        <div class="modal pedido-detalhe-modal">
-          <div class="detalhe-chamado-cabecalho">
-            <h3 id="pedidoDetalheTitulo">Pedido</h3>
-            <button type="button" class="btn-modal-fechar" title="Fechar" onclick="fecharModal('modalDetalhePedido')">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
-          </div>
-          <div id="pedidoDetalheConteudo"></div>
-          <div class="modal-actions pedido-detalhe-acoes">
-            <button type="button" class="btn-secondary" onclick="fecharModal('modalDetalhePedido')">Fechar</button>
-            <button type="button" class="btn-primary" id="pedidoDetalheEditar">✏️ Editar pedido</button>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- ===================================================== -->
@@ -97,15 +77,6 @@
           <div class="field">
             <label class="field__label" for="pedidoData">Data do pedido</label>
             <input class="field__input" type="date" id="pedidoData">
-          </div>
-          <div class="field">
-            <label class="field__label" for="pedidoStatus">Status</label>
-            <select class="field__select" id="pedidoStatus">
-              <option value="aberto">Aberto</option>
-              <option value="enviado">Enviado</option>
-              <option value="recebido">Recebido</option>
-              <option value="cancelado">Cancelado</option>
-            </select>
           </div>
         </div>
         <div class="form-grid-3">
