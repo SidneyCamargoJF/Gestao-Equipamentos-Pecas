@@ -298,14 +298,16 @@
     let r;
     try {
       r = await runServerFunction('gerarSugestaoPedido');
+    } catch (e) {
+      r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor: ' + ((e && e.message) || e) };
     } finally {
       fecharModal('processando');
     }
-    if (r && r.sucesso === false) {
-      alert(r.mensagem || 'Erro ao buscar os itens para o pedido.');
+    if (!r || r.sucesso === false) {
+      alert((r && r.mensagem) || 'Erro ao buscar os itens para o pedido.');
       return;
     }
-    const itens = (r && r.itens) || [];
+    const itens = r.itens || [];
     if (!itens.length) {
       alert('Nenhum item está abaixo do mínimo no momento.');
       return;

@@ -139,7 +139,10 @@ async function reativarPedidoUI(id) {
 // Lista de itens do pedido em edição -- { pecaId, nome, marca, modelo,
 // fornecedor, saldoAtual, estoqueMinimo, quantidade, precoUnitario }
 let pedidoItens = [];
-let mapaBuscaItemPedido = {};
+let pedidoOpcoesItem = null;       // null = ainda carregando
+let pedidoOpcoesErro = '';
+let pedidoItemEscolhido = null;
+let pedidoBuscaIniciada = false;
 
 // Setado pela tela de Estoque (confirmação "Gerar lista de pedidos") com os
 // itens já mostrados pra pessoa antes do redirecionamento -- assim o pedido
@@ -155,7 +158,9 @@ async function renderPedidoForm(param) {
   document.getElementById('pedidoFormTitulo').textContent = '📝 Novo pedido';
   pedidoItens = [];
 
-  await carregarOpcoesItemPedido();
+  pedidoItemEscolhido = null;
+  renderizarItensPedido();
+  carregarOpcoesItemPedido();
 
   if (param === 'gerar') {
     if (pedidoSugestaoPendente) {
@@ -164,14 +169,15 @@ async function renderPedidoForm(param) {
     } else {
       try {
         const r = await runServerFunction('gerarSugestaoPedido');
-        if (r && r.sucesso === false) {
-          alert(r.mensagem || 'Erro ao gerar a sugestão de pedido.');
+        if (!r || r.sucesso === false) {
+          alert((r && r.mensagem) || 'Erro ao gerar a sugestão de pedido.');
         } else {
-          pedidoItens = (r && r.itens) || [];
+          pedidoItens = r.itens || [];
           if (!pedidoItens.length) alert('Nenhum item está abaixo do mínimo no momento. Inclua produtos manualmente, se quiser mesmo assim gerar um pedido.');
         }
       } catch (e) {
         console.error('Erro ao gerar sugestão de pedido:', e);
+        alert('Erro ao conectar com o servidor.');
       }
     }
   } else if (param && !isNaN(Number(param))) {
@@ -203,23 +209,104 @@ async function renderPedidoForm(param) {
 }
 
 async function carregarOpcoesItemPedido() {
+  iniciarBuscaItemPedido();
+  pedidoOpcoesItem = null;
+  pedidoOpcoesErro = '';
   try {
-    const r = await runServerFunction('buscarItensParaPedido', '');
-    const itens = (r && r.itens) || [];
-    mapaBuscaItemPedido = {};
-    const opcoes = itens.map(function (it) {
-      const rotulo = it.nome + (it.marca ? ' — ' + it.marca : '') + (it.modelo ? ' ' + it.modelo : '') + (it.categoria ? ' [' + it.categoria + ']' : '');
-      mapaBuscaItemPedido[rotulo] = it;
-      return rotulo;
-    });
-    initSearch('pedidoItemBusca', 'pedidoItemBuscaDropdown', 'pedidoItemBuscaWrapper', opcoes, function (rotulo) {
-      const item = mapaBuscaItemPedido[rotulo];
-      if (item) adicionarItemAoPedidoUI(item.id);
-      const inputEl = document.getElementById('pedidoItemBusca');
-      if (inputEl) inputEl.value = '';
-    });
+    const r = await runServerFunction('buscarItensParaPedido');
+    if (!r || r.sucesso === false) throw new Error((r && r.mensagem) || 'o servidor não devolveu os produtos');
+    pedidoOpcoesItem = r.itens || [];
   } catch (e) {
     console.error('Erro ao carregar produtos para o pedido:', e);
+    pedidoOpcoesItem = [];
+    pedidoOpcoesErro = 'Erro ao carregar os produtos: ' + ((e && e.message) || e);
+  }
+  if (document.getElementById('pedidoItemBuscaDropdown')?.classList.contains('visible')) renderizarOpcoesItemPedido();
+}
+
+function rotuloItemPedido(it) {
+  return it.nome + (it.marca ? ' — ' + it.marca : '') + (it.modelo ? ' ' + it.modelo : '') + (it.categoria ? ' [' + it.categoria + ']' : '');
+}
+
+function normalizarBuscaPedido(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// Não usa initSearch: ele registra os eventos de novo a cada abertura da
+// tela e, ao escolher, chama o filtrar() da Consulta de Peças.
+function iniciarBuscaItemPedido() {
+  if (pedidoBuscaIniciada) return;
+  const input = document.getElementById('pedidoItemBusca');
+  const dropdown = document.getElementById('pedidoItemBuscaDropdown');
+  const wrapper = document.getElementById('pedidoItemBuscaWrapper');
+  if (!input || !dropdown || !wrapper) return;
+  pedidoBuscaIniciada = true;
+
+  const abrir = function () { renderizarOpcoesItemPedido(); dropdown.classList.add('visible'); };
+  input.addEventListener('focus', abrir);
+  input.addEventListener('click', abrir);
+  input.addEventListener('input', function () { pedidoItemEscolhido = null; abrir(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); adicionarProdutoEscolhidoPedido(); }
+    if (e.key === 'Escape' || e.key === 'Tab') dropdown.classList.remove('visible');
+  });
+  dropdown.addEventListener('click', function (e) {
+    const op = e.target.closest('.search-option');
+    if (!op) return;
+    pedidoItemEscolhido = (pedidoOpcoesItem || []).find(function (it) { return Number(it.id) === Number(op.dataset.id); }) || null;
+    input.value = pedidoItemEscolhido ? rotuloItemPedido(pedidoItemEscolhido) : '';
+    dropdown.classList.remove('visible');
+  });
+  document.addEventListener('click', function (e) {
+    if (!wrapper.contains(e.target)) dropdown.classList.remove('visible');
+  });
+}
+
+function opcoesFiltradasItemPedido() {
+  // com um produto já escolhido, reabrir mostra a lista inteira
+  const termos = pedidoItemEscolhido ? [] : normalizarBuscaPedido(document.getElementById('pedidoItemBusca').value).split(/\s+/).filter(Boolean);
+  return (pedidoOpcoesItem || []).filter(function (it) {
+    if (pedidoItens.some(function (i) { return Number(i.pecaId) === Number(it.id); })) return false;
+    const alvo = normalizarBuscaPedido(rotuloItemPedido(it));
+    return termos.every(function (t) { return alvo.indexOf(t) !== -1; });
+  });
+}
+
+function renderizarOpcoesItemPedido() {
+  const dropdown = document.getElementById('pedidoItemBuscaDropdown');
+  const aviso = function (t) { dropdown.innerHTML = '<div class="search-no-result">' + escapeHtml(t) + '</div>'; };
+  if (pedidoOpcoesItem === null) return aviso('Carregando produtos...');
+  if (pedidoOpcoesErro) return aviso(pedidoOpcoesErro);
+  const lista = opcoesFiltradasItemPedido();
+  if (!lista.length) return aviso('Nenhum resultado');
+  const situacoes = { zerado: ['critico', 'Zerado'], abaixo: ['critico', 'Abaixo do mínimo'], alerta: ['alerta', 'Vai acabar'] };
+  dropdown.innerHTML = lista.map(function (it) {
+    const s = situacoes[it.situacao];
+    return '<div class="search-option pedido-opcao' + (s ? ' pedido-opcao--' + s[0] : '') + '" data-id="' + Number(it.id) + '">' +
+      '<span>' + escapeHtml(rotuloItemPedido(it)) + '</span>' +
+      '<small>' + (s ? s[1] + ' · ' : '') + 'saldo: ' + escapeHtml(Number(it.saldo).toLocaleString('pt-BR') + ' ' + (it.unidade || 'UN')) + '</small></div>';
+  }).join('');
+}
+
+async function adicionarProdutoEscolhidoPedido() {
+  const input = document.getElementById('pedidoItemBusca');
+  let item = pedidoItemEscolhido;
+  if (!item && input.value.trim()) {
+    const lista = opcoesFiltradasItemPedido();
+    if (lista.length === 1) item = lista[0];
+  }
+  if (!item) { alert('Escolha um produto da lista.'); return; }
+  const btn = document.getElementById('pedidoItemAdicionar');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    if (await adicionarItemAoPedidoUI(item.id)) {
+      pedidoItemEscolhido = null;
+      input.value = '';
+      document.getElementById('pedidoItemBuscaDropdown').classList.remove('visible');
+    }
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -233,6 +320,7 @@ async function adicionarItemAoPedidoUI(pecaId) {
     if (!r || r.sucesso === false) { alert((r && r.mensagem) || 'Erro ao adicionar produto.'); return; }
     pedidoItens.push(r.item);
     renderizarItensPedido();
+    return true;
   } catch (e) {
     console.error('Erro ao adicionar item ao pedido:', e);
     alert('Erro ao conectar com o servidor.');

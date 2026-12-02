@@ -102,6 +102,7 @@
           <div class="form-grid-3">
             <div class="field" style="grid-column: 1 / -1;">
               <label class="field__label">Produto</label>
+              <div class="pedido-incluir">
               <div class="search-wrapper" id="pedidoItemBuscaWrapper">
                 <span class="search-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -110,6 +111,8 @@
                 </span>
                 <input class="search-input" type="text" id="pedidoItemBusca" placeholder="Digite o nome do produto/peça..." autocomplete="off">
                 <div class="search-dropdown" id="pedidoItemBuscaDropdown"></div>
+              </div>
+              <button type="button" class="btn-success" id="pedidoItemAdicionar" onclick="adicionarProdutoEscolhidoPedido()">Adicionar</button>
               </div>
             </div>
           </div>

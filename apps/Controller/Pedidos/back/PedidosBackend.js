@@ -32,6 +32,16 @@ function numeroPedido_(v) {
   return isFinite(n) ? n : '';
 }
 
+// Valor da peça pode estar como texto na planilha ("R$ 1.234,56"); nunca
+// devolve NaN, que não é um valor seguro para mandar à tela.
+function valorPecaPedido_(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : '';
+  let t = String(v === null || v === undefined ? '' : v).replace(/[^\d,.\-]/g, '');
+  if (t.indexOf(',') !== -1) t = t.replace(/\./g, '').replace(',', '.');
+  const n = t === '' ? NaN : Number(t);
+  return isFinite(n) ? n : '';
+}
+
 function mapaPecasPedido_() {
   const mapa = {};
   ReadParts().forEach(function (l) {
@@ -39,7 +49,7 @@ function mapaPecasPedido_() {
       id: Number(l[partsIdCol]), nome: String(l[partsNameCol] || ''), marca: String(l[partsBrandCol] || ''),
       modelo: String(l[partsModelCol] || ''), tipo: tipoItemEstoque_(l[partsTipoCol]),
       categoria: String(l[partsCategoriaCol] || ''),
-      fornecedor: String(l[partsSuplierCol] || ''), valor: l[partsValueCol] === '' ? '' : Number(l[partsValueCol]),
+      fornecedor: String(l[partsSuplierCol] || ''), valor: valorPecaPedido_(l[partsValueCol]),
       desativada: String(l[partsDtExclusaoCol] || '').trim() !== ''
     };
   });
@@ -55,11 +65,6 @@ function mapaPecasPedido_() {
 function gerarSugestaoPedido() {
   try {
     const r = listarEstoque({});
-    // DEBUG TEMPORÁRIO -- remover depois de achar o bug.
-    Logger.log('DEBUG gerarSugestaoPedido: listarEstoque sucesso=' + r.sucesso + ' total itens=' + (r.itens || []).length);
-    Logger.log('DEBUG situacoes=' + JSON.stringify((r.itens || []).map(function (i) {
-      return { id: i.id, nome: i.nome, saldo: i.saldo, minimo: i.minimo, situacao: i.situacao, movimentado: i.movimentado };
-    })));
     if (!r.sucesso) return { sucesso: false, mensagem: r.mensagem, itens: [] };
     // mapaPecasPedido_() só pra fornecedor/preço (listarEstoque já traz o
     // resto) -- montado uma vez só, nunca dentro do .map() abaixo: cada
@@ -67,7 +72,8 @@ function gerarSugestaoPedido() {
     // deixava "Gerar lista de pedidos" bem lento com a planilha maior.
     const pecas = mapaPecasPedido_();
     const itens = r.itens
-      .filter(function (it) { return it.situacao === 'abaixo' || it.situacao === 'zerado'; })
+      // só itens controlados (com movimentação ou mínimo), como na tela de Saldo
+      .filter(function (it) { return (it.movimentado || it.minimo !== '') && (it.situacao === 'abaixo' || it.situacao === 'zerado'); })
       .map(function (it) {
         const minimo = it.minimo === '' ? 0 : Number(it.minimo);
         const faltam = Math.max(1, Math.round((minimo - it.saldo) * 10000) / 10000);
@@ -111,18 +117,24 @@ function montarItemParaAdicionarPedido(pecaId) {
   }
 }
 
-/** Busca de produto pra incluir manualmente na lista (campo de busca da tela). */
-function buscarItensParaPedido(texto) {
+/**
+ * Produtos do estoque para o campo "Produto" da tela, na ordem do Saldo:
+ * críticos (vermelho), quase acabando (amarelo) e os demais.
+ */
+function buscarItensParaPedido() {
   try {
-    const t = String(texto || '').trim().toLowerCase();
-    const pecas = mapaPecasPedido_();
-    // DEBUG TEMPORÁRIO -- remover depois de achar o bug.
-    Logger.log('DEBUG buscarItensParaPedido: total pecas no mapa=' + Object.keys(pecas).length + ' amostra=' + JSON.stringify(Object.keys(pecas).slice(0, 3).map(function (k) { return pecas[k]; })));
-    const lista = Object.keys(pecas).map(function (k) { return pecas[k]; })
-      .filter(function (p) { return !p.desativada && (!t || [p.nome, p.marca, p.modelo].join(' ').toLowerCase().indexOf(t) !== -1); })
-      .sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); })
-      .slice(0, 30);
-    return { sucesso: true, itens: lista };
+    const r = listarEstoque({});
+    if (!r.sucesso) return { sucesso: false, mensagem: r.mensagem, itens: [] };
+    return {
+      sucesso: true,
+      itens: r.itens.map(function (it) {
+        const controlado = it.movimentado || it.minimo !== '';
+        return {
+          id: it.id, nome: it.nome, marca: it.marca, modelo: it.modelo, categoria: it.categoria,
+          saldo: it.saldo, unidade: it.unidade, situacao: controlado ? it.situacao : 'ok'
+        };
+      })
+    };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message, itens: [] };
   }
