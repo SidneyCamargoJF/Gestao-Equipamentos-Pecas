@@ -36,15 +36,26 @@
             <input class="field__input" type="date" id="pedFiltroAte">
           </div>
           <button type="submit" style="display:none;"></button>
-          <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="pedFiltroExcluidos" data-ignorar-alteracao onchange="consultarPedidos()"> Mostrar excluídos</label>
         </form>
+
+        <div class="pedidos-opcoes-lista so-admin">
+          <label class="filtro-excluidos" title="Só administradores veem esta opção"><input type="checkbox" id="pedFiltroExcluidos" data-ignorar-alteracao onchange="consultarPedidos()"> Mostrar excluídos</label>
+        </div>
 
         <div id="pedidosResumo" class="nf-resumo"></div>
 
         <div class="table-wrapper">
-          <table class="data-table">
+          <table class="data-table pedidos-tabela">
             <thead>
-              <tr><th>Finalizado</th><th>Data</th><th>Itens</th><th>Fornecedor(es)</th><th>Valor total</th><th>Observação</th><th>Ações</th></tr>
+              <tr>
+                <th class="pedido-col-finalizado">Finalizado</th>
+                <th class="pedido-col-data">Data</th>
+                <th class="pedido-col-itens">Itens</th>
+                <th class="pedido-col-fornecedor">Fornecedor(es)</th>
+                <th class="pedido-col-valor">Valor total</th>
+                <th class="pedido-col-obs">Observação</th>
+                <th class="pedido-col-acoes">Ações</th>
+              </tr>
             </thead>
             <tbody id="pedidosTableBody"></tbody>
           </table>
@@ -124,8 +135,9 @@
               <input class="field__input" type="number" id="pedidoItemPreco" min="0" step="0.01" placeholder="0,00">
             </div>
             <div class="pedido-item-botoes">
+              <button type="button" class="btn-secondary" id="pedidoItemLimpar" title="Limpar o produto escolhido" onclick="limparFormularioItemPedido(); document.getElementById('pedidoItemBusca').focus();">Limpar</button>
               <button type="button" class="btn-secondary" id="pedidoItemCancelarEdicao" style="display:none;" onclick="limparFormularioItemPedido(); renderizarItensPedido();">Cancelar</button>
-              <button type="button" class="btn-success" id="pedidoItemAdicionar" onclick="confirmarItemPedidoUI()">Adicionar</button>
+              <button type="button" class="btn-success" id="pedidoItemAdicionar" onclick="confirmarItemPedidoUI()">Salvar</button>
             </div>
           </div>
         </div>

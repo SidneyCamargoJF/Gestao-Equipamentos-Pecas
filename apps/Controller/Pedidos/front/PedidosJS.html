@@ -78,26 +78,33 @@ function renderTabelaPedidos(lista) {
     return;
   }
 
+  // Textos longos ficam numa linha só, cortados com "…"; o completo aparece
+  // ao passar o mouse (title). Assim todas as linhas têm a mesma altura.
+  const cortado = function (texto) {
+    return texto ? '<span class="pedido-cel-texto" title="' + escapeHtml(texto) + '">' + escapeHtml(texto) + '</span>' : '<span class="pedido-cel-vazio">--</span>';
+  };
   tbody.innerHTML = lista.map(function (p) {
-    const nomes = p.nomesItens || [];
-    const resumoItens = nomes.slice(0, 3).map(escapeHtml).join(', ') + (nomes.length > 3 ? ' <small>+' + (nomes.length - 3) + '</small>' : '');
-    const btnVer = '<button class="btn-acao" title="Ver pedido completo" onclick="abrirDetalhePedidoUI(' + p.id + ')">👁️</button>';
-    const btnEditar ='<button class="btn-acao btn-editar-linha" title="Editar" onclick="trocarPagina(\'pedido-form\', ' + p.id + ')">✏️</button>';
-    const btnExcluir = p.desativado
-      ? '<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarPedidoUI(' + p.id + ')">♻️</button>'
-      : '<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="excluirPedidoUI(' + p.id + ')">🗑️</button>';
     const finalizado = p.status === 'finalizado';
+    const nomes = (p.nomesItens || []).join(', ');
     const classes = [p.desativado ? 'linha-desativada' : '', finalizado ? 'pedido-linha-finalizado' : ''].filter(Boolean).join(' ');
+    // excluído (só aparece com "Mostrar excluídos"): ver e reativar, sem editar
+    const botoes =
+      '<button class="btn-acao" title="Ver pedido completo" onclick="abrirDetalhePedidoUI(' + p.id + ')">👁️</button>' +
+      (p.desativado
+        ? '<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarPedidoUI(' + p.id + ')">♻️</button>'
+        : '<button class="btn-acao btn-editar-linha" title="Editar" onclick="trocarPagina(\'pedido-form\', ' + p.id + ')">✏️</button>' +
+          '<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="excluirPedidoUI(' + p.id + ')">🗑️</button>');
     return '<tr' + (classes ? ' class="' + classes + '"' : '') + '>' +
       '<td class="pedido-col-finalizado"><label class="pedido-check-finalizado" title="Marque quando não for mais usar esta lista">' +
         '<input type="checkbox"' + (finalizado ? ' checked' : '') + (p.desativado ? ' disabled' : '') + ' onchange="marcarPedidoFinalizadoUI(' + p.id + ', this.checked)">' +
         '<span>' + (finalizado ? 'Finalizado' : 'Em aberto') + '</span></label></td>' +
-      '<td>' + escapeHtml(p.data) + '</td>' +
-      '<td><a href="#" class="pedido-itens-link" title="Ver itens" onclick="abrirDetalhePedidoUI(' + p.id + '); return false;"><strong>' + p.qtdItens + '</strong>' + (resumoItens ? ' — ' + resumoItens : '') + '</a></td>' +
-      '<td>' + (p.fornecedores ? escapeHtml(p.fornecedores) : '--') + '</td>' +
-      '<td>' + formatarValorPedido(p.valorTotal) + '</td>' +
-      '<td>' + (p.observacao ? escapeHtml(p.observacao) : '--') + '</td>' +
-      '<td class="acao-cell">' + btnVer + btnEditar + btnExcluir + '</td>' +
+      '<td class="pedido-col-data">' + escapeHtml(p.data) + (p.desativado ? '<br><span class="status-desativado">(Excluído)</span>' : '') + '</td>' +
+      '<td class="pedido-col-itens"><a href="#" class="pedido-itens-link" title="' + escapeHtml(nomes || 'Ver itens') + '" onclick="abrirDetalhePedidoUI(' + p.id + '); return false;">' +
+        '<span class="pedido-itens-qtd">' + p.qtdItens + '</span><span class="pedido-cel-texto">' + escapeHtml(nomes) + '</span></a></td>' +
+      '<td class="pedido-col-fornecedor">' + cortado(p.fornecedores) + '</td>' +
+      '<td class="pedido-col-valor">' + formatarValorPedido(p.valorTotal) + '</td>' +
+      '<td class="pedido-col-obs">' + cortado(p.observacao) + '</td>' +
+      '<td class="pedido-col-acoes"><div class="pedido-acoes">' + botoes + '</div></td>' +
       '</tr>';
   }).join('');
 }
@@ -259,27 +266,24 @@ function montarDetalhePedidoHtml(p) {
     '</table></div>';
 }
 
-function excluirPedidoUI(id) {
-  if (!confirm('Tem certeza que deseja excluir este pedido? Essa ação não pode ser desfeita.')) return;
-  (async function () {
-    try {
-      const r = await runServerFunction('excluirPedido', id);
-      if (r && r.sucesso === false) { alert(r.mensagem); return; }
-      consultarPedidos();
-    } catch (e) {
-      alert('Erro ao conectar com o servidor.');
-    }
-  })();
+// Exclusão lógica: o pedido sai da lista, mas fica guardado (DATA_EXCLUSAO);
+// o administrador vê em "Mostrar excluídos" e pode reativar.
+async function excluirPedidoUI(id) {
+  if (!(await confirmarModal('Excluir este pedido? Ele sai da lista, mas continua guardado: um administrador pode vê-lo em "Mostrar excluídos" e reativar.',
+    { titulo: 'Excluir pedido', confirmar: 'Excluir' }))) return;
+  let r;
+  try { r = await runServerFunction('excluirPedido', id); } catch (e) { r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' }; }
+  if (!r || r.sucesso === false) { alert((r && r.mensagem) || 'Não foi possível excluir o pedido.'); return; }
+  mostrarMensagem(r.mensagem, 'sucesso');
+  consultarPedidos();
 }
 
 async function reativarPedidoUI(id) {
-  try {
-    const r = await runServerFunction('reativarPedido', id);
-    if (r && r.sucesso === false) { alert(r.mensagem); return; }
-    consultarPedidos();
-  } catch (e) {
-    alert('Erro ao conectar com o servidor.');
-  }
+  let r;
+  try { r = await runServerFunction('reativarPedido', id); } catch (e) { r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' }; }
+  if (!r || r.sucesso === false) { alert((r && r.mensagem) || 'Não foi possível reativar o pedido.'); return; }
+  mostrarMensagem(r.mensagem, 'sucesso');
+  consultarPedidos();
 }
 
 // ===== FORMULÁRIO (novo / gerar da sugestão / editar) =====
@@ -473,8 +477,9 @@ function limparFormularioItemPedido() {
   document.getElementById('pedidoItemBuscaDropdown').classList.remove('visible');
   preencherCamposItemPedido(null);
   mostrarCarregandoItemPedido(false);
-  document.getElementById('pedidoItemAdicionar').textContent = 'Adicionar';
+  document.getElementById('pedidoItemAdicionar').textContent = 'Salvar';
   document.getElementById('pedidoItemCancelarEdicao').style.display = 'none';
+  document.getElementById('pedidoItemLimpar').style.display = '';
 }
 
 // Escolheu na lista: busca fornecedor/preço/mínimo atuais e preenche os campos
@@ -541,8 +546,9 @@ function editarItemPedidoUI(idx) {
   busca.value = rotuloItemPedido(item);
   busca.disabled = true;
   preencherCamposItemPedido(Object.assign({}, item));
-  document.getElementById('pedidoItemAdicionar').textContent = 'Salvar item';
+  document.getElementById('pedidoItemAdicionar').textContent = 'Salvar';
   document.getElementById('pedidoItemCancelarEdicao').style.display = '';
+  document.getElementById('pedidoItemLimpar').style.display = 'none';
   renderizarItensPedido();
   document.getElementById('pedidoItemQuantidade').focus();
 }
@@ -568,9 +574,9 @@ function renderizarItensPedido() {
       '<td>' + textoNumeroPedido(it.quantidade) + '</td>' +
       '<td>' + (vazio(it.precoUnitario) ? '--' : formatarValorPedido(it.precoUnitario)) + '</td>' +
       '<td>' + formatarValorPedido((Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0)) + '</td>' +
-      '<td class="acao-cell">' +
+      '<td class="pedido-col-acoes"><div class="pedido-acoes">' +
         '<button type="button" class="btn-acao btn-editar-linha" title="Editar" onclick="editarItemPedidoUI(' + i + ')">✏️</button>' +
-        '<button type="button" class="btn-acao btn-excluir-linha" title="Remover" onclick="removerItemPedido(' + i + ')">🗑️</button></td>' +
+        '<button type="button" class="btn-acao btn-excluir-linha" title="Remover" onclick="removerItemPedido(' + i + ')">🗑️</button></div></td>' +
       '</tr>';
   }).join('');
   atualizarValorTotalPedido();

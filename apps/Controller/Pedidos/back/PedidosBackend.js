@@ -349,7 +349,7 @@ function alterarSituacaoPedido_(idInput, desativar) {
       const idx = aba ? ReadPedidos().findIndex(function (l) { return Number(l[pedidoIdCol]) === id; }) : -1;
       if (idx === -1) return { sucesso: false, mensagem: 'Pedido não encontrado.' };
       aba.getRange(idx + firstLinePedidos, pedidoDtExclusaoCol + 1).setValue(desativar ? hojePedido_() : '');
-      return { sucesso: true, mensagem: desativar ? 'Pedido excluído.' : 'Pedido reativado.' };
+      return { sucesso: true, mensagem: desativar ? 'Pedido excluído. Ele continua guardado em "Mostrar excluídos".' : 'Pedido reativado.' };
     });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
