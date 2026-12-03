@@ -226,7 +226,8 @@ async function renderDashboardManutencao() {
     // preventivas com a data prevista já passada (de qualquer mês): lista, mais atrasadas primeiro
     const atrasadas = dados.preventivasAtrasadasLista || [];
     const atrasadasHtml = p.atrasadas
-      ? '<div class="dash-atrasadas"><p class="dash-atrasadas-titulo">⚠️ ' + p.atrasadas + ' atrasada' + (p.atrasadas === 1 ? '' : 's') + ' (data prevista já passou)</p>' +
+      ? '<div class="dash-atrasadas"><div class="dash-atrasadas-cab"><p class="dash-atrasadas-titulo">' + DASH_ICONE_ALERTA + p.atrasadas + ' atrasada' + (p.atrasadas === 1 ? '' : 's') + ' (data prevista já passou)</p>' +
+        '<a href="#" class="dash-atrasadas-link" onclick="irParaChamadosManutencao({ tipo: \'preventiva\', atrasados: true }); return false;">Ver detalhes →</a></div>' +
         '<ul class="dash-lista-simples">' + atrasadas.map(a => '<li onclick="irParaChamadoDash(' + Number(a.id) + ')">#' + escapeHtml(String(a.id)) + ' — ' +
           escapeHtml(a.motivo) + ' — prevista ' + escapeHtml(a.prevista) + ' (' + a.dias + ' dia' + (a.dias === 1 ? '' : 's') + ' de atraso) — ' + escapeHtml(a.status) + '</li>').join('') + '</ul>' +
         (p.atrasadas > atrasadas.length ? '<p class="dash-vazio">e mais ' + (p.atrasadas - atrasadas.length) + '…</p>' : '') + '</div>'
@@ -263,6 +264,19 @@ async function renderDashboardManutencao() {
 // ===== PRÓXIMAS MANUTENÇÕES =====
 function competenciaTextoDash(c) { const [a, m] = String(c || '').split('-'); return m && a ? m + '/' + a : c; }
 
+const DASH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const DASH_ICONE_ALERTA = '<span class="dash-alerta-icone">' + DASH_SVG + '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>';
+const DASH_ICONE_EMAIL = DASH_SVG + '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
+const DASH_ICONE_VER = DASH_SVG + '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+// Todos | só "Abrir chamado" | só "Agendar com a empresa" (o modo fica no
+// #dashProximas, então sobrevive a uma nova carga das listas)
+function filtrarProximasDash(modo) {
+  const area = document.getElementById('dashProximas');
+  if (area) area.setAttribute('data-modo', modo);
+  document.querySelectorAll('[data-prox-modo]').forEach(b => b.classList.toggle('ativo', b.getAttribute('data-prox-modo') === modo));
+}
+
 async function renderDashboardProximasManutencoes() {
   const abrirEl = document.getElementById('dashProxAbrir');
   const agendarEl = document.getElementById('dashProxAgendar');
@@ -274,6 +288,10 @@ async function renderDashboardProximasManutencoes() {
     const sub = document.getElementById('dashProxCompetencias');
     if (sub) sub.textContent = (comps.length ? '(' + comps.map(competenciaTextoDash).join(' e ') + ')' : '') +
       (d.atrasadas ? ' — ' + d.atrasadas + ' atrasada' + (d.atrasadas === 1 ? '' : 's') : '');
+    const qtdAbrir = document.getElementById('dashProxQtdAbrir');
+    const qtdAgendar = document.getElementById('dashProxQtdAgendar');
+    if (qtdAbrir) qtdAbrir.textContent = d.abrir.length;
+    if (qtdAgendar) qtdAgendar.textContent = d.agendar.length;
 
     // abrir chamado: agrupado por competência (as passadas primeiro), com o botão de gerar
     const compsAbrir = Array.from(new Set(d.abrir.map(p => p.competencia))).sort();
@@ -294,7 +312,7 @@ async function renderDashboardProximasManutencoes() {
         }).join('') + '</ul>' +
         (d.admin ? '<div class="dash-prox-rodape">' +
           '<label class="dash-prox-todos" title="Marcar/desmarcar todos"><input type="checkbox" checked data-todos="' + comp + '" onchange="marcarTodosPreventivasDash(\'' + comp + '\', this.checked)"> todos</label>' +
-          '<button type="button" class="btn-secondary dash-prox-btn" data-gerar="' + comp + '" onclick="gerarPreventivasDash(\'' + comp + '\')">Gerar chamados (' + lista.length + ')</button>' +
+          '<button type="button" class="dash-prox-btn" data-gerar="' + comp + '" onclick="gerarPreventivasDash(\'' + comp + '\')">Gerar chamados (' + lista.length + ')</button>' +
         '</div>' : '') +
         '</div>';
     }).join('') : '<p class="dash-vazio">Nenhuma preventiva prevista sem chamado.</p>';
@@ -313,8 +331,8 @@ async function renderDashboardProximasManutencoes() {
         ' · ' + (c.ultimoEmail ? '📧 e-mail enviado em ' + escapeHtml(c.ultimoEmail.enviadoEm) : '<span class="dash-prox-alerta">sem contato com a empresa</span>') +
         '</small></span>' +
         '<span class="dash-prox-acoes">' +
-          '<button type="button" class="btn-acao" title="E-mail de agendamento para a empresa" onclick="agendarManutencaoDash(' + Number(c.id) + ')">📧</button>' +
-          '<button type="button" class="btn-acao" title="Ver o chamado" onclick="irParaChamadoDash(' + Number(c.id) + ')">👁️</button>' +
+          '<button type="button" class="dash-prox-acao" title="E-mail de agendamento para a empresa" onclick="agendarManutencaoDash(' + Number(c.id) + ')">' + DASH_ICONE_EMAIL + '</button>' +
+          '<button type="button" class="dash-prox-acao" title="Ver o chamado" onclick="irParaChamadoDash(' + Number(c.id) + ')">' + DASH_ICONE_VER + '</button>' +
         '</span></li>').join('') + '</ul>'
       : '<p class="dash-vazio">Nenhuma preventiva aberta aguardando agendamento.</p>';
   } catch (error) {
@@ -484,19 +502,24 @@ function desenharRosca(dados) {
     const pct = (d.valor / total) * 100;
     const dashoffset = 25 - acumulado; // 25 = começa no topo (12h), sentido horário
     acumulado += pct;
-    return `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${d.cor}" stroke-width="6" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${dashoffset}"></circle>`;
+    return `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="${d.cor}" stroke-width="5" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${dashoffset}"></circle>`;
   }).join('');
 
-  const legenda = comValor.map(d => `
-    <div class="dash-legenda-item">
+  // legenda com todas as categorias (as zeradas ficam mais claras)
+  const legenda = dados.map(d => `
+    <div class="dash-legenda-item${d.valor > 0 ? '' : ' dash-legenda-item--zero'}">
       <span class="dash-legenda-cor" style="background:${d.cor};"></span>
-      ${escapeHtml(d.label)} <strong>${d.valor}</strong>
+      <span class="dash-legenda-rotulo">${escapeHtml(d.label)}</span>
+      <strong class="dash-legenda-valor">${d.valor}</strong>
     </div>
   `).join('');
 
   return `
     <div class="dash-rosca-wrap">
-      <svg viewBox="0 0 42 42" class="dash-rosca-svg">${segmentos}</svg>
+      <div class="dash-rosca-grafico">
+        <svg viewBox="0 0 42 42" class="dash-rosca-svg"><circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#eef2f7" stroke-width="5"></circle>${segmentos}</svg>
+        <div class="dash-rosca-centro"><strong>${total}</strong><span>Total</span></div>
+      </div>
       <div class="dash-legenda">${legenda}</div>
     </div>
   `;
