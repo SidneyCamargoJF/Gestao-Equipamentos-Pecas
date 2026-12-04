@@ -1,0 +1,21 @@
+{
+  "comentarios": {
+    "Original_scriptId": "1tgUaJUXoO40pAF1pXgspWL7uqfktRdXQz4AfWSLttIQ1rtvhF7QjmmAr",
+    "Sidney_scriptId":   "1NmelwsxigP907rSv_LoGaAV0ruH697dIWiyZ4_0u-ZkvggFDHdc47W8a",
+    "Juliana_scriptId":  "1dPMYUFExJxZjCRGeny-XyOS81rD6T1DVc0m7IqLI6Ga1GlQu1p4El0OY"
+  },
+  "scriptId": "1tgUaJUXoO40pAF1pXgspWL7uqfktRdXQz4AfWSLttIQ1rtvhF7QjmmAr",
+  "rootDir": "",
+  "scriptExtensions": [
+    ".js",
+    ".gs"
+  ],
+  "htmlExtensions": [
+    ".html"
+  ],
+  "jsonExtensions": [
+    ".json"
+  ],
+  "filePushOrder": [],
+  "skipSubdirectories": false
+}
