@@ -385,8 +385,6 @@
       }
 
       async function executarExclusaoPeca() {
-        return false;
-
         if (idExclusao === null) return;
 
         if (typeof exibirModal === 'function') exibirModal('processando');
@@ -399,10 +397,13 @@
             return;
           }
 
-          // Não remove da lista -- só marca como desativada, pra continuar
-          // aparecendo opaca na consulta (mesmo padrão da Marca).
-          const peca = pecas.find(p => String(p.id) === String(idExclusao));
-          if (peca) peca.desativada = true;
+          const verExcluidos = typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-peca-excluidos');
+          if (verExcluidos) {
+            const peca = pecas.find(p => String(p.id) === String(idExclusao));
+            if (peca) peca.desativada = true;
+          } else {
+            pecas = pecas.filter(p => String(p.id) !== String(idExclusao));
+          }
 
           idExclusao = null;
           fecharModal('modalExclusao');
