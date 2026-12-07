@@ -33,13 +33,17 @@ function eventosAgendaEntre_(inicio, fim) {
   const eventos = [];
 
   ReadTickets().forEach(l => {
+    const status = String(l[11] || '').trim();
+    // Cancelados e excluídos (soft delete) não entram na agenda -- nem
+    // chamados comuns nem preventivas. Mesmo critério da Consulta de Chamados.
+    if (status.toLowerCase() === 'cancelado' || String(l[ticketsDtExclusaoCol - 1] || '').trim() !== '') return;
+
     // Preventiva com DATA_PREVISTA aparece na data prevista (abaixo), não
     // na data de abertura.
     const ehPreventiva = String(l[3] || '').trim().toLowerCase() === 'preventiva';
-    const status = String(l[11] || '').trim();
     const dataPrevista = paraDataAgenda_(l[ticketsDataPrevistaCol - 1]);
     if (ehPreventiva && dataPrevista) {
-      if (status.toLowerCase() === 'cancelado' || dataPrevista < inicio || dataPrevista > fim) return;
+      if (dataPrevista < inicio || dataPrevista > fim) return;
       eventos.push({
         tipo: 'preventiva',
         data: formatarDataISOAgenda_(dataPrevista),

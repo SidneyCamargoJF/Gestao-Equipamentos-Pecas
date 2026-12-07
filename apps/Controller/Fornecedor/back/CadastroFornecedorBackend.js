@@ -16,6 +16,11 @@ const PRIMEIRA_LINHA_DADOS_FORNECEDOR = 3;
  * Retorna { sucesso: boolean, mensagem: string, modo?: 'criacao'|'edicao', id?: number }
  */
 function salvarFornecedorBackend(dados) {
+  // trava: dois salvamentos ao mesmo tempo não geram o mesmo ID
+  return executarComLock(function () { return salvarFornecedorBackend_(dados); });
+}
+
+function salvarFornecedorBackend_(dados) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const abaTabelaFornecedor = ss.getSheetByName('tbl_fornecedor');
 
@@ -95,15 +100,8 @@ function salvarFornecedorBackend(dados) {
     const ultimaLinhaPlanilha = abaTabelaFornecedor.getLastRow();
     const ultimaLinha = Math.max(ultimaLinhaPlanilha, PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1);
 
-    let novoId;
-    if (ultimaLinha < PRIMEIRA_LINHA_DADOS_FORNECEDOR) {
-      // Nenhum fornecedor cadastrado ainda
-      novoId = 1;
-    } else {
-      let idAtual = abaTabelaFornecedor.getRange(ultimaLinha, 1).getValue();
-      if (idAtual === "" || idAtual === "ID" || isNaN(Number(idAtual))) idAtual = 0;
-      novoId = Number(idAtual) + 1;
-    }
+    // maior ID + 1 (não o da última linha, que muda se a aba for ordenada)
+    const novoId = proximoIdColuna(abaTabelaFornecedor, PRIMEIRA_LINHA_DADOS_FORNECEDOR, 1);
 
     const novosDados = [
       novoId, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
@@ -124,6 +122,10 @@ function salvarFornecedorBackend(dados) {
  * Chamado pelo botão "+" ao lado do campo Fornecedor no Cadastro de Peças.
  */
 function cadastrarFornecedorRapido(dados) {
+  return executarComLock(function () { return cadastrarFornecedorRapido_(dados); });
+}
+
+function cadastrarFornecedorRapido_(dados) {
   try {
     const razaoSocial = ((dados && dados.razaoSocial) || '').toString().trim();
     const nomeFantasia = ((dados && dados.nomeFantasia) || '').toString().trim();
@@ -155,14 +157,7 @@ function cadastrarFornecedorRapido(dados) {
     const ultimaLinhaPlanilha = abaTabelaFornecedor.getLastRow();
     const ultimaLinha = Math.max(ultimaLinhaPlanilha, PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1);
 
-    let novoId;
-    if (ultimaLinha < PRIMEIRA_LINHA_DADOS_FORNECEDOR) {
-      novoId = 1;
-    } else {
-      let idAtual = abaTabelaFornecedor.getRange(ultimaLinha, 1).getValue();
-      if (idAtual === "" || idAtual === "ID" || isNaN(Number(idAtual))) idAtual = 0;
-      novoId = Number(idAtual) + 1;
-    }
+    const novoId = proximoIdColuna(abaTabelaFornecedor, PRIMEIRA_LINHA_DADOS_FORNECEDOR, 1);
 
     // [id, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
     //  cnpj, inscEstadual, inscMunicipal, email, telefoneFixo, celular,

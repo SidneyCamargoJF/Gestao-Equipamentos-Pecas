@@ -1,6 +1,11 @@
 // ===== FUNÇÕES DO SERVIDOR (Backend .gs) =====
 
 function salvarPeca(dadosPeca) {
+  // trava: dois salvamentos ao mesmo tempo não geram o mesmo ID
+  return executarComLock(function () { return salvarPeca_(dadosPeca); });
+}
+
+function salvarPeca_(dadosPeca) {
   try {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     let abaRegistroPecas = planilha.getSheetByName("tbl_pecas");
@@ -67,13 +72,8 @@ function salvarPeca(dadosPeca) {
       return { sucesso: false, mensagem: "Peça não econtrada para edição (ID "+ idBuscado +")"};
     }
 
-    const ultimaLinha = abaRegistroPecas.getLastRow();
-    let novoId = 1;
-
-    if (ultimaLinha > 1) {
-      const ultimoIdVal = abaRegistroPecas.getRange(ultimaLinha, 1).getValue();
-      novoId = isNaN(ultimoIdVal) ? 1 : Number(ultimoIdVal) + 1;
-    }
+    // maior ID + 1 (não o da última linha, que muda se a aba for ordenada)
+    const novoId = proximoIdColuna(abaRegistroPecas, firstLineParts, partsIdCol + 1);
 
     const dataHoje = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
 

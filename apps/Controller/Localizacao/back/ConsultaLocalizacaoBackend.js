@@ -32,6 +32,11 @@ function filtrarLocalizacoes(criterios) {
  * com o mesmo nome (mesmo padrão de cadastrarMarca()).
  */
 function cadastrarLocalizacaoCompleta(nomeInput, observacaoInput) {
+  // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
+  return executarComLock(function () { return cadastrarLocalizacaoCompleta_(nomeInput, observacaoInput); });
+}
+
+function cadastrarLocalizacaoCompleta_(nomeInput, observacaoInput) {
   try {
     const nome = (nomeInput || '').toString().trim();
     if (!nome) return { sucesso: false, mensagem: 'Digite o nome da localização.' };
@@ -59,12 +64,8 @@ function cadastrarLocalizacaoCompleta(nomeInput, observacaoInput) {
       return { sucesso: true, mensagem: 'Esta localização já existia e foi reativada com sucesso!' };
     }
 
-    const ultimaLinha = aba.getLastRow();
-    let novoId = 1;
-    if (ultimaLinha >= firstLineLocal) {
-      const ultimoId = aba.getRange(ultimaLinha, localIdCol).getValue();
-      novoId = isNaN(Number(ultimoId)) ? 1 : Number(ultimoId) + 1;
-    }
+    // maior ID + 1 (não o da última linha, que muda se a aba for ordenada)
+    const novoId = proximoIdColuna(aba, firstLineLocal, localIdCol);
 
     const novaLinha = [];
     novaLinha[localIdCol - 1] = novoId;

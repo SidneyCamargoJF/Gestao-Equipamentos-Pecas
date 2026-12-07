@@ -29,6 +29,11 @@ function filtrarCategoriasPeca(criterios) {
 }
 
 function cadastrarCategoriaPeca(nomeInput) {
+  // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
+  return executarComLock(function () { return cadastrarCategoriaPeca_(nomeInput); });
+}
+
+function cadastrarCategoriaPeca_(nomeInput) {
   try {
     const nome = (nomeInput || '').toString().trim();
     if (!nome) return { sucesso: false, mensagem: 'Digite o nome da categoria.' };
@@ -56,12 +61,8 @@ function cadastrarCategoriaPeca(nomeInput) {
       return { sucesso: true, mensagem: 'Esta categoria já existia e foi reativada com sucesso!' };
     }
 
-    const ultimaLinha = aba.getLastRow();
-    let novoId = 1;
-    if (ultimaLinha >= firstLineCategoriaPeca) {
-      const ultimoId = aba.getRange(ultimaLinha, categoriaPecaIdCol + 1).getValue();
-      novoId = isNaN(Number(ultimoId)) ? 1 : Number(ultimoId) + 1;
-    }
+    // maior ID + 1 (não o da última linha, que muda se a aba for ordenada)
+    const novoId = proximoIdColuna(aba, firstLineCategoriaPeca, categoriaPecaIdCol + 1);
 
     aba.appendRow([novoId, nome, dataHoje, '', '']);
     return { sucesso: true, mensagem: 'Categoria cadastrada com sucesso!', id: novoId };

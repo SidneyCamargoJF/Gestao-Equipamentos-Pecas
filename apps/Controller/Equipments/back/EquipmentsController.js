@@ -193,6 +193,12 @@ function buscarEquipamentoDetalhado(idInput) {
 }
 
 function salvarEquipamento(dados) {
+  // trava: dois salvamentos ao mesmo tempo não geram o mesmo ID (o cálculo
+  // abaixo já usa o maior ID; faltava só a trava)
+  return executarComLock(function () { return salvarEquipamento_(dados); });
+}
+
+function salvarEquipamento_(dados) {
   try {
     dados = dados || {};
     const nome = String(dados.nome || '').trim();

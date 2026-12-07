@@ -21,3 +21,19 @@ function executarComLock(fn, timeoutMs) {
     lock.releaseLock();
   }
 }
+
+// Próximo ID de uma aba: maior ID numérico da coluna + 1. Não usa o ID da
+// última linha, que se repete quando a aba é ordenada/filtrada na planilha
+// (a última linha deixa de ter o maior ID). Chamar dentro de executarComLock.
+// colunaPlanilha: 1 = coluna A.
+function proximoIdColuna(aba, primeiraLinha, colunaPlanilha) {
+  const ultima = aba.getLastRow();
+  if (ultima < primeiraLinha) return 1;
+  const valores = aba.getRange(primeiraLinha, colunaPlanilha || 1, ultima - primeiraLinha + 1, 1).getValues();
+  let maior = 0;
+  valores.forEach(function (v) {
+    const n = Number(v[0]);
+    if (isFinite(n) && n > maior) maior = n;
+  });
+  return Math.floor(maior) + 1;
+}

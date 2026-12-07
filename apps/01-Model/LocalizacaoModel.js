@@ -19,6 +19,11 @@ function ReadLocations() {
  * do campo Localização no Cadastro de Peças.
  */
 function cadastrarLocalizacao(nomeLocalizacaoInput) {
+  // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
+  return executarComLock(function () { return cadastrarLocalizacao_(nomeLocalizacaoInput); });
+}
+
+function cadastrarLocalizacao_(nomeLocalizacaoInput) {
   try {
     const nomeLocalizacao = (nomeLocalizacaoInput || "").toString().trim();
 
@@ -40,13 +45,9 @@ function cadastrarLocalizacao(nomeLocalizacaoInput) {
       return { sucesso: false, mensagem: "Esta localização já está cadastrada." };
     }
 
-    const ultimaLinha = abaLocalizacao.getLastRow();
-    let novoId = 1;
+    // maior ID + 1 (não o da última linha, que muda se a aba for ordenada)
+    const novoId = proximoIdColuna(abaLocalizacao, firstLineLocal, 1);
     const dataHoje = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
-    if (ultimaLinha >= firstLineLocal) {
-      const ultimoId = abaLocalizacao.getRange(ultimaLinha, 1).getValue();
-      novoId = isNaN(Number(ultimoId)) ? 1 : Number(ultimoId) + 1;
-    }
 
     abaLocalizacao.appendRow([novoId, nomeLocalizacao, dataHoje]);
 

@@ -34,6 +34,11 @@ function filtrarMarcas(criterios) {
 }
 
 function cadastrarMarca(nomeMarcaInput) {
+  // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
+  return executarComLock(function () { return cadastrarMarca_(nomeMarcaInput); });
+}
+
+function cadastrarMarca_(nomeMarcaInput) {
   try {
     const nomeMarca = (nomeMarcaInput || "").toString().trim();
 
@@ -81,11 +86,8 @@ function cadastrarMarca(nomeMarcaInput) {
     }
 
     // Cálculo do novo ID (Soma 1 em brandIdCol para pegar a coluna 1 da planilha)
-    let id = 1;
-    if (ultimaLinha >= firstLineBrands) {
-      const ultimoId = abaConsultaMarca.getRange(ultimaLinha, brandIdCol + 1).getValue();
-      id = Number(ultimoId) + 1;
-    }
+    // maior ID + 1 (não o da última linha, que muda se a aba for ordenada)
+    const id = proximoIdColuna(abaConsultaMarca, firstLineBrands, brandIdCol + 1);
 
     // Insere nova linha [ID, Nome, Data Cadastro, Data Exclusão, Data Alteração]
     abaConsultaMarca.appendRow([id, nomeMarca, dataHoje, "", ""]);
