@@ -29,6 +29,10 @@
     },
     'pedido-form': function () {
       return typeof pedidoItens !== 'undefined' ? pedidoItens : null;
+    },
+    'pecas-form': function () {
+      return typeof aquisicoesPecaPendentes !== 'undefined'
+        ? aquisicoesPecaPendentes.map(function (a) { return a.numeroNF + ':' + (a.arquivo ? a.arquivo.nome : ''); }) : null;
     }
   };
 

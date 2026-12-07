@@ -97,10 +97,3 @@ function ExcluirRegistro( table, id ) {
   return { sucesso: false, mensagem: 'Tabela não reconhecida para exclusão.' };
 
 }
-
-function readContext ( table, criterios ) {
-
-  if (table === 'tbl_equipment') {
-    return
-  }
-}

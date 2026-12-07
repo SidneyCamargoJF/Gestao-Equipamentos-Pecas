@@ -24,7 +24,7 @@ index.html (montado 1x) ── doGet() ──► Main.js → HtmlService.include
 ## Pastas
 
 ```
-Main.js, index.html, MainMenu.html, Pages.html   entrada, montagem e menu
+Main.js, index.html, MainMenu.html              entrada, montagem e menu
 appsscript.json                                  manifesto (fuso, runtime, webapp)
 css/                                             estilos globais (*CSS.html)
 js/                                              infraestrutura da SPA (navegação, estado, CRUD genérico)

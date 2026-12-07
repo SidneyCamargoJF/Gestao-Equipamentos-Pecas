@@ -386,14 +386,16 @@
   }
 
   // ===== AQUISIÇÕES (notas fiscais do item) =====
-  // Só com o item já salvo (edição): cada inclusão/exclusão grava na hora.
+  // Item já salvo (edição): cada inclusão/exclusão grava na hora.
+  // Item novo: as inclusões ficam pendentes (aquisicoesPecaPendentes) e são
+  // gravadas logo depois do Salvar, com o id que o servidor devolver.
   let aquisicoesPecaId = null;
+  let aquisicoesPecaPendentes = [];
 
   function prepararAquisicoesPeca(id) {
     aquisicoesPecaId = id ? Number(id) : null;
-    const form = document.getElementById('pecaAquisicoesForm');
+    aquisicoesPecaPendentes = [];
     const aviso = document.getElementById('pecaAquisicoesAviso');
-    if (form) form.style.display = aquisicoesPecaId ? '' : 'none';
     if (aviso) aviso.style.display = aquisicoesPecaId ? 'none' : '';
     limparFormAquisicaoPeca();
     // fornecedores: as mesmas opções do cadastro, já com o do item escolhido
@@ -512,17 +514,54 @@
   function renderAquisicoesPeca(lista) {
     const tbody = document.getElementById('pecaAquisicoesLista');
     const cont = document.getElementById('pecaAquisicoesContador');
-    if (cont) cont.textContent = lista.length ? '(' + lista.length + ')' : '';
+    const pendentes = aquisicoesPecaId ? [] : aquisicoesPecaPendentes;
+    const total = lista.length + pendentes.length;
+    if (cont) cont.textContent = total ? '(' + total + ')' : '';
     if (!tbody) return;
     const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    tbody.innerHTML = lista.length ? lista.map(a => `
+    const gravadas = lista.map(a => `
       <tr>
         <td>${esc(a.numeroNF)}</td>
         <td>${esc(a.fornecedor)}</td>
         <td>${esc(a.dataAquisicao)}</td>
         <td>${a.arquivoUrl ? `<a href="${esc(a.arquivoUrl)}" target="_blank" rel="noopener">📄 Ver nota</a>` : '<span style="color:#94a3b8;">sem arquivo</span>'}</td>
         <td class="acao-cell"><button type="button" class="btn-acao" title="Excluir" onclick="excluirAquisicaoPecaUI(${Number(a.id)})">🗑️</button></td>
-      </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">Nenhuma aquisição.</td></tr>';
+      </tr>`);
+    const aGravar = pendentes.map((a, i) => `
+      <tr class="peca-aquisicao-pendente">
+        <td>${esc(a.numeroNF)} <span class="peca-aquisicao-tag" title="Será gravada ao clicar em Salvar">a gravar</span></td>
+        <td>${esc(a.fornecedor)}</td>
+        <td>${esc(formatarDataIsoParaBr_(a.dataAquisicao))}</td>
+        <td>${a.arquivo ? '📎 ' + esc(a.arquivo.nome) : '<span style="color:#94a3b8;">sem arquivo</span>'}</td>
+        <td class="acao-cell"><button type="button" class="btn-acao" title="Remover" onclick="removerAquisicaoPendentePeca(${i})">🗑️</button></td>
+      </tr>`);
+    const linhas = gravadas.concat(aGravar);
+    tbody.innerHTML = linhas.length ? linhas.join('') : '<tr><td colspan="5" style="text-align:center;">Nenhuma aquisição.</td></tr>';
+  }
+
+  function formatarDataIsoParaBr_(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || '');
+  }
+
+  function removerAquisicaoPendentePeca(indice) {
+    aquisicoesPecaPendentes.splice(indice, 1);
+    renderAquisicoesPeca([]);
+  }
+
+  // Grava as aquisições pendentes no item recém-criado. Devolve as que falharam.
+  async function gravarAquisicoesPendentesPeca_(pecaId) {
+    const falhas = [];
+    for (const a of aquisicoesPecaPendentes) {
+      try {
+        const r = await runServerFunction('salvarAquisicaoPeca', Object.assign({}, a, { pecaId: pecaId }));
+        if (!r || r.sucesso === false) falhas.push('NF ' + a.numeroNF + ': ' + (r ? r.mensagem : 'erro ao gravar'));
+      } catch (e) {
+        falhas.push('NF ' + a.numeroNF + ': erro ao conectar com o servidor');
+      }
+    }
+    aquisicoesPecaPendentes = [];
+    return falhas;
   }
 
   function lerArquivoAquisicao(input) {
@@ -539,7 +578,6 @@
   }
 
   async function incluirAquisicaoPecaUI() {
-    if (!aquisicoesPecaId) return;
     const dados = {
       pecaId: aquisicoesPecaId,
       numeroNF: (document.getElementById('aquisicaoNF')?.value || '').trim(),
@@ -551,6 +589,14 @@
     if (!dados.dataAquisicao) { alert('Informe a data de aquisição.'); return; }
     try { dados.arquivo = await lerArquivoAquisicao(document.getElementById('aquisicaoArquivo')); }
     catch (e) { alert(e.message); return; }
+
+    if (!aquisicoesPecaId) {
+      // item novo: guarda para gravar depois do Salvar
+      aquisicoesPecaPendentes.push(dados);
+      limparFormAquisicaoPeca();
+      renderAquisicoesPeca([]);
+      return;
+    }
 
     if (typeof exibirModal === 'function') exibirModal('processando');
     try {
@@ -684,12 +730,18 @@
     if (typeof exibirModal === 'function') exibirModal('processando');
 
     google.script.run
-      .withSuccessHandler((resposta) => {
+      .withSuccessHandler(async (resposta) => {
+        let falhasAquisicao = [];
+        if (resposta && resposta.sucesso && !dadosPeca.id && resposta.id && aquisicoesPecaPendentes.length) {
+          falhasAquisicao = await gravarAquisicoesPendentesPeca_(resposta.id);
+        }
         if (btnSalvar) btnSalvar.disabled = false;
         if (typeof fecharModal === 'function') fecharModal('processando');
 
         if (resposta && resposta.sucesso) {
-          alert(resposta.mensagem || 'Peça salva com sucesso!');
+          alert((resposta.mensagem || 'Peça salva com sucesso!') + (falhasAquisicao.length
+            ? '\n\nMas estas aquisições não foram gravadas (inclua de novo editando o item):\n' + falhasAquisicao.join('\n')
+            : ''));
           limparPeca();
           if (typeof marcarFormularioSalvo === 'function') marcarFormularioSalvo();
           if (typeof trocarPagina === 'function') {
@@ -738,6 +790,12 @@
         select.selectedIndex = 0;
       }
     });
+
+    // Item novo: descarta também as aquisições pendentes
+    if (!aquisicoesPecaId) {
+      aquisicoesPecaPendentes = [];
+      renderAquisicoesPeca([]);
+    }
 
     // Retorna o título para novo cadastro
     const titulo = document.getElementById('formTituloPeca');

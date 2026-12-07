@@ -178,10 +178,6 @@ class SheetModel {
     });
   }
 
-  readContext( criterios ) {
-    console.log('SheetModel.readContext(' + criterios + ')' )  // mantido: stub pendente de implementação
-  }
-
   /**
    * Exclusão lógica: preenche a data de exclusão e pinta a linha.
    * @param {number|string} parId
@@ -225,22 +221,4 @@ class SheetModel {
     }
   }
 
-}
-
-const MODELS = new Map([
-  ['tbl_equipamentos', () => new EquipmentsModel()],
-]);
-
-function readContext(table, criterios) {
-  console.log(`SheetModel - readContext(table: ${table})`);
-
-  const factory = MODELS.get(table);
-  return factory ? factory().readContext(criterios) : null;
-}
-
-function readById(table, id) {
-  console.log(`SheetModel - readById(table: ${table}, id: ${id})`);
-
-  const factory = MODELS.get(table);
-  return factory ? factory().readById(id) : null;
 }

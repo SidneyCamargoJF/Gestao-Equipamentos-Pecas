@@ -32,41 +32,4 @@
     }
   }
 
-  function consultar(table) {
-    if (table === 'tbl_marca') marcaController.consultarMarcas();
-  }
-
-  /**
-   * CRUDJS('table')
-   * 
-   */
-
-  class CrudJs {
-    constructor(table) {
-      this.table = table
-    }
-
-    readId(id) {
-      google.script.run
-        .withSuccessHandler(objData => this.returnRead(objData))
-        .withFailureHandler(err => console.error('Erro ao ler o ID: ' + id + ' - ', err))
-        .readById(this.table, id)
-
-        return
-    }
-
-    readContext(criterios) {
-      google.script.run
-        .withSuccessHandler(objData => this.returnRead(objData))
-        .withFailureHandler(err => console.error('Erro ao consultar: ', err))
-        .readContext(this.table, criterios);
-
-      return
-    }
-
-    returnRead(objData) {
-      return true
-    }
-  }
-
 </script>

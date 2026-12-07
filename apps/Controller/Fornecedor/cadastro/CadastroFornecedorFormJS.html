@@ -433,10 +433,6 @@
   // 
   // UTILITÁRIOS
   // 
-  function escapeHtml(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   function limparFornecedor() {
     fornecedorEditandoId = null;
     document.querySelectorAll('.field__input, .field__select').forEach(el => {

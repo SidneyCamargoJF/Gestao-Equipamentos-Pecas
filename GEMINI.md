@@ -3,7 +3,7 @@
 Este projeto é um Web App SPA em **Google Apps Script (runtime V8, timezone `America/Sao_Paulo`)** sincronizado via `clasp`, usando **Google Sheets** como banco de dados e **Google Drive** para anexos.
 
 ## 1. Arquitetura e Organização de Pastas
-- **Entry point (`Main.js`)**: `doGet()` renderiza `index.html` via `HtmlService.createTemplateFromFile('index').evaluate()`. Também contém gatilhos legados de planilha (`onEdit`, `executarAoEditar`).
+- **Entry point (`Main.js`)**: `doGet()` renderiza `index.html` via `HtmlService.createTemplateFromFile('index').evaluate()`.
 - **Composição do SPA (`index.html`)**: Usa `<?!= include('caminho/sem_extensao') ?>` (helper `include()` em `Main.js`) para embutir todo CSS, HTML de páginas/modais e JS em uma única página.
   - Atenção à **ordem dos `include()`**: declarações posteriores no escopo global sobrescrevem funções homônimas anteriores (ex.: arquivos em `js/` carregados após `apps/Controller/`).
 - **Camadas**:

@@ -188,8 +188,8 @@
       </fieldset>
 
       <!-- ============================================= -->
-      <!-- ABAS: AQUISIÇÕES e FORNECEDORES -- gravadas na hora, só com o item
-           salvo. Campos com data-ignorar-alteracao: não contam no "sair sem salvar". -->
+      <!-- ABAS: AQUISIÇÕES e FORNECEDORES -- gravadas na hora com o item salvo;
+           no item novo as aquisições ficam pendentes até o Salvar. Campos com data-ignorar-alteracao: não contam no "sair sem salvar". -->
       <!-- ============================================= -->
       <fieldset class="fieldset-abas" id="pecaAquisicoesSecao">
         <legend class="fieldset-legend">Compras e fornecedores</legend>
@@ -203,8 +203,8 @@
         <!-- ABA: AQUISIÇÕES (notas fiscais) -->
         <div class="tab-panel active" id="tab-peca-aquisicoes">
         <p class="peca-aquisicoes-ajuda">O mesmo item pode ter sido comprado em épocas e de fornecedores diferentes. As notas daqui são sugeridas no e-mail de garantia (as 5 mais recentes).</p>
-        <p class="peca-aquisicoes-ajuda" id="pecaAquisicoesAviso">Salve o item para incluir aquisições.</p>
-        <div class="peca-aquisicoes-form" id="pecaAquisicoesForm" style="display:none;">
+        <p class="peca-aquisicoes-ajuda peca-aquisicoes-aviso-novo" id="pecaAquisicoesAviso">Item novo: as notas incluídas aqui são gravadas quando você clicar em Salvar.</p>
+        <div class="peca-aquisicoes-form" id="pecaAquisicoesForm">
           <div class="field">
             <label class="field__label" for="aquisicaoNF">Nº da nota *</label>
             <input class="field__input" type="text" id="aquisicaoNF" placeholder="Ex: 12345" data-ignorar-alteracao>
