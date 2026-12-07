@@ -131,7 +131,10 @@
 
     google.script.run
       .withSuccessHandler(async function (resultado) {
-        if (resultado && resultado.existe) {
+        if (resultado && resultado.existe && fornecedorEditandoId) {
+          // editando: o CNPJ novo é de outro fornecedor (o servidor também barra no salvar)
+          alert('Atenção: este CNPJ já pertence a outro fornecedor' + (resultado.nome ? ' (' + resultado.nome + ')' : '') + '. Confira o número antes de salvar.');
+        } else if (resultado && resultado.existe) {
           const querEditar = await confirmarModal('Já existe um fornecedor com esse CNPJ. Deseja carregar os dados dele para edição?',
             { titulo: 'Aviso de cadastro', confirmar: 'Carregar para edição', cancelar: 'Continuar o cadastro' });
           if (querEditar) {
@@ -149,7 +152,7 @@
       .withFailureHandler(function (erro) {
         console.error('Erro ao verificar CNPJ:', erro.message);
       })
-      .verificarCnpjExistente(cnpj);
+      .verificarCnpjExistente(cnpj, fornecedorEditandoId);
   }
 
   //
@@ -301,7 +304,12 @@
       .buscarFornecedorPorIdBackend(id);
   }
 
+  // ID do fornecedor carregado para edição (null = cadastro novo). Vai junto
+  // no salvar: o servidor atualiza pelo ID, então trocar o CNPJ não cria outro.
+  let fornecedorEditandoId = null;
+
   function preencherFormulario(dados) {
+    fornecedorEditandoId = dados.id || null;
     document.getElementById('razaoSocial').value = dados.razaoSocial || '';
     document.getElementById('nomeFantasia').value = dados.nomeFantasia || '';
     document.getElementById('cnpj').value = dados.cnpj || '';
@@ -359,6 +367,7 @@
   // 
   function coletarDadosFornecedor() {
     return {
+      id: fornecedorEditandoId,
       razaoSocial: document.getElementById('razaoSocial').value.trim(),
       nomeFantasia: document.getElementById('nomeFantasia').value.trim(),
       cnpj: document.getElementById('cnpj').value.trim(),
@@ -429,6 +438,7 @@
   }
 
   function limparFornecedor() {
+    fornecedorEditandoId = null;
     document.querySelectorAll('.field__input, .field__select').forEach(el => {
       el.value = '';
     });
@@ -502,10 +512,25 @@
   // campos, já que aqui não existe um "DOMContentLoaded" novo (o HTML foi
   // injetado dinamicamente, não carregado como página).
 
+  // A tela é renderizada de novo a cada visita, mas o DOM é o mesmo: os eventos
+  // só podem ser ligados uma vez (antes, cada visita somava mais um "blur" no
+  // CNPJ e o aviso/consulta saía repetido).
+  let eventosFornecedorLigados = false;
+
   async function renderFornecedorForm(id) {
 
     limparFornecedor();
+    if (!eventosFornecedorLigados) {
+      eventosFornecedorLigados = true;
+      ligarEventosFornecedor_();
+    }
 
+    if (id) {
+      carregarFornecedorParaEdicao(id);
+    }
+  }
+
+  function ligarEventosFornecedor_() {
     const cnpjField = document.getElementById('cnpj');
     if (cnpjField) {
       mascaraCNPJ(cnpjField);
@@ -527,10 +552,6 @@
 
     const emailField = document.getElementById('emailFornecedor');
     if (emailField) emailField.addEventListener('blur', verificarEmailAoSair);
-
-    if (id) {
-      carregarFornecedorParaEdicao(id);
-    }
   }
 
   // Fallback: se essa tela algum dia for aberta direto (fora da SPA), garante

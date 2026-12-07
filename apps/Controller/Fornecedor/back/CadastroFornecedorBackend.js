@@ -7,11 +7,30 @@
 // os dados de fato começam na linha 3.
 const PRIMEIRA_LINHA_DADOS_FORNECEDOR = 3;
 
+/** CNPJ só com letras/dígitos, maiúsculo: "12.345.678/0001-90" e "12345678000190" são o mesmo. */
+function chaveCnpjFornecedor_(cnpj) {
+  return String(cnpj === undefined || cnpj === null ? '' : cnpj).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+}
+
+/**
+ * Índice (em dadosTabela, de getDataRange) do fornecedor com esse CNPJ, ou -1.
+ * idIgnorar: o próprio fornecedor em edição não conta como repetido.
+ */
+function indiceFornecedorPorCnpj_(dadosTabela, cnpj, idIgnorar) {
+  const chave = chaveCnpjFornecedor_(cnpj);
+  if (!chave) return -1;
+  for (let i = PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1; i < dadosTabela.length; i++) {
+    if (idIgnorar && Number(dadosTabela[i][0]) === Number(idIgnorar)) continue;
+    if (chaveCnpjFornecedor_(dadosTabela[i][5]) === chave) return i;
+  }
+  return -1;
+}
+
 /**
  * Salva ou atualiza um fornecedor na aba "tbl_fornecedor".
  * Recebe um objeto com os campos do formulário HTML (ver coletarDadosFornecedor()
- * no cliente). Se já existir um fornecedor com o mesmo CNPJ, atualiza a linha
- * existente; caso contrário, cria uma nova.
+ * no cliente). Com dados.id, atualiza ESSE fornecedor (o CNPJ pode mudar);
+ * sem id, cria um novo. Nos dois casos o CNPJ não pode ser de outro fornecedor.
  *
  * Retorna { sucesso: boolean, mensagem: string, modo?: 'criacao'|'edicao', id?: number }
  */
@@ -63,21 +82,30 @@ function salvarFornecedorBackend_(dados) {
   cnpj = cnpj.toString().trim();
 
   const dadosTabela = abaTabelaFornecedor.getDataRange().getValues();
-  let linhaDestino = -1;
+  const idEdicao = Number(dados.id) || 0;
 
-  // Busca se o CNPJ já existe na Coluna F (índice 5 da matriz).
-  // dadosTabela[0] = linha 1, então a linha 3 corresponde ao índice 2.
-  for (let i = PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1; i < dadosTabela.length; i++) {
-    if (dadosTabela[i][5].toString().trim() === cnpj) {
-      linhaDestino = i + 1; // Linha real encontrada para EDIÇÃO
-      break;
+  // CNPJ de OUTRO fornecedor (comparado só pelos dígitos/letras)
+  const idxRepetido = indiceFornecedorPorCnpj_(dadosTabela, cnpj, idEdicao);
+  if (idxRepetido !== -1) {
+    const outro = String(dadosTabela[idxRepetido][4] || dadosTabela[idxRepetido][3] || '').trim();
+    return { sucesso: false, mensagem: 'Já existe ' + (idEdicao ? 'outro' : 'um') + ' fornecedor com este CNPJ' + (outro ? ' (' + outro + ')' : '') + '.' };
+  }
+
+  // Edição: acha a linha pelo ID (dadosTabela[0] = linha 1 da planilha)
+  let linhaDestino = -1;
+  if (idEdicao) {
+    for (let i = PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1; i < dadosTabela.length; i++) {
+      if (Number(dadosTabela[i][0]) === idEdicao) { linhaDestino = i + 1; break; }
     }
+    if (linhaDestino === -1) return { sucesso: false, mensagem: 'Fornecedor em edição não encontrado (ID ' + idEdicao + ').' };
   }
 
   if (linhaDestino !== -1) {
     // === MODO EDIÇÃO ===
     const idExistente = dadosTabela[linhaDestino - 1][0];
     const dataCadastroOriginal = dadosTabela[linhaDestino - 1][19];
+    // mantém a situação (editar um inativo não reativa -- isso é no botão Reativar)
+    const statusAtual = String(dadosTabela[linhaDestino - 1][21] || '').trim() || status;
 
     // Ordem real da planilha: id, prestador, distribuidor, razaoSocial,
     // nomeFantasia, cnpj, inscEstadual, inscMunicipal, email, telefoneFixo,
@@ -87,7 +115,7 @@ function salvarFornecedorBackend_(dados) {
       idExistente, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
       cnpj, inscricaoEstadual, inscricaoMunicipal, email, telefoneFixo, telefoneCelular,
       whatsapp, cep, ruaAvenida, numero, bairro, cidade, estado, complemento,
-      dataCadastroOriginal, dataAtual, status
+      dataCadastroOriginal, dataAtual, statusAtual
     ];
 
     abaTabelaFornecedor.getRange(linhaDestino, 1, 1, numColumnsupplier).setValues([dadosAtualizados]);
@@ -149,10 +177,8 @@ function cadastrarFornecedorRapido_(dados) {
 
     const dadosTabela = abaTabelaFornecedor.getDataRange().getValues();
 
-    for (let i = PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1; i < dadosTabela.length; i++) {
-      if (dadosTabela[i][5] && dadosTabela[i][5].toString().trim() === cnpj) {
-        return { sucesso: false, mensagem: 'Já existe um fornecedor cadastrado com este CNPJ.' };
-      }
+    if (indiceFornecedorPorCnpj_(dadosTabela, cnpj) !== -1) {
+      return { sucesso: false, mensagem: 'Já existe um fornecedor cadastrado com este CNPJ.' };
     }
 
     const dataAtual = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
@@ -201,23 +227,19 @@ function cadastrarFornecedorRapido_(dados) {
 /**
  * Verifica se já existe um fornecedor cadastrado com o CNPJ informado.
  * Chamado quando o usuário sai do campo CNPJ (evento blur) no formulário.
- * Retorna { existe: boolean }
+ * idIgnorar: fornecedor em edição (o próprio CNPJ dele não é "repetido").
+ * Retorna { existe: boolean, id?, nome? }
  */
-function verificarCnpjExistente(cnpj) {
+function verificarCnpjExistente(cnpj, idIgnorar) {
   if (!cnpj) return { existe: false };
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const abaTabelaFornecedor = ss.getSheetByName('tbl_fornecedor');
-  const cnpjLimpo = cnpj.toString().trim();
-
   const dadosTabela = abaTabelaFornecedor.getDataRange().getValues();
 
-  for (let i = PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1; i < dadosTabela.length; i++) {
-    if (dadosTabela[i][5].toString().trim() === cnpjLimpo) {
-      return { existe: true };
-    }
-  }
-  return { existe: false };
+  const i = indiceFornecedorPorCnpj_(dadosTabela, cnpj, idIgnorar);
+  if (i === -1) return { existe: false };
+  return { existe: true, id: dadosTabela[i][0], nome: String(dadosTabela[i][4] || dadosTabela[i][3] || '').trim() };
 }
 
 /**
@@ -231,37 +253,10 @@ function buscarFornecedorPorCnpjBackend(cnpj) {
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const abaTabelaFornecedor = ss.getSheetByName('tbl_fornecedor');
-  const cnpjLimpo = cnpj.toString().trim();
-
   const dadosTabela = abaTabelaFornecedor.getDataRange().getValues();
 
-  for (let i = PRIMEIRA_LINHA_DADOS_FORNECEDOR - 1; i < dadosTabela.length; i++) {
-    const linha = dadosTabela[i];
-    if (linha[5].toString().trim() === cnpjLimpo) {
-      return {
-        id: linha[0],
-        prestadorServico: String(linha[1] || '').trim().toLowerCase() === 'sim',
-        distribuidorProdutos: String(linha[2] || '').trim().toLowerCase() === 'sim',
-        razaoSocial: linha[3],
-        nomeFantasia: linha[4],
-        cnpj: linha[5],
-        inscricaoEstadual: linha[6],
-        inscricaoMunicipal: linha[7],
-        email: linha[8],
-        telefoneFixo: linha[9],
-        telefoneCelular: linha[10],
-        whatsapp: linha[11],
-        cep: linha[12],
-        ruaAvenida: linha[13],
-        numero: linha[14],
-        bairro: linha[15],
-        cidade: linha[16],
-        estado: linha[17],
-        complemento: linha[18]
-      };
-    }
-  }
-  return null;
+  const i = indiceFornecedorPorCnpj_(dadosTabela, cnpj);
+  return i === -1 ? null : mapLinhaParaFornecedorCompleto(dadosTabela[i]);
 }
 
 /**
