@@ -485,6 +485,16 @@ body {
 .peca-aquisicoes-form.peca-fornecedores-form { grid-template-columns: 1.5fr 1fr 1.5fr auto; }
 .peca-aba-contador { font-weight: 700; color: var(--color-indigo, #4f46e5); }
 
+/* Cadastro de peça: subtítulos que separam os grupos de campos do fieldset */
+#page-pecas-form .peca-grupo-titulo {
+  margin: 1.75rem 0 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-slate-500, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#page-pecas-form .fieldset-legend + .peca-grupo-titulo { margin-top: 0.25rem; }
+
 @media (max-width: 64rem) {
   .peca-aquisicoes-form { grid-template-columns: 1fr 1fr; }
 }
