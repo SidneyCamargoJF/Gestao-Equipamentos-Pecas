@@ -319,7 +319,7 @@
 
           const btnExcluir = p.desativada
             ? `<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarPecaUI('${p.id}')">♻️</button>`
-            : `<button class="btn-acao btn-excluir-linha" title="Desativar" onclick="abrirModalExclusao('${p.id}')">🗑️</button>`;
+            : `<button class="btn-acao btn-excluir-linha" title="Desativar" onclick="desativarPecaUI('${p.id}')">🗑️</button>`;
 
           // Garantia: abre o acionamento (garantia vigente) ou mostra o que está em andamento
           const btnGarantia = p.garantia_aberta_id
@@ -374,46 +374,33 @@
         }
       }
 
-      function abrirModalExclusao(id) {
-        idExclusao = id;
-        exibirModal('modalExclusao');
+      // ==== DESATIVAR PEÇA (soft delete) ====
+      // Usa a confirmação própria (confirmarModal), não o modal compartilhado
+      // "modalExclusao", cujo botão outras telas trocam por código. Depois de
+      // gravar, consulta de novo no servidor: a lista mostra o que está
+      // realmente na planilha (sem a peça, ou opaca com "Mostrar excluídos").
+      async function desativarPecaUI(id) {
+        if (!id) return;
+        const peca = pecas.find(p => String(p.id) === String(id));
+        const nome = peca ? '"' + peca.nome + '"' : 'esta peça';
+        const ok = await confirmarModal('Desativar ' + nome + '? Ela sai da consulta, mas continua guardada: um administrador pode vê-la em "Mostrar excluídos" e reativar.',
+          { titulo: 'Desativar peça', confirmar: 'Desativar' });
+        if (!ok) return;
 
-      const btnDelete = document.getElementById('btn-delete');
-
-        btnDelete.onclick = () => executarExclusaoPeca();
-
-      }
-
-      async function executarExclusaoPeca() {
-        if (idExclusao === null) return;
-
-        if (typeof exibirModal === 'function') exibirModal('processando');
-
+        let resposta;
         try {
-          const resposta = await runServerFunction('desativarPeca', idExclusao);
-
-          if (resposta && resposta.sucesso === false) {
-            alert(resposta.mensagem);
-            return;
-          }
-
-          const verExcluidos = typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-peca-excluidos');
-          if (verExcluidos) {
-            const peca = pecas.find(p => String(p.id) === String(idExclusao));
-            if (peca) peca.desativada = true;
-          } else {
-            pecas = pecas.filter(p => String(p.id) !== String(idExclusao));
-          }
-
-          idExclusao = null;
-          fecharModal('modalExclusao');
-          filtrar();
+          resposta = await runServerFunction('desativarPeca', id);
         } catch (err) {
           console.error('Erro ao desativar peça:', err);
-          alert('Erro ao conectar com o servidor.');
-        } finally {
-          if (typeof fecharModal === 'function') fecharModal('processando');
+          mostrarMensagem('Não foi possível desativar: ' + ((err && err.message) || err || 'erro de conexão com o servidor.'), 'erro');
+          return;
         }
+        if (!resposta || resposta.sucesso !== true) {
+          mostrarMensagem((resposta && resposta.mensagem) || 'O servidor não confirmou a desativação. Atualize a página e tente de novo.', 'erro');
+          return;
+        }
+        mostrarMensagem(resposta.mensagem || 'Peça desativada.', 'sucesso');
+        consultarPecas();
       }
 
       // ==== REATIVAR PEÇA ====

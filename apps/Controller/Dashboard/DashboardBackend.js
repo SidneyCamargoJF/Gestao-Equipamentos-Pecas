@@ -159,7 +159,12 @@ function buscarIndicadoresChamados() {
 
 function buscarIndicadoresEquipamentos() {
   const model = new EquipmentsModel();
-  const linhas = ReadSheet('tbl_equipamentos', 3, 12).filter(l => !l[model.colDtExclusao]);
+  // Lê todas as colunas da aba (a data de exclusão fica na coluna S, fora
+  // das 12 primeiras) e aplica os mesmos filtros da Consulta de
+  // Equipamentos: sem linhas vazias e sem os excluídos.
+  const linhas = ReadSheet('tbl_equipamentos', 3, model.numColumns)
+    .filter(l => String(l[model.colNome] || '').trim() || String(l[model.colPatrimonio] || '').trim())
+    .filter(l => String(l[model.colDtExclusao] || '').trim() === '');
 
   const porMarca = {};
   const porLocalizacao = {};
@@ -216,10 +221,10 @@ function buscarIndicadoresContratos() {
     if (l[contractDataEncerramento]) {
       situacao = 'encerrado';
     } else {
-      const dtFinalRaw = l[contractDataFinalCol];
-      dtFinal = dtFinalRaw instanceof Date ? dtFinalRaw : (dtFinalRaw ? stringToDate(String(dtFinalRaw)) : null);
-      if (dtFinal && !isNaN(dtFinal)) {
-        const diasParaVencer = Math.floor((dtFinal - hoje) / (1000 * 60 * 60 * 24));
+      // mesma conta da Consulta de Contratos (filtrarContratos), em dias inteiros
+      dtFinal = parseDataFlex(l[contractDataFinalCol]);
+      if (dtFinal) {
+        const diasParaVencer = Math.round((inicioDoDia(dtFinal) - inicioDoDia(hoje)) / (1000 * 60 * 60 * 24));
         if (diasParaVencer < 0) situacao = 'vencido';
         else if (diasParaVencer <= 30) situacao = 'vencendo';
       }
@@ -233,7 +238,7 @@ function buscarIndicadoresContratos() {
     } else if (situacao === 'vencendo') {
       qtdVencendo++;
       valorTotalVigentes += valor;
-      const dias = Math.floor((dtFinal - hoje) / (1000 * 60 * 60 * 24));
+      const dias = Math.round((inicioDoDia(dtFinal) - inicioDoDia(hoje)) / (1000 * 60 * 60 * 24));
       vencendoLista.push({ id: l[contractIdCol], numero: String(l[contractNumberCol] || ''), nome: String(l[contractNameCol] || ''), dias: dias });
     } else if (situacao === 'vencido') {
       qtdVencido++;

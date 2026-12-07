@@ -131,24 +131,22 @@ function desativarPeca(idInput) {
       return { sucesso: false, mensagem: "Aba 'tbl_pecas' não foi encontrada na planilha." };
     }
 
-    const dados = ReadParts();
-    if (!dados) {
-      return { sucesso: false, mensagem: "Peça não encontrada (ID " + idBuscado + ")." };
-    }
-
-    for (let i = 0; i < dados.length; i++) {
-      if (Number(dados[i][partsIdCol]) === idBuscado) {
+    return executarComLock(function () {
+      const dados = ReadParts();
+      for (let i = 0; i < (dados || []).length; i++) {
+        if (Number(String(dados[i][partsIdCol]).trim()) !== idBuscado) continue;
         const linhaReal = i + firstLineParts;
+        if (String(dados[i][partsDtExclusaoCol] || '').trim() !== '') {
+          return { sucesso: true, mensagem: "Esta peça já estava desativada." };
+        }
         const dataExclusao = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
-
         abaRegistroPecas.getRange(linhaReal, partsDtExclusaoCol + 1).setValue(dataExclusao);
         abaRegistroPecas.getRange(linhaReal, 1, 1, numColumnsParts).setBackground("#F4CCCC");
-
+        SpreadsheetApp.flush();
         return { sucesso: true, mensagem: "Peça desativada com sucesso!" };
       }
-    }
-
-    return { sucesso: false, mensagem: "Peça não encontrada (ID " + idBuscado + ")." };
+      return { sucesso: false, mensagem: "Peça não encontrada (ID " + idBuscado + ")." };
+    });
   } catch (e) {
     Logger.log("Erro ao desativar peça: " + e.message);
     return { sucesso: false, mensagem: "Erro no servidor: " + e.message };

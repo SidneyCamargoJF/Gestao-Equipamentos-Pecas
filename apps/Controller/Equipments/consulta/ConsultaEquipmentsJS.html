@@ -54,6 +54,8 @@
 
   function mostrarCarregandoEquipamentos(carregando) {
     if (!carregando) return;
+    const resumo = document.getElementById('resumoEquipamentos');
+    if (resumo) resumo.textContent = '';
     const tbody = document.getElementById('tabelaBodyEquipment');
     if (tbody) {
       tbody.innerHTML = '<div class="gtable-row gtable-loading-row" role="row"><div class="gtable-cell gtable-cell-full" role="cell"><span class="spinner"></span>Buscando equipamentos...</div></div>';
@@ -127,7 +129,22 @@
   }
 
   // ===== RENDERIZAÇÃO DA TABELA =====
+  // Contagem embaixo do "Mostrar excluídos", igual às outras consultas.
+  function atualizarResumoEquipamentos(lista) {
+    const resumo = document.getElementById('resumoEquipamentos');
+    if (!resumo) return;
+    if (!Array.isArray(lista) || lista.length === 0) {
+      resumo.textContent = 'Nenhum equipamento encontrado.';
+      return;
+    }
+    const excluidos = lista.filter(e => e.desativada).length;
+    const ativos = lista.length - excluidos;
+    resumo.textContent = `${lista.length} equipamento${lista.length === 1 ? '' : 's'} encontrado${lista.length === 1 ? '' : 's'}` +
+      (excluidos ? ` — ${ativos} ativo${ativos === 1 ? '' : 's'}, ${excluidos} excluído${excluidos === 1 ? '' : 's'}` : '');
+  }
+
   function renderTabelaEquipamentos(lista) {
+    atualizarResumoEquipamentos(lista);
     const tbody = document.getElementById('tabelaBodyEquipment');
     if (!tbody) return;
 

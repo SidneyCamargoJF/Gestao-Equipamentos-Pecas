@@ -32,8 +32,10 @@ function filtrarContratos(criterios) {
     if (linha[contractDataEncerramento]) {
       situacao = 'encerrado';
     } else {
-      const dtFinal = linha[contractDataFinalCol] ? new Date(linha[contractDataFinalCol]) : null;
-      const diasParaVencer = dtFinal ? Math.floor((dtFinal - hoje) / (1000 * 60 * 60 * 24)) : null;
+      // a data vem como texto dd/MM/yyyy (ReadContracts): new Date() leria
+      // no formato americano (mês/dia) -- parseDataFlex lê dia/mês certo
+      const dtFinal = parseDataFlex(linha[contractDataFinalCol]);
+      const diasParaVencer = dtFinal ? Math.round((inicioDoDia(dtFinal) - inicioDoDia(hoje)) / (1000 * 60 * 60 * 24)) : null;
       if (dtFinal) {
         if (diasParaVencer < 0) situacao = 'vencido';
         else if (diasParaVencer <= 30) situacao = 'vencendo';

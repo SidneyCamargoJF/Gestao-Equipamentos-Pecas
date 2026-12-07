@@ -133,8 +133,9 @@ function aplicarOrdenacaoContrato(lista) {
             vb = Number(b.valor) || 0;
             return (va - vb) * dir;
         } else if (col === 'dataInicial' || col === 'dataFinal') {
-            va = a[col] ? new Date(a[col]).getTime() : 0;
-            vb = b[col] ? new Date(b[col]).getTime() : 0;
+            const da = parseDataContrato(a[col]), db = parseDataContrato(b[col]);
+            va = da ? da.getTime() : 0;
+            vb = db ? db.getTime() : 0;
             return (va - vb) * dir;
         } else {
             va = String(a[col] || '').toLowerCase();
@@ -160,10 +161,24 @@ function formatarValorContrato(v) {
     return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+// As datas chegam do servidor como texto "dd/MM/yyyy". new Date() leria
+// esse texto no formato americano (mês/dia) e trocaria dia e mês -- por
+// isso o parser próprio. Aceita também "yyyy-MM-dd". null se não der.
+function parseDataContrato(d) {
+    if (!d) return null;
+    if (d instanceof Date) return isNaN(d.getTime()) ? null : d;
+    const s = String(d).trim();
+    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return null;
+}
+
 function formatarDataContrato(d) {
     if (!d) return '--';
-    const data = new Date(d);
-    if (isNaN(data.getTime())) return String(d);
+    const data = parseDataContrato(d);
+    if (!data) return String(d);
     return data.toLocaleDateString('pt-BR');
 }
 
