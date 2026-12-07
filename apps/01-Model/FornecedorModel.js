@@ -28,6 +28,14 @@ let supplierDtCadastroCol = 20
 let supplierDtAlteracaoCol = 21
 let supplierStatusCol = 22
 
+// Só os fornecedores ativos (status diferente de "Inativo") -- para os
+// selects dos cadastros. Mesmo formato de ReadSuppliers.
+function ReadSuppliersAtivos() {
+  return ReadSuppliers().filter(function (l) {
+    return l[supplierIdCol - 1] !== '' && String(l[supplierStatusCol - 1] || '').trim().toLowerCase() !== 'inativo';
+  });
+}
+
 function ReadSuppliers() {
 
   const dados = ReadSheet(supplierTableName, firstLineSupplier, numColumnsupplier)

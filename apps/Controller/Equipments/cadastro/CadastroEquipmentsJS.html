@@ -87,42 +87,24 @@
     }
   }
 
-  // Seleciona a opção com esse valor no <select>; se o valor salvo não bater
-  // com nenhuma opção carregada (ex.: marca foi renomeada/desativada depois
-  // que o equipamento foi cadastrado), adiciona ele como opção extra em vez
-  // de deixar o campo em branco silenciosamente.
-  function selecionarOuAdicionarOpcaoEquip(selectId, valor) {
-    const select = document.getElementById(selectId);
-    if (!select || !valor) return;
-
-    const existe = Array.from(select.options).some(opt => opt.value === valor);
-    if (!existe) {
-      const opt = document.createElement('option');
-      opt.value = valor;
-      opt.textContent = valor;
-      select.appendChild(opt);
-    }
-    select.value = valor;
-  }
-
   function preencherFormularioEquipamento(eq) {
     document.getElementById('cadEquipId').value = eq.id || '0';
     document.getElementById('cadEquipPatrimonio').value = eq.patrimonio || '';
     document.getElementById('cadEquipPatrimonioAnterior').value = eq.patrimonioAnterior || '';
     document.getElementById('cadEquipNome').value = eq.nome || '';
-    selecionarOuAdicionarOpcaoEquip('cadEquipMarca', eq.marca);
+    selecionarOuAdicionarOpcao('cadEquipMarca', eq.marca);
     document.getElementById('cadEquipCapacidade').value = aplicarMascaraMilharEquip(eq.capacidade || '');
     document.getElementById('cadEquipModelo').value = eq.modelo || '';
     document.getElementById('cadEquipSequencia').value = eq.sequencia || '';
-    selecionarOuAdicionarOpcaoEquip('cadEquipLocalizacao', eq.localizacao);
-    selecionarOuAdicionarOpcaoEquip('cadEquipFornecedor', eq.fornecedor);
+    selecionarOuAdicionarOpcao('cadEquipLocalizacao', eq.localizacao);
+    selecionarOuAdicionarOpcao('cadEquipFornecedor', eq.fornecedor);
     document.getElementById('cadEquipDataEntrada').value = eq.dataEntrada || '';
     document.getElementById('cadEquipNotaFiscal').value = eq.notaFiscal || '';
     document.getElementById('cadEquipSei').value = eq.sei || '';
     document.getElementById('cadEquipDataGarantia').value = eq.dataGarantia || '';
     document.getElementById('cadEquipValorAquisicao').value = eq.valorAquisicao || '';
     document.getElementById('cadEquipObservacoes').value = eq.observacoes || '';
-    selecionarOuAdicionarOpcaoEquip('cadEquipEstado', eq.estado);
+    selecionarOuAdicionarOpcao('cadEquipEstado', eq.estado);
     if (!eq.estado) document.getElementById('cadEquipEstado').value = '';
     atualizarUnidadeCapacidadeEquip();
   }

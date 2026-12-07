@@ -28,6 +28,24 @@
     return false
   }
 
+  // Seleciona a opção com esse valor no <select>; se o valor salvo não bater
+  // com nenhuma opção carregada (ex.: marca excluída ou renomeada depois que
+  // o item foi cadastrado), adiciona ele como opção extra em vez de deixar o
+  // campo em branco silenciosamente.
+  function selecionarOuAdicionarOpcao(selectId, valor) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    if (!valor) { select.value = ''; return; }
+    const existe = Array.from(select.options).some(opt => opt.value === valor);
+    if (!existe) {
+      const opt = document.createElement('option');
+      opt.value = valor;
+      opt.textContent = valor;
+      select.appendChild(opt);
+    }
+    select.value = valor;
+  }
+
   // ===== ESCAPAR HTML =====
   function escapeHtml(s) {
     return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');

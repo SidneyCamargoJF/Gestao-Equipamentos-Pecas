@@ -9,6 +9,14 @@ let localDtCadastroCol = 4
 let LocalDtExclusaoCol = 5
 let LocalDtAlteracao = 6
 
+// Só as localizações não excluídas, no mesmo formato de ReadLocations
+// ([id, nome]) -- para os selects dos cadastros.
+function ReadLocationsAtivas() {
+  return ReadSheet(LocalTableName, firstLineLocal, numColumnsLocal)
+    .filter(function (l) { return l[localIdCol - 1] !== '' && !String(l[LocalDtExclusaoCol - 1] || '').trim(); })
+    .map(function (l) { return [l[localIdCol - 1], l[localNameCol - 1]]; });
+}
+
 function ReadLocations() {
 
   return ReadSheet('tbl_localizacao', 3, 2)

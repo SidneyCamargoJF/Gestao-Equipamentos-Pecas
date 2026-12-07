@@ -196,12 +196,3 @@ function converterParaInputDate(valorCelula) {
 
   return '';
 }
-
-// Funções para carregar as opções dos selects
-function buscarMarcasAtivas() {
-  var marcas = filtrarMarcas({});
-  const marcasAtivas = marcas
-    .filter(m => !m.desativada && m.marca)
-    .map(m => m.marca);
-  return Array.from(new Set(marcasAtivas));
-}

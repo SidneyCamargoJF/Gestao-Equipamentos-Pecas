@@ -684,7 +684,7 @@
   // ===== LOCALIZAÇÃO: BUSCA REAL EM tbl_localizacao =====
   async function carregarLocaisChamado() {
     try {
-      const res = await runServerFunction('ReadLocations');
+      const res = await runServerFunction('ReadLocationsAtivas')   // só as não excluídas;
       if (!Array.isArray(res)) {
         return [];
       }

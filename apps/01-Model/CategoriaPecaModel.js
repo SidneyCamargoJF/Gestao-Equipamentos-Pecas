@@ -13,6 +13,11 @@ let categoriaPecaDtCadastroCol = 2
 let categoriaPecaDtExclusaoCol = 3
 let categoriaPecaDtAlteracaoCol = 4
 
+// Só as categorias não excluídas -- para os selects dos cadastros.
+function ReadCategoriasPecaAtivas() {
+  return ReadCategoriasPeca().filter(function (l) { return l[categoriaPecaIdCol] !== '' && !String(l[categoriaPecaDtExclusaoCol] || '').trim(); });
+}
+
 function ReadCategoriasPeca() {
   const objRows = ReadSheet(categoriaPecaTableName, firstLineCategoriaPeca, numColumnsCategoriaPeca)
 

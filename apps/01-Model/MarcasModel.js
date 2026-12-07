@@ -8,6 +8,11 @@ let brandDtCadastroCol = 2
 let brandDtExclusaoCol = 3
 let brandDtAlteracaoCol = 4
 
+// Só as marcas não excluídas -- para os selects dos cadastros.
+function ReadBrandsAtivas() {
+  return ReadBrands().filter(function (l) { return l[brandIdCol] !== '' && !String(l[brandDtExclusaoCol] || '').trim(); });
+}
+
 function ReadBrands() {
 
   const objRows = ReadSheet(brandTableName, firstLineBrands, numColumnsBrands)

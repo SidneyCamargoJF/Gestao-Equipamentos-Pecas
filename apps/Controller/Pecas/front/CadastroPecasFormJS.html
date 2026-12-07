@@ -10,7 +10,7 @@
           console.error("❌ [loadBrands] Erro no servidor:", err);
           resolve([]);
         })
-        .ReadBrands();
+        .ReadBrandsAtivas();      // só as não excluídas
     });
   }
 
@@ -24,7 +24,7 @@
           console.error("❌ [loadLocations] Erro no servidor:", err);
           resolve([]);
         })
-        .ReadLocations();
+        .ReadLocationsAtivas();   // só as não excluídas
     });
   }
 
@@ -38,7 +38,7 @@
           console.error("❌ [loadSuppliers] Erro no servidor:", err);
           resolve([]);
         })
-        .ReadSuppliers();
+        .ReadSuppliersAtivos();   // só os ativos
     });
   }
 
@@ -52,7 +52,7 @@
           console.error("❌ [loadCategoriasPeca] Erro no servidor:", err);
           resolve([]);
         })
-        .ReadCategoriasPeca();
+        .ReadCategoriasPecaAtivas();   // só as não excluídas
     });
   }
 
@@ -654,17 +654,12 @@
           const valorField = document.getElementById('valor');
           if (valorField) valorField.value = formatarValorExibicaoMonetario(peca.valor);
 
-          const marcaSelect = document.getElementById('marcaSelect');
-          if (marcaSelect) marcaSelect.value = peca.marca || '';
-
-          const localSelect = document.getElementById('localSelect');
-          if (localSelect) localSelect.value = peca.local || '';
-
-          const fornecedorSelect = document.getElementById('fornecedorSelect');
-          if (fornecedorSelect) fornecedorSelect.value = peca.fornecedor || '';
-
-          const categoriaSelect = document.getElementById('categoriaSelect');
-          if (categoriaSelect) categoriaSelect.value = peca.categoria || '';
+          // os selects só trazem itens ativos: se a marca/localização/fornecedor/
+          // categoria do item foi excluída depois, entra como opção extra
+          selecionarOuAdicionarOpcao('marcaSelect', peca.marca);
+          selecionarOuAdicionarOpcao('localSelect', peca.local);
+          selecionarOuAdicionarOpcao('fornecedorSelect', peca.fornecedor);
+          selecionarOuAdicionarOpcao('categoriaSelect', peca.categoria);
 
           resolve();
         })
