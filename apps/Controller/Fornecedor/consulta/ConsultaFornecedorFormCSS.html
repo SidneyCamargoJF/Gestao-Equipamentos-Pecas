@@ -310,36 +310,22 @@
     flex-shrink: 0;
   }
 
-  #tabelaFornecedores {
-    table-layout: fixed;
-  }
-
-  #tabelaFornecedores th,
-  #tabelaFornecedores td {
-    overflow-wrap: break-word;
-    word-break: normal;
-  }
-
-
-  #tabelaFornecedores th:nth-child(1), #tabelaFornecedores td:nth-child(1) {
-    width: 4rem;
-    text-align: center;
-  }
-  #tabelaFornecedores th:nth-child(8), #tabelaFornecedores td:nth-child(8) {
-    width: 6rem;
-    text-align: center;
-  }
-  #tabelaFornecedores td:nth-child(1).acao-cell,
-  #tabelaFornecedores td:nth-child(8).acao-cell {
-    justify-content: center;
-  }
-
-  #tabelaFornecedores th:nth-child(2), #tabelaFornecedores td:nth-child(2) { width: 23%; }
-  #tabelaFornecedores th:nth-child(3), #tabelaFornecedores td:nth-child(3) { width: 19%; }
-  #tabelaFornecedores th:nth-child(4), #tabelaFornecedores td:nth-child(4) { width: 13%; }
-  #tabelaFornecedores th:nth-child(5), #tabelaFornecedores td:nth-child(5) { width: 12%; }
-  #tabelaFornecedores th:nth-child(6), #tabelaFornecedores td:nth-child(6) { width: 11%; }
-  #tabelaFornecedores th:nth-child(7), #tabelaFornecedores td:nth-child(7) { width: 16%; }
+  /* ===== TABELA DA CONSULTA =====
+     Larguras por classe de coluna (não por posição): colunas de texto em %,
+     CNPJ/telefone/ações em rem fixo. Texto longo corta com "…" (o texto
+     inteiro aparece ao passar o mouse). Em telas estreitas, rola de lado. */
+  .fornecedores-tabela { table-layout: fixed; width: 100%; min-width: 62rem; }
+  .fornecedores-tabela th, .fornecedores-tabela td { vertical-align: middle; }
+  .fornecedores-tabela .forn-col-razao    { width: 26%; }
+  .fornecedores-tabela .forn-col-fantasia { width: 20%; }
+  .fornecedores-tabela .forn-col-cnpj     { width: 11.5rem; white-space: nowrap; }
+  .fornecedores-tabela .forn-col-telefone { width: 9.5rem; white-space: nowrap; }
+  .fornecedores-tabela .forn-col-cidade   { width: 15%; }
+  .fornecedores-tabela .forn-col-tipo     { width: 17%; }
+  .fornecedores-tabela .forn-col-acoes    { width: 9rem; text-align: center; }
+  .forn-cel-texto { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .fornecedores-tabela .status-desativado { display: block; font-size: 0.75rem; }
+  .forn-acoes { display: flex; align-items: center; justify-content: center; gap: 0.375rem; }
 
   /* ===== AÇÕES ===== */
   .acao-cell {

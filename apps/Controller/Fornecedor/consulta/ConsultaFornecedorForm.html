@@ -71,16 +71,16 @@
 
     <!-- TABELA -->
     <div class="table-wrapper">
-      <table class="data-table" id="tabelaFornecedores">
+      <table class="data-table fornecedores-tabela" id="tabelaFornecedores">
         <thead>
           <tr>
-            <th onclick="ordenarFornecedor('razaoSocial')">RAZÃO SOCIAL <span class="sort-arrow"></span></th>
-            <th onclick="ordenarFornecedor('nomeFantasia')">NOME FANTASIA <span class="sort-arrow"></span></th>
-            <th onclick="ordenarFornecedor('cnpj')">CNPJ <span class="sort-arrow"></span></th>
-            <th onclick="ordenarFornecedor('telefone')">TELEFONE <span class="sort-arrow"></span></th>
-            <th onclick="ordenarFornecedor('cidade')">CIDADE/UF <span class="sort-arrow"></span></th>
-            <th style="cursor:default;">OBSERVAÇÃO</th>
-            <th style="cursor:default;">AÇÕES</th>
+            <th class="forn-col-razao" onclick="ordenarFornecedor('razaoSocial')">RAZÃO SOCIAL <span class="sort-arrow"></span></th>
+            <th class="forn-col-fantasia" onclick="ordenarFornecedor('nomeFantasia')">NOME FANTASIA <span class="sort-arrow"></span></th>
+            <th class="forn-col-cnpj" onclick="ordenarFornecedor('cnpj')">CNPJ <span class="sort-arrow"></span></th>
+            <th class="forn-col-telefone" onclick="ordenarFornecedor('telefone')">TELEFONE <span class="sort-arrow"></span></th>
+            <th class="forn-col-cidade" onclick="ordenarFornecedor('cidade')">CIDADE/UF <span class="sort-arrow"></span></th>
+            <th class="forn-col-tipo" style="cursor:default;">TIPO</th>
+            <th class="forn-col-acoes" style="cursor:default;">AÇÕES</th>
           </tr>
         </thead>
         <tbody id="bodyFornecedoresView"></tbody>

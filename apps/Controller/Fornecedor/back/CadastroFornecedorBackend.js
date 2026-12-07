@@ -318,3 +318,101 @@ function buscarFornecedorPorIdBackend(id) {
   }
   return null;
 }
+
+// =====================================================
+// CONSULTA DO CNPJ NA RECEITA FEDERAL (pelo servidor)
+// Antes o navegador chamava a BrasilAPI direto: quando ela respondia com
+// erro ou limite de requisições, a resposta vinha sem o cabeçalho de CORS e
+// o navegador bloqueava -- aparecia "Não foi possível consultar a Receita".
+// Pelo servidor (UrlFetchApp) não existe CORS, e há fontes de reserva:
+// BrasilAPI -> CNPJ.ws -> ReceitaWS. Todas devolvem no formato da BrasilAPI.
+// Resultado: { sucesso, encontrado, dados?, fonte?, mensagem? }
+//   encontrado: true (dados preenchidos) | false (alguma fonte disse que
+//   o CNPJ não existe) | null (nenhuma fonte respondeu agora)
+// =====================================================
+function buscarDadosCnpjReceita(cnpjInput) {
+  const cnpj = String(cnpjInput || '').replace(/\D/g, '');
+  if (cnpj.length !== 14) return { sucesso: false, encontrado: null, mensagem: 'CNPJ precisa ter 14 dígitos.' };
+
+  const cache = CacheService.getScriptCache();
+  const chave = 'cnpj_receita_' + cnpj;
+  try {
+    const guardado = cache.get(chave);
+    if (guardado) return JSON.parse(guardado);
+  } catch (e) { /* cache é só atalho */ }
+
+  const fontes = [cnpjBrasilApi_, cnpjCnpjWs_, cnpjReceitaWs_];
+  let naoExiste = false;
+  for (let i = 0; i < fontes.length; i++) {
+    let r = null;
+    try { r = fontes[i](cnpj); } catch (e) { r = null; }
+    if (r && r.dados) {
+      const cep = String(r.dados.cep || '').replace(/\D/g, '');
+      r.dados.cep = cep.length === 8 ? cep.slice(0, 5) + '-' + cep.slice(5) : (r.dados.cep || '');
+      const res = { sucesso: true, encontrado: true, dados: r.dados, fonte: r.fonte };
+      try { cache.put(chave, JSON.stringify(res), 6 * 60 * 60); } catch (e) {}
+      return res;
+    }
+    if (r && r.naoExiste) { naoExiste = true; break; }
+    // sem resposta útil (limite, fora do ar): tenta a próxima fonte
+  }
+  if (naoExiste) return { sucesso: true, encontrado: false };
+  return { sucesso: true, encontrado: null, mensagem: 'Os serviços de consulta de CNPJ não responderam agora.' };
+}
+
+// GET com uma nova tentativa rápida se a fonte estiver ocupada (429/5xx)
+function getJsonCnpj_(url) {
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { Accept: 'application/json' } });
+    const codigo = resp.getResponseCode();
+    if (codigo === 429 || codigo >= 500) { if (tentativa === 0) { Utilities.sleep(800); continue; } return { codigo: codigo }; }
+    let json = null;
+    try { json = JSON.parse(resp.getContentText()); } catch (e) {}
+    return { codigo: codigo, json: json };
+  }
+  return { codigo: 0 };
+}
+
+function cnpjBrasilApi_(cnpj) {
+  const r = getJsonCnpj_('https://brasilapi.com.br/api/cnpj/v1/' + cnpj);
+  if (r.codigo === 404) return { naoExiste: true };
+  if (r.codigo !== 200 || !r.json || !r.json.razao_social) return null;
+  const d = r.json;
+  return { fonte: 'BrasilAPI', dados: {
+    razao_social: d.razao_social || '', nome_fantasia: d.nome_fantasia || '', email: d.email || '',
+    cep: d.cep || '', logradouro: [d.descricao_tipo_de_logradouro, d.logradouro].filter(Boolean).join(' ') || d.logradouro || '',
+    numero: d.numero || '', bairro: d.bairro || '', municipio: d.municipio || '', uf: d.uf || '',
+    ddd_telefone_1: d.ddd_telefone_1 || ''
+  } };
+}
+
+function cnpjCnpjWs_(cnpj) {
+  const r = getJsonCnpj_('https://publica.cnpj.ws/cnpj/' + cnpj);
+  if (r.codigo === 404) return { naoExiste: true };
+  if (r.codigo !== 200 || !r.json || !r.json.razao_social) return null;
+  const d = r.json, e = d.estabelecimento || {};
+  return { fonte: 'CNPJ.ws', dados: {
+    razao_social: d.razao_social || '', nome_fantasia: e.nome_fantasia || '', email: e.email || '',
+    cep: e.cep || '', logradouro: [e.tipo_logradouro, e.logradouro].filter(Boolean).join(' '),
+    numero: e.numero || '', bairro: e.bairro || '',
+    municipio: (e.cidade && e.cidade.nome) || '', uf: (e.estado && e.estado.sigla) || '',
+    ddd_telefone_1: (e.ddd1 || '') + (e.telefone1 || '')
+  } };
+}
+
+function cnpjReceitaWs_(cnpj) {
+  const r = getJsonCnpj_('https://receitaws.com.br/v1/cnpj/' + cnpj);
+  if (r.codigo !== 200 || !r.json) return null;
+  const d = r.json;
+  if (String(d.status || '').toUpperCase() === 'ERROR') {
+    // "CNPJ inválido"/"não encontrado" é resposta definitiva; limite de consultas, não
+    return /inv[aá]lido|n[aã]o encontrad|rejeitad/i.test(String(d.message || '')) ? { naoExiste: true } : null;
+  }
+  if (!d.nome) return null;
+  return { fonte: 'ReceitaWS', dados: {
+    razao_social: d.nome || '', nome_fantasia: d.fantasia || '', email: d.email || '',
+    cep: d.cep || '', logradouro: d.logradouro || '', numero: d.numero || '', bairro: d.bairro || '',
+    municipio: d.municipio || '', uf: d.uf || '',
+    ddd_telefone_1: String(d.telefone || '').split('/')[0]
+  } };
+}

@@ -225,19 +225,24 @@
         f.distribuidorProdutos ? 'Distribuidor de Produtos' : ''
       ].filter(Boolean).join(' / ');
 
-      tr.innerHTML = `
-        <td>${escapeHtml(f.razaoSocial)} ${f.desativado ? '<span class="status-desativado">(Desativado)</span>' : ''}</td>
-        <td>${escapeHtml(f.nomeFantasia)}</td>
-        <td>${escapeHtml(f.cnpj)}</td>
-        <td>${escapeHtml(f.telefone)}</td>
-        <td>${escapeHtml(f.cidade)}${f.estado ? '/' + escapeHtml(f.estado) : ''}</td>
-        <td>${escapeHtml(observacao)}</td>
-        <td class="acao-cell">
-          ${btnVer}
-          ${btnEditar}
-          ${btnExcluir}
-        </td>
-      `;
+      // Texto longo corta com "…" e mostra inteiro ao passar o mouse; os
+      // botões ficam numa div dentro da célula (td com display:flex
+      // desalinha a tabela).
+      const txt = v => String(v === null || v === undefined ? '' : v).trim();
+      const cel = (classe, valor, extra) => {
+        const t = txt(valor);
+        return `<td class="${classe}"><span class="forn-cel-texto" title="${escapeHtml(t)}">${t ? escapeHtml(t) : '--'}</span>${extra || ''}</td>`;
+      };
+      const cidadeUf = [txt(f.cidade), txt(f.estado)].filter(Boolean).join('/');
+
+      tr.innerHTML =
+        cel('forn-col-razao', f.razaoSocial, f.desativado ? '<span class="status-desativado">(Desativado)</span>' : '') +
+        cel('forn-col-fantasia', f.nomeFantasia) +
+        cel('forn-col-cnpj', f.cnpj) +
+        cel('forn-col-telefone', f.telefone) +
+        cel('forn-col-cidade', cidadeUf) +
+        cel('forn-col-tipo', observacao) +
+        `<td class="forn-col-acoes"><div class="forn-acoes">${btnVer}${btnEditar}${btnExcluir}</div></td>`;
       tbody.appendChild(tr);
     });
   }

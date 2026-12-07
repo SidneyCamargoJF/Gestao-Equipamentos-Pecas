@@ -161,36 +161,37 @@
   // suportado pela API pública), pulamos essa consulta em silêncio -- o
   // cadastro continua normalmente, só sem o preenchimento automático.
   //
-  function consultarCnpjReceita(cnpjLimpo) {
+  // A consulta roda no servidor (buscarDadosCnpjReceita, em
+  // CadastroFornecedorBackend.js): o navegador chamando a BrasilAPI direto
+  // era bloqueado por CORS sempre que a API respondia com erro/limite. O
+  // servidor tenta BrasilAPI, CNPJ.ws e ReceitaWS, nessa ordem.
+  async function consultarCnpjReceita(cnpjLimpo) {
     if (!/^\d{14}$/.test(cnpjLimpo)) return;
 
     const cnpjField = document.getElementById('cnpj');
     cnpjField.disabled = true;
 
-    fetch('https://brasilapi.com.br/api/cnpj/v1/' + cnpjLimpo)
-      .then(resp => {
-        if (resp.status === 404) throw { naoExiste: true };
-        if (!resp.ok) throw { naoExiste: false };
-        return resp.json();
-      })
-      .then(async dados => {
-        const querPreencher = await confirmarModal(
-          'CNPJ encontrado na Receita Federal:\n' + (dados.razao_social || '(nome não informado)') +
-          '\n\nDeseja preencher automaticamente os dados da empresa?',
-          { titulo: 'CNPJ encontrado', confirmar: 'Preencher', cancelar: 'Não preencher' }
-        );
-        if (querPreencher) preencherComDadosReceita(dados);
-      })
-      .catch((erro) => {
-        if (erro && erro.naoExiste) {
-          alert('CNPJ não existe.\n\nEsse CNPJ não foi encontrado na Receita Federal. Verifique se ele está correto antes de continuar.');
-        } else {
-          alert('Não foi possível consultar a Receita Federal agora. Verifique sua conexão e confira o CNPJ manualmente antes de continuar.');
-        }
-      })
-      .finally(() => {
-        cnpjField.disabled = false;
-      });
+    let r = null;
+    try {
+      r = await runServerFunction('buscarDadosCnpjReceita', cnpjLimpo);
+    } catch (e) {
+      r = null;
+    } finally {
+      cnpjField.disabled = false;
+    }
+
+    if (r && r.encontrado === true && r.dados) {
+      const querPreencher = await confirmarModal(
+        'CNPJ encontrado na Receita Federal:\n' + (r.dados.razao_social || '(nome não informado)') +
+        '\n\nDeseja preencher automaticamente os dados da empresa?',
+        { titulo: 'CNPJ encontrado', confirmar: 'Preencher', cancelar: 'Não preencher' }
+      );
+      if (querPreencher) preencherComDadosReceita(r.dados);
+    } else if (r && r.encontrado === false) {
+      alert('CNPJ não existe.\n\nEsse CNPJ não foi encontrado na Receita Federal. Verifique se ele está correto antes de continuar.');
+    } else {
+      alert('Não foi possível consultar a Receita Federal agora (os serviços de consulta não responderam). Confira o CNPJ manualmente ou saia e volte ao campo CNPJ para tentar de novo.');
+    }
   }
 
   function preencherComDadosReceita(dados) {
@@ -448,18 +449,33 @@
   // SALVAR FORNECEDOR (cria ou atualiza, conforme o CNPJ)
   // Chama salvarFornecedorBackend() no Fornecedor_Backend.gs
   // 
+  // true enquanto o salvamento está indo para o servidor: um segundo clique
+  // (ou o outro botão Salvar, do rodapé) não dispara outro envio.
+  let salvandoFornecedor = false;
+
+  // Os dois botões Salvar desta tela (topo e rodapé). Antes o código pegava
+  // o primeiro '.btn-primary' do documento -- que, como todas as telas ficam
+  // no mesmo DOM, era o "Consultar" de outra página.
+  function botoesSalvarFornecedor_(travar) {
+    document.querySelectorAll('#page-fornecedor-form button[onclick^="salvarFornecedor"]').forEach(function (b) {
+      b.disabled = travar;
+    });
+  }
+
   function salvarFornecedor() {
+    if (salvandoFornecedor) return;
     if (!validarFormulario()) return;
 
     const dados = coletarDadosFornecedor();
-    const btn = document.querySelector('.btn-primary');
-    btn.disabled = true;
+    salvandoFornecedor = true;
+    botoesSalvarFornecedor_(true);
+    const liberar = function () { salvandoFornecedor = false; botoesSalvarFornecedor_(false); };
 
     if (typeof exibirModal === 'function') exibirModal('processando');
     google.script.run
       .withSuccessHandler(function (resultado) {
         if (typeof fecharModal === 'function') fecharModal('processando');
-        btn.disabled = false;
+        liberar();
         if (!resultado.sucesso) {
           alert(resultado.mensagem);
           return;
@@ -467,10 +483,12 @@
         alert(resultado.mensagem);
         limparFornecedor();
         if (typeof marcarFormularioSalvo === 'function') marcarFormularioSalvo();
+        // volta para a Consulta (que busca de novo), igual Peças/Equipamentos
+        if (typeof trocarPagina === 'function') trocarPagina('fornecedor-view');
       })
       .withFailureHandler(function (erro) {
         if (typeof fecharModal === 'function') fecharModal('processando');
-        btn.disabled = false;
+        liberar();
         alert('Erro ao salvar fornecedor: ' + erro.message);
       })
       .salvarFornecedorBackend(dados);
