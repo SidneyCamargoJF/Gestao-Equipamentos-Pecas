@@ -309,6 +309,11 @@
       return;
     }
     idExclusaoEquipamento = id;
+    const dica = document.getElementById('modalExclusaoDica');
+    if (dica) {
+      dica.textContent = 'Excluir é para cadastro errado ou duplicado. Se o equipamento saiu do patrimônio (doação, leilão, inservível...), use 📤 Registrar desfazimento.';
+      dica.hidden = false;
+    }
     if (typeof exibirModal === 'function') exibirModal('modalExclusao');
 
     const btnDelete = document.getElementById('btn-delete');

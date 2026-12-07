@@ -5,7 +5,8 @@
     <div class="modal-overlay" id="modalExclusao">
       <div class="modal">
         <h3>Confirmar Exclusão</h3>
-        <p>Tem certeza que deseja fazer a exclusão? Esta ação não pode ser desfeita.</p>
+        <p>Tem certeza que deseja excluir? O registro sai das listas, mas não é apagado: um administrador pode reativá-lo marcando <strong>Mostrar excluídos</strong> na consulta.</p>
+        <p id="modalExclusaoDica" class="modal-exclusao-dica" hidden></p>
         <div class="modal-actions">
           <button class="btn-secondary" onclick="fecharModal('modalExclusao')" style="width:auto;">Cancelar</button>
           <button id="btn-delete" class="btn-danger" onclick="executarExclusao()">Sim, Excluir</button>
@@ -196,7 +197,7 @@
     <div class="modal-overlay" id="modalExclusaoFornecedor">
       <div class="modal">
         <h3>Confirmar Exclusão</h3>
-        <p>Tem certeza que deseja fazer a exclusão? Esta ação não pode ser desfeita.</p>
+        <p>Tem certeza que deseja excluir? O registro sai das listas, mas não é apagado: um administrador pode reativá-lo marcando <strong>Mostrar excluídos</strong> na consulta.</p>
         <div class="modal-actions">
           <button class="btn-secondary" onclick="fecharModal('modalExclusaoFornecedor')" style="width:auto;">Cancelar</button>
           <button class="btn-danger" onclick="executarExclusaoFornecedor()">Sim, Excluir</button>
@@ -296,7 +297,7 @@
     <div class="modal-overlay" id="modalExclusaoChamado">
       <div class="modal">
         <h3>Confirmar Exclusão</h3>
-        <p>Tem certeza que deseja desativar este chamado? Esta ação não pode ser desfeita.</p>
+        <p>Tem certeza que deseja excluir este chamado? Ele sai das listas, mas não é apagado: um administrador pode reativá-lo marcando <strong>Mostrar excluídos</strong> na consulta.</p>
         <div class="modal-actions">
           <button class="btn-secondary" onclick="fecharModal('modalExclusaoChamado')" style="width:auto;">Cancelar</button>
           <button class="btn-danger" onclick="executarExclusaoChamado()">Sim, Excluir</button>
@@ -399,7 +400,7 @@
     <div class="modal-overlay" id="modalExclusaoContrato">
       <div class="modal">
         <h3>Confirmar Exclusão</h3>
-        <p>Tem certeza que deseja desativar este contrato? Esta ação não pode ser desfeita.</p>
+        <p>Tem certeza que deseja excluir este contrato? Ele sai das listas, mas não é apagado: um administrador pode reativá-lo marcando <strong>Mostrar excluídos</strong> na consulta.</p>
         <div class="modal-actions">
           <button class="btn-secondary" onclick="fecharModal('modalExclusaoContrato')" style="width:auto;">Cancelar</button>
           <button class="btn-danger" onclick="executarExclusaoContrato()">Sim, Excluir</button>
