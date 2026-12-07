@@ -14,12 +14,12 @@ function calculaDias(parData1, parData2 ) {
   return Math.floor(diferencaMilisegundos / 86400000)
 }
 
+// 'dd/MM/yyyy' ou 'yyyy-MM-dd' -> Date à meia-noite LOCAL (fuso do script).
+// Antes montava new Date('yyyy-MM-dd'), que é meia-noite UTC = 21h do dia
+// anterior em Brasília: a garantia aparecia vencida um dia antes.
+// Texto que não é data: devolve uma data inválida (os chamadores testam isNaN).
 function stringToDate(dataString) {
-
-  const dataFormatada = dataString.split('/').reverse().join('-')
-
-  return new Date(dataFormatada)
-
+  return parseDataFlex(dataString) || new Date(NaN);
 }
 
 function dateToString(data) {
@@ -42,8 +42,8 @@ function dateTimeToString(data) {
 
 // Converte o que vier da planilha/tela em Date (hora local do script):
 // Date, 'dd/MM/yyyy', 'dd/MM/yyyy HH:mm' ou 'yyyy-MM-dd'. null se não der.
-// (stringToDate usa new Date('yyyy-MM-dd'), que é meia-noite UTC = 21h do
-// dia anterior em Brasília -- por isso este parser monta a data local.)
+// Monta a data local: new Date('yyyy-MM-dd') seria meia-noite UTC = 21h do
+// dia anterior em Brasília.
 function parseDataFlex(valor) {
   if (!valor) return null;
   if (Object.prototype.toString.call(valor) === '[object Date]') return isNaN(valor.getTime()) ? null : new Date(valor.getTime());
