@@ -8,7 +8,13 @@ function ReadSheet(table, firstLine, columns) {
     return Array()
   }
 
-  return sheetSS.getRange(firstLine, 1, lastLine -firstLine +1, columns).getValues();
+  // Coluna nova no código antes da migração criar na aba: se a grade da aba
+  // for menor que o pedido, lê o que existe e completa com vazio (em vez de
+  // dar erro e derrubar a tela).
+  const largura = Math.min(columns, sheetSS.getMaxColumns());
+  const valores = sheetSS.getRange(firstLine, 1, lastLine -firstLine +1, largura).getValues();
+  if (largura === columns) return valores;
+  return valores.map(linha => linha.concat(new Array(columns - largura).fill('')));
  
 }
 

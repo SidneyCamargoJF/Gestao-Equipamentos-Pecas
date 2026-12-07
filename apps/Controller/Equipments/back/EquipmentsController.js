@@ -84,10 +84,15 @@ function filtrarEquipamentos(criterios) {
       garantia: calcularStatusGarantiaEquip_(l[model.colDataGarantia]),
       estado: String(l[model.colEstado] || '').trim(),
       patrimonioAnterior: String(l[model.colPatrimonioAnterior] || '').trim(),
-      desativada: !!(l[model.colDtExclusao] && String(l[model.colDtExclusao]).trim() !== '')
+      desativada: !!(l[model.colDtExclusao] && String(l[model.colDtExclusao]).trim() !== ''),
+      // desfeito = baixa patrimonial (também tem DT_EXCLUSAO, ver EquipamentosModel)
+      desfeito: String(l[model.colDataDesfazimento] || '').trim() !== '',
+      dataDesfazimento: formatarDataExibicaoEquip_(l[model.colDataDesfazimento]),
+      motivoDesfazimento: rotuloMotivoDesfazimento_(l[model.colMotivoDesfazimento])
     }))
     .filter(eq => eq.nome || eq.patrimonio)
-    .filter(eq => !eq.desativada || verExcluidos_(criterios))   // excluídos: só administrador que pedir
+    // desfeitos: qualquer um que marcar "Mostrar desfeitos"; excluídos: só administrador que pedir
+    .filter(eq => !eq.desativada || (eq.desfeito ? !!criterios.incluirDesfeitos : verExcluidos_(criterios)))
     .filter(eq => nomeOuPatrimonioBusca === '' || eq.nome.toLowerCase().includes(nomeOuPatrimonioBusca) || eq.patrimonio.toLowerCase().includes(nomeOuPatrimonioBusca))
     .filter(eq => capacidadeBusca === '' || eq.capacidade.replace(/\D/g, '').includes(capacidadeBusca))
     .filter(eq => marcaBusca === '' || eq.marca.toLowerCase().includes(marcaBusca))
@@ -181,7 +186,12 @@ function buscarEquipamentoDetalhado(idInput) {
             patrimonioAnterior: String(l[model.colPatrimonioAnterior] || ''),
             dtCadastro: formatarDataExibicaoEquip_(l[model.colDtCadastro]),
             dtAlteracao: formatarDataExibicaoEquip_(l[model.colDtAlteracao]),
-            desativado: !!(l[model.colDtExclusao] && String(l[model.colDtExclusao]).trim() !== '')
+            desativado: !!(l[model.colDtExclusao] && String(l[model.colDtExclusao]).trim() !== ''),
+            desfeito: String(l[model.colDataDesfazimento] || '').trim() !== '',
+            dataDesfazimento: formatarDataExibicaoEquip_(l[model.colDataDesfazimento]),
+            motivoDesfazimento: rotuloMotivoDesfazimento_(l[model.colMotivoDesfazimento]),
+            seiDesfazimento: String(l[model.colSeiDesfazimento] || '').trim(),
+            obsDesfazimento: String(l[model.colObsDesfazimento] || '').trim()
           }
         };
       }
@@ -333,6 +343,71 @@ function desativarEquipamento(idInput) {
   }
 }
 
+/**
+ * Desfazimento (baixa patrimonial). dados: { data ('yyyy-MM-dd' ou
+ * 'dd/MM/yyyy'), motivo (chave de MOTIVOS_DESFAZIMENTO_EQUIPAMENTO), sei,
+ * observacao }. Grava também DT_EXCLUSAO/ACTIVE como a desativação, para o
+ * equipamento sair das listas de ativos. Reativar desfaz a baixa.
+ */
+function desfazerEquipamento(idInput, dados) {
+  const semAcesso = semPermissao_('nav-equipamentos'); if (semAcesso) return semAcesso;
+  return executarComLock(function () { return desfazerEquipamento_(idInput, dados); });
+}
+
+function desfazerEquipamento_(idInput, dados) {
+  try {
+    const id = Number(idInput);
+    if (!id) return { sucesso: false, mensagem: "ID do equipamento inválido." };
+    const d = dados || {};
+    const dt = parseDataFlex(d.data);
+    if (!dt) return { sucesso: false, mensagem: "Informe a data do desfazimento." };
+    if (inicioDoDia(dt) > inicioDoDia(new Date())) return { sucesso: false, mensagem: "A data do desfazimento não pode ser futura." };
+    const motivo = String(d.motivo || '').trim();
+    if (!MOTIVOS_DESFAZIMENTO_EQUIPAMENTO[motivo]) return { sucesso: false, mensagem: "Escolha o motivo do desfazimento." };
+    const sei = String(d.sei || '').trim();
+    const obs = String(d.observacao || '').trim();
+    if (motivo === 'outro' && !obs) return { sucesso: false, mensagem: "Com o motivo \"Outro\", descreva o motivo na observação." };
+
+    const model = new EquipmentsModel();
+    const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('tbl_equipamentos');
+    if (!aba) return { sucesso: false, mensagem: "Aba 'tbl_equipamentos' não foi encontrada." };
+    // cabeçalho na linha 2 (padrão) ou 1 (abas antigas)
+    const semColunasDesfazimento = aba.getMaxColumns() < model.numColumns ||
+      aba.getRange(1, model.colDataDesfazimento + 1, 2, 1).getValues().every(function (v) { return String(v[0] || '').trim() === ''; });
+    if (semColunasDesfazimento) {
+      return { sucesso: false, mensagem: "A planilha ainda não tem as colunas do desfazimento. Peça a um administrador para rodar Configuração > Migrações da planilha." };
+    }
+
+    const linhas = ReadSheet('tbl_equipamentos', 3, model.numColumns);
+    for (let i = 0; i < linhas.length; i++) {
+      if (Number(linhas[i][model.colId]) !== id) continue;
+      if (String(linhas[i][model.colDtExclusao] || '').trim()) {
+        return { sucesso: false, mensagem: "Este equipamento já está desativado ou desfeito." };
+      }
+      const linhaReal = i + 3;
+      const hoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
+      aba.getRange(linhaReal, model.colDataDesfazimento + 1, 1, 4).setValues([[
+        Utilities.formatDate(dt, 'GMT-3', 'dd/MM/yyyy'), motivo, sei, obs
+      ]]);
+      aba.getRange(linhaReal, model.colDtExclusao + 1).setValue(hoje);
+      aba.getRange(linhaReal, model.colDtAlteracao + 1).setValue(hoje);
+      aba.getRange(linhaReal, model.colActive + 1).setValue('N');
+      aba.getRange(linhaReal, 1, 1, model.numColumns).setBackground('#E5E7EB'); // cinza: desfeito (vermelho = excluído)
+      const patrimonio = String(linhas[i][model.colPatrimonio] || '').trim();
+      return { sucesso: true, mensagem: "Desfazimento registrado" + (patrimonio ? " (patrimônio " + patrimonio + ")" : "") + "." };
+    }
+    return { sucesso: false, mensagem: "Equipamento não encontrado." };
+  } catch (e) {
+    return { sucesso: false, mensagem: "Erro no servidor: " + e.message };
+  }
+}
+
+/** 'inservivel' -> 'Inservível' (chave desconhecida volta como está). */
+function rotuloMotivoDesfazimento_(motivo) {
+  const m = String(motivo || '').trim();
+  return MOTIVOS_DESFAZIMENTO_EQUIPAMENTO[m] || m;
+}
+
 function reativarEquipamento(idInput) {
   const semAcesso = semPermissao_('nav-equipamentos'); if (semAcesso) return semAcesso;
   try {
@@ -347,10 +422,14 @@ function reativarEquipamento(idInput) {
     for (let i = 0; i < linhas.length; i++) {
       if (Number(linhas[i][model.colId]) === id) {
         const linhaReal = i + 3;
+        const eraDesfeito = String(linhas[i][model.colDataDesfazimento] || '').trim() !== '';
         aba.getRange(linhaReal, model.colDtExclusao + 1).clearContent();
         aba.getRange(linhaReal, model.colActive + 1).setValue('Y');
+        // reativar um desfeito = desfazer a baixa (limpa as 4 colunas)
+        if (eraDesfeito) aba.getRange(linhaReal, model.colDataDesfazimento + 1, 1, 4).clearContent();
+        aba.getRange(linhaReal, model.colDtAlteracao + 1).setValue(Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy'));
         aba.getRange(linhaReal, 1, 1, model.numColumns).setBackground('#FFFFFF');
-        return { sucesso: true, mensagem: "Equipamento reativado com sucesso!" };
+        return { sucesso: true, mensagem: eraDesfeito ? "Desfazimento revertido: equipamento ativo de novo." : "Equipamento reativado com sucesso!" };
       }
     }
     return { sucesso: false, mensagem: "Equipamento não encontrado." };

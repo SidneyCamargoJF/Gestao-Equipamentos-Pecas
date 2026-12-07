@@ -28,6 +28,7 @@
   function consultarEquipamentos() {
     const criterios = {
       incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-equipamento-excluidos')),
+      incluirDesfeitos: !!document.getElementById('filtro-equipamento-desfeitos')?.checked,
       nome: document.getElementById('equipmentSearch')?.value.trim() || '',
       capacidade: document.getElementById('filtroEquipCapacidade')?.value.trim() || '',
       marca: document.getElementById('filtroEquipMarca')?.value.trim() || '',
@@ -137,10 +138,15 @@
       resumo.textContent = 'Nenhum equipamento encontrado.';
       return;
     }
-    const excluidos = lista.filter(e => e.desativada).length;
-    const ativos = lista.length - excluidos;
+    const desfeitos = lista.filter(e => e.desfeito).length;
+    const excluidos = lista.filter(e => e.desativada && !e.desfeito).length;
+    const ativos = lista.length - excluidos - desfeitos;
+    const partes = [];
+    if (desfeitos || excluidos) partes.push(`${ativos} ativo${ativos === 1 ? '' : 's'}`);
+    if (desfeitos) partes.push(`${desfeitos} desfeito${desfeitos === 1 ? '' : 's'}`);
+    if (excluidos) partes.push(`${excluidos} excluído${excluidos === 1 ? '' : 's'}`);
     resumo.textContent = `${lista.length} equipamento${lista.length === 1 ? '' : 's'} encontrado${lista.length === 1 ? '' : 's'}` +
-      (excluidos ? ` — ${ativos} ativo${ativos === 1 ? '' : 's'}, ${excluidos} excluído${excluidos === 1 ? '' : 's'}` : '');
+      (partes.length ? ' — ' + partes.join(', ') : '');
   }
 
   function renderTabelaEquipamentos(lista) {
@@ -166,17 +172,24 @@
         : `<button class="btn-acao btn-editar-linha" title="Editar" onclick="editarEquipamento('${eq.id}')">✏️</button>`;
 
       const btnExcluir = eq.desativada
-        ? `<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarEquipamentoUI('${eq.id}')">♻️</button>`
+        ? `<button class="btn-acao btn-reativar-linha" title="${eq.desfeito ? 'Reverter o desfazimento (volta a ativo)' : 'Reativar'}" onclick="reativarEquipamentoUI('${eq.id}')">♻️</button>`
         : `<button class="btn-acao btn-excluir-linha" title="Desativar" onclick="abrirModalExclusaoEquipamento('${eq.id}')">🗑️</button>`;
 
+      // desfazimento (baixa patrimonial): só para os ativos
+      const btnDesfazer = eq.desativada ? ''
+        : `<button class="btn-acao" title="Registrar desfazimento (baixa patrimonial)" onclick="abrirModalDesfazimentoEquipamento('${eq.id}')">📤</button>`;
+
       const btnVer = `<button class="btn-acao" title="Ver detalhes" onclick="abrirDetalhesEquipamento('${eq.id}')">👁️</button>`;
+      const etiquetaSituacao = eq.desfeito
+        ? `<span class="status-desativado" title="${escapeHtml(eq.motivoDesfazimento)} em ${escapeHtml(eq.dataDesfazimento)}">(Desfeito)</span>`
+        : (eq.desativada ? '<span class="status-desativado">(Desativado)</span>' : '');
 
       const garantiaHtml = eq.garantia
         ? `<span class="garantia-badge ${escapeHtml(eq.garantia)}">${formatarGarantiaEquip(eq.garantia)}</span>`
         : '--';
 
       tr.innerHTML = `
-        <div class="gtable-cell" role="cell">${escapeHtml(eq.patrimonio)} ${eq.desativada ? '<span class="status-desativado">(Desativado)</span>' : ''}</div>
+        <div class="gtable-cell" role="cell">${escapeHtml(eq.patrimonio)} ${etiquetaSituacao}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.nome)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.capacidade)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.marca)}</div>
@@ -188,6 +201,7 @@
         <div class="gtable-cell gtable-cell-end" role="cell">
           ${btnVer}
           ${btnEditar}
+          ${btnDesfazer}
           ${btnExcluir}
         </div>
       `;
@@ -240,7 +254,7 @@
         ${linha('Estado', eq.estado)}
         <div class="detalhe-contrato-linha">
             <span class="detalhe-contrato-rotulo">Status</span>
-            <span class="detalhe-contrato-valor">${eq.desativado ? '<span class="status-desativado">Desativado</span>' : 'Ativo'}</span>
+            <span class="detalhe-contrato-valor">${eq.desfeito ? '<span class="status-desativado">Desfeito</span>' : (eq.desativado ? '<span class="status-desativado">Desativado</span>' : 'Ativo')}</span>
         </div>
     `;
 
@@ -255,7 +269,14 @@
         ${linha('Última Alteração', eq.dtAlteracao)}
     `;
 
-    return secao('Informações Principais', principaisHtml) + secao('Complementares', complementaresHtml);
+    const desfazimentoHtml = eq.desfeito ? secao('Desfazimento', `
+        ${linha('Data do desfazimento', eq.dataDesfazimento)}
+        ${linha('Motivo', eq.motivoDesfazimento)}
+        ${linha('Processo SEI', eq.seiDesfazimento)}
+        ${linha('Observação', eq.obsDesfazimento)}
+    `) : '';
+
+    return desfazimentoHtml + secao('Informações Principais', principaisHtml) + secao('Complementares', complementaresHtml);
   }
 
   // ===== AÇÕES DA INTERFACE =====
@@ -318,7 +339,12 @@
 
   async function reativarEquipamentoUI(id) {
     if (!id) return;
-    if (!(await confirmarModal('Deseja reativar este equipamento?', { titulo: 'Reativar equipamento', confirmar: 'Reativar' }))) return;
+    const eq = listaEquipamentosConsulta.find(e => String(e.id) === String(id));
+    const confirmou = eq && eq.desfeito
+      ? await confirmarModal('Reverter o desfazimento deste equipamento? Ele volta a ficar ativo e os dados da baixa (data, motivo, SEI e observação) são apagados.',
+          { titulo: 'Reverter desfazimento', confirmar: 'Reverter' })
+      : await confirmarModal('Deseja reativar este equipamento?', { titulo: 'Reativar equipamento', confirmar: 'Reativar' });
+    if (!confirmou) return;
 
     try {
       const resposta = await runServerFunction('reativarEquipamento', id);
@@ -327,12 +353,62 @@
         return;
       }
 
-      const eq = listaEquipamentosConsulta.find(e => String(e.id) === String(id));
-      if (eq) eq.desativada = false;
+      if (eq) { eq.desativada = false; eq.desfeito = false; }
 
       renderTabelaEquipamentos(ordenarDesativadosPorUltimoEquip(aplicarOrdenacaoEquipamento(listaEquipamentosConsulta)));
     } catch (err) {
       console.error('Erro ao reativar equipamento:', err);
+      alert('Erro ao conectar com o servidor.');
+    }
+  }
+
+  // ===== DESFAZIMENTO (baixa patrimonial) -- botão 📤 da linha =====
+  let idDesfazimentoEquipamento = null;
+
+  function abrirModalDesfazimentoEquipamento(id) {
+    const eq = listaEquipamentosConsulta.find(e => String(e.id) === String(id));
+    idDesfazimentoEquipamento = id;
+    const alvo = document.getElementById('desfazimentoEquipAlvo');
+    if (alvo) alvo.textContent = eq ? [eq.patrimonio && 'Patrimônio ' + eq.patrimonio, eq.nome].filter(Boolean).join(' — ') : '';
+    const hoje = new Date();
+    const iso = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+    const data = document.getElementById('desfazimentoEquipData');
+    if (data) { data.value = iso; data.max = iso; }
+    ['desfazimentoEquipMotivo', 'desfazimentoEquipSei', 'desfazimentoEquipObs'].forEach(elId => {
+      const el = document.getElementById(elId);
+      if (el) { el.value = ''; el.classList.remove('is-invalid'); }
+    });
+    if (typeof exibirModal === 'function') exibirModal('modalDesfazimentoEquipamento');
+  }
+
+  async function confirmarDesfazimentoEquipamento() {
+    const dados = {
+      data: document.getElementById('desfazimentoEquipData')?.value || '',
+      motivo: document.getElementById('desfazimentoEquipMotivo')?.value || '',
+      sei: document.getElementById('desfazimentoEquipSei')?.value.trim() || '',
+      observacao: document.getElementById('desfazimentoEquipObs')?.value.trim() || ''
+    };
+    // mesmas regras do servidor, para marcar o campo antes de enviar
+    const faltando = !dados.data ? 'desfazimentoEquipData'
+      : !dados.motivo ? 'desfazimentoEquipMotivo'
+      : (dados.motivo === 'outro' && !dados.observacao) ? 'desfazimentoEquipObs' : '';
+    if (faltando) {
+      const el = document.getElementById(faltando);
+      if (el) { el.classList.add('is-invalid'); el.focus(); }
+      return;
+    }
+
+    try {
+      const resposta = await runServerFunction('desfazerEquipamento', idDesfazimentoEquipamento, dados);
+      if (!resposta || resposta.sucesso === false) {
+        alert(resposta ? resposta.mensagem : 'Não foi possível registrar o desfazimento.');
+        return;
+      }
+      if (typeof fecharModal === 'function') fecharModal('modalDesfazimentoEquipamento');
+      if (typeof mostrarMensagem === 'function') mostrarMensagem(resposta.mensagem, 'sucesso');
+      consultarEquipamentos();
+    } catch (err) {
+      console.error('Erro ao registrar desfazimento:', err);
       alert('Erro ao conectar com o servidor.');
     }
   }

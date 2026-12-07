@@ -485,6 +485,43 @@ body {
 .peca-aquisicoes-form.peca-fornecedores-form { grid-template-columns: 1.5fr 1fr 1.5fr auto; }
 .peca-aba-contador { font-weight: 700; color: var(--color-indigo, #4f46e5); }
 
+/* Ver detalhes da peça (modalDetalhesPeca, fica no Modal.html -- fora da
+   página, por isso sem #page-pecas-view): histórico em linha do tempo */
+.peca-historico {
+  list-style: none;
+  margin: 0 0 0 1rem;
+  padding: 0 0 0 0.875rem;
+  border-left: 0.125rem solid var(--color-slate-200, #e2e8f0);
+}
+.peca-historico-item {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem 0 0.875rem;
+}
+.peca-historico-icone {
+  flex-shrink: 0;
+  width: 1.875rem;
+  height: 1.875rem;
+  margin-left: -1.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.125rem solid var(--color-slate-200, #e2e8f0);
+  font-size: 0.875rem;
+}
+.peca-historico-saida .peca-historico-icone { border-color: #fca5a5; }
+.peca-historico-entrada .peca-historico-icone,
+.peca-historico-aquisicao .peca-historico-icone { border-color: #86efac; }
+.peca-historico-garantia .peca-historico-icone { border-color: #fcd34d; }
+.peca-historico-texto { flex: 1; min-width: 0; font-size: 0.875rem; color: var(--color-slate-700, #334155); }
+.peca-historico-topo { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.peca-historico-data { color: var(--color-slate-500, #64748b); font-size: 0.8125rem; white-space: nowrap; }
+.peca-historico-detalhe { margin-top: 0.125rem; color: var(--color-slate-500, #64748b); word-break: break-word; }
+.peca-historico-link { display: inline-block; margin-top: 0.25rem; font-size: 0.8125rem; color: var(--color-indigo, #4f46e5); }
+
 /* Cadastro de peça: subtítulos que separam os grupos de campos do fieldset */
 #page-pecas-form .peca-grupo-titulo {
   margin: 1.75rem 0 1rem;

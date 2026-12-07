@@ -7,6 +7,16 @@
 // Valores aceitos na coluna ESTADO (T) de tbl_equipamentos.
 const ESTADOS_EQUIPAMENTO = ['Novo', 'Bom', 'Ruim', 'Péssimo', 'Velho'];
 
+// Motivos do desfazimento (baixa patrimonial), coluna MOTIVO_DESFAZIMENTO (W).
+const MOTIVOS_DESFAZIMENTO_EQUIPAMENTO = {
+  inservivel: 'Inservível',
+  doacao: 'Doação',
+  leilao: 'Leilão',
+  transferencia: 'Transferência',
+  extravio: 'Extravio / furto',
+  outro: 'Outro'
+};
+
 class EquipmentsModel extends SheetModel {
 
   constructor() {
@@ -29,7 +39,7 @@ class EquipmentsModel extends SheetModel {
     this.setDtAlteracaoColumn(17)  // R - dt_alteracao
     this.setDtExclusaoColumn(18)   // S - dt_exclusao
 
-    this.setNumColumns(21)
+    this.setNumColumns(25)
 
     this.colNome           = 1;  // B - Nome
     this.colMarca          = 2;  // C - Marca
@@ -47,6 +57,15 @@ class EquipmentsModel extends SheetModel {
     this.colObservacoes    = 14; // O - Observações
     this.colEstado         = 19; // T - Estado de conservação (coluna nova, no fim da aba)
     this.colPatrimonioAnterior = 20; // U - Patrimônio da máquina antiga que estava no lugar (só número, opcional)
+
+    // Desfazimento (baixa patrimonial) -- colunas novas, no fim da aba. O
+    // desfazimento também grava DT_EXCLUSAO (S): assim o equipamento sai de
+    // todas as listas de ativos, que já filtram por ela. "Desfeito" x
+    // "Excluído" = DATA_DESFAZIMENTO preenchida ou não.
+    this.colDataDesfazimento   = 21; // V - data da baixa (dd/MM/yyyy)
+    this.colMotivoDesfazimento = 22; // W - chave de MOTIVOS_DESFAZIMENTO_EQUIPAMENTO
+    this.colSeiDesfazimento    = 23; // X - nº do processo SEI da baixa
+    this.colObsDesfazimento    = 24; // Y - observação
 
 
   }

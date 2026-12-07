@@ -57,7 +57,8 @@ function esquemaTabelas_() {
     // ----- equipamentos (a leitura usa o nome do cabeçalho: ESTADO precisa ser exatamente este)
     { aba: 'tbl_equipamentos', colunas: ['ID', 'NOME', 'MARCA', 'CAPACIDADE', 'MODELO', 'PATRIMONIO', 'SEQUENCIA', 'LOCALIZACAO',
       'FORNECEDOR', 'DATA_ENTRADA', 'NOTA_FISCAL', 'SEI', 'DATA_GARANTIA', 'VALOR_AQUISICAO', 'OBSERVACOES', 'ACTIVE',
-      'DT_CADASTRO', 'DT_ALTERACAO', 'DT_EXCLUSAO', 'ESTADO', 'PATRIMONIO_ANTERIOR'] },
+      'DT_CADASTRO', 'DT_ALTERACAO', 'DT_EXCLUSAO', 'ESTADO', 'PATRIMONIO_ANTERIOR',
+      'DATA_DESFAZIMENTO', 'MOTIVO_DESFAZIMENTO', 'SEI_DESFAZIMENTO', 'OBS_DESFAZIMENTO'] },
     // ----- peças e produtos, aquisições, garantias
     { aba: PartsTableName, colunas: ['ID', 'NOME', 'MARCA', 'MODELO', 'CAPACIDADE', 'NUMERO_SERIE', 'LOCAL', 'FORNECEDOR', 'NUMERO_NF',
       'DATA_NF', 'GARANTIA', 'DATA_GARANTIA', 'MODALIDADE', 'VALOR', 'SEI', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'DATA_EXCLUSAO', 'TIPO', 'CATEGORIA',
@@ -82,7 +83,6 @@ function esquemaTabelas_() {
       'CIDADE', 'ESTADO', 'COMPLEMENTO', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'STATUS'] },
     { aba: brandTableName, colunas: ['ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
     { aba: LocalTableName, colunas: ['ID', 'NOME', 'OBSERVACAO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
-    { aba: employeeTableName, colunas: ['ID', 'NOME'] },
     { aba: userTableName, colunas: ['ID', 'MATRICULA', 'USUARIO', 'NOME', 'LOTACAO', 'SETOR', 'DATA_CADASTRO', 'DATA_EXCLUSAO',
       'EMAIL', 'TELEFONE_RAMAL', 'SENHA_HASH', 'SENHA_SAL', 'GRUPO', 'ATIVO', 'CODIGO_SENHA', 'CODIGO_EXPIRA', 'ULTIMO_ACESSO'] },
     // modelos de e-mail: criada por garantirAbaModelosEmail_ (vem com os modelos iniciais)
@@ -107,7 +107,7 @@ function migracoesDados_() {
 // Linha do cabeçalho de uma aba existente: a 2 (padrão); se ela estiver
 // vazia e a 1 tiver nomes, a 1 (abas antigas).
 function linhaCabecalhoAba_(aba, numCol) {
-  const larg = Math.max(numCol, aba.getLastColumn(), 1);
+  const larg = Math.min(Math.max(numCol, aba.getLastColumn(), 1), aba.getMaxColumns());
   const temTexto = function (linha) {
     return aba.getRange(linha, 1, 1, larg).getValues()[0].some(function (v) { return String(v || '').trim() !== '' && isNaN(Number(v)); });
   };
@@ -132,8 +132,14 @@ function migrarEstruturaAba_(def, aplicar) {
     r.situacao = 'criada';
     return r;
   }
-  const linhaCab = linhaCabecalhoAba_(aba, def.colunas.length);
-  const atuais = aba.getRange(linhaCab, 1, 1, def.colunas.length).getValues()[0];
+  // a grade da aba precisa ter colunas suficientes (getRange além dela dá erro)
+  if (aplicar && aba.getMaxColumns() < def.colunas.length) {
+    aba.insertColumnsAfter(aba.getMaxColumns(), def.colunas.length - aba.getMaxColumns());
+  }
+  // só conferindo, a grade pode ser menor que o esquema: lê até onde ela vai
+  const largura = Math.min(def.colunas.length, aba.getMaxColumns());
+  const linhaCab = linhaCabecalhoAba_(aba, largura);
+  const atuais = aba.getRange(linhaCab, 1, 1, largura).getValues()[0];
   def.colunas.forEach(function (nome, i) {
     const atual = String(atuais[i] === undefined || atuais[i] === null ? '' : atuais[i]).trim();
     if (atual === '') {

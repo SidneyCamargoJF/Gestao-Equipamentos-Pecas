@@ -149,6 +149,99 @@
           .replace(/'/g, '&#39;');
       }
 
+      // ===== VER DETALHES (botão 👁️ da linha) =====
+      // Dados do item + estoque + histórico (buscarPecaDetalhada, ConsultaPeca.js).
+      async function abrirDetalhesPeca(id) {
+        const conteudo = document.getElementById('detalhesPecaConteudo');
+        if (conteudo) conteudo.innerHTML = '<p>Carregando...</p>';
+        if (typeof exibirModal === 'function') exibirModal('modalDetalhesPeca');
+
+        try {
+          const resposta = await runServerFunction('buscarPecaDetalhada', id);
+          if (!resposta || resposta.sucesso === false) {
+            if (conteudo) conteudo.innerHTML = `<p>${escapeHtml(resposta ? resposta.mensagem : 'Peça não encontrada.')}</p>`;
+            return;
+          }
+          if (conteudo) conteudo.innerHTML = montarDetalhePecaHtml(resposta);
+        } catch (error) {
+          console.error('Erro ao buscar detalhes da peça:', error);
+          if (conteudo) conteudo.innerHTML = '<p>Erro ao buscar detalhes da peça.</p>';
+        }
+      }
+
+      const ROTULOS_MODALIDADE_PECA = { compra: 'Compra', locacao: 'Locação', comodato: 'Comodato', doacao: 'Doação' };
+      const ICONES_HISTORICO_PECA = { cadastro: '📝', aquisicao: '🧾', entrada: '📥', saida: '📤', ajuste: '⚖️', garantia: '🛡️', desativacao: '⛔' };
+
+      function montarDetalhePecaHtml(r) {
+        const p = r.peca, est = r.estoque || {}, hist = r.historico || [];
+        const linha = (rotulo, valor) => `
+            <div class="detalhe-contrato-linha">
+                <span class="detalhe-contrato-rotulo">${rotulo}</span>
+                <span class="detalhe-contrato-valor">${valor !== undefined && valor !== null && String(valor).trim() ? escapeHtml(valor) : '--'}</span>
+            </div>`;
+        const linhaHtml = (rotulo, html) => `
+            <div class="detalhe-contrato-linha">
+                <span class="detalhe-contrato-rotulo">${rotulo}</span>
+                <span class="detalhe-contrato-valor">${html}</span>
+            </div>`;
+        const secao = (titulo, conteudoHtml) => `
+            <div class="detalhe-contrato-secao">
+                <h4 class="detalhe-contrato-secao-titulo">${titulo}</h4>
+                ${conteudoHtml}
+            </div>`;
+
+        const identificacao = `
+            ${linha('Nome', p.nome)}
+            ${linha('Tipo', p.tipo === 'produto' ? 'Produto adquirido (estoque)' : 'Peça')}
+            ${linha('Categoria', p.categoria)}
+            ${linha('Marca', p.marca)}
+            ${linha('Modelo', p.modelo)}
+            ${linha('Capacidade', p.capacidade)}
+            ${linha('Número de série', p.numeroSerie)}
+            ${linha('Código de barras / QR', p.codigoBarras)}
+            ${linha('Localização', p.localizacao)}
+            ${linhaHtml('Situação', p.desativada ? '<span class="status-desativado">Desativada</span>' + (p.dtExclusao ? ' em ' + escapeHtml(p.dtExclusao) : '') : 'Ativa')}`;
+
+        const aquisicao = `
+            ${linha('Fornecedor', p.fornecedor)}
+            ${linha('Nota fiscal', p.notaFiscal)}
+            ${linha('Data da nota', p.dataNota)}
+            ${linha('Modalidade', ROTULOS_MODALIDADE_PECA[p.modalidade] || p.modalidade)}
+            ${linha('Valor', p.valor === '' ? '' : formatarValor(p.valor))}
+            ${linha('Documento SEI', p.sei)}
+            ${linha('Garantia', p.garantia)}
+            ${linha('Data limite da garantia', p.dataGarantia)}
+            ${linha('Cadastrado em', p.dtCadastro)}
+            ${linha('Última alteração', p.dtAlteracao)}`;
+
+        const unidade = est.unidade ? ' ' + est.unidade : '';
+        const estoque = `
+            ${linha('Saldo atual', String(est.saldo === undefined ? 0 : est.saldo).replace('.', ',') + unidade)}
+            ${linha('Estoque mínimo', est.minimo === '' || est.minimo === undefined ? '' : String(est.minimo).replace('.', ',') + unidade)}
+            ${linha('Última movimentação', est.ultimaMovimentacao)}`;
+
+        const historico = hist.length
+          ? `<ul class="peca-historico">${hist.map(h => `
+                <li class="peca-historico-item peca-historico-${escapeHtml(h.tipo)}">
+                  <span class="peca-historico-icone" aria-hidden="true">${ICONES_HISTORICO_PECA[h.tipo] || '•'}</span>
+                  <div class="peca-historico-texto">
+                    <div class="peca-historico-topo">
+                      <strong>${escapeHtml(h.titulo)}</strong>
+                      <span class="peca-historico-data">${escapeHtml(h.data) || 'sem data'}</span>
+                    </div>
+                    ${h.detalhe ? `<div class="peca-historico-detalhe">${escapeHtml(h.detalhe)}</div>` : ''}
+                    ${h.link ? `<a class="peca-historico-link" href="${escapeHtml(h.link)}" target="_blank" rel="noopener">Abrir arquivo da nota</a>` : ''}
+                  </div>
+                </li>`).join('')}
+            </ul>`
+          : '<p class="detalhe-contrato-vazio">Nenhum registro no histórico.</p>';
+
+        return secao('Identificação', identificacao)
+          + secao('Aquisição e garantia', aquisicao)
+          + secao('Estoque', estoque)
+          + secao('Histórico (' + hist.length + ')', historico);
+      }
+
       // ===== ORDENAÇÃO =====
       function ordenar(coluna) {
         if (sortState.coluna === coluna) {
@@ -341,6 +434,7 @@
             <td>${escapeHtml(p.dt_garantia)}</td>
             <td>${escapeHtml(p.sei_num)}</td>
             <td>
+              <button class="btn-acao" title="Ver detalhes" onclick="abrirDetalhesPeca('${p.id}')">👁️</button>
               ${btnEditar}
               ${btnGarantia}
               ${btnExcluir}

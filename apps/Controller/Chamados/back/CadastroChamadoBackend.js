@@ -333,11 +333,6 @@ function buscarChamadoParaEdicao(idInput) {
   }
 }
 
-function filtrarFuncionarios() {
-  const dados = ReadEmployees();
-  return dados.map(linha => ({ id: linha[0], nome: linha[1] }));
-}
-
 /**
  * Adiciona uma entrada em tbl_chamado_anexos para um anexo.
  */

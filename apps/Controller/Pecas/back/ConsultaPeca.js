@@ -114,6 +114,108 @@ function FiltrarPecas(criterios) {
 }
 
 /**
+ * "Ver detalhes" da Consulta de Peças: todos os dados do item, o estoque e
+ * um histórico montado do que o sistema já registra (sem tabela nova):
+ * cadastro/desativação, aquisições (notas), movimentações de estoque (a
+ * saída guarda o chamado/patrimônio onde a peça foi usada) e garantias.
+ * Só leitura.
+ */
+function buscarPecaDetalhada(idInput) {
+  try {
+    const id = Number(idInput);
+    if (!id) return { sucesso: false, mensagem: 'ID da peça inválido.' };
+    const l = ReadParts().find(function (x) { return Number(x[partsIdCol]) === id; });
+    if (!l) return { sucesso: false, mensagem: 'Peça não encontrada.' };
+
+    const txt = function (v) { return (v instanceof Date) ? dateToString(v) : String(v === undefined || v === null ? '' : v).trim(); };
+    const peca = {
+      id: id,
+      nome: txt(l[partsNameCol]),
+      tipo: tipoItemEstoque_(l[partsTipoCol]),
+      categoria: txt(l[partsCategoriaCol]),
+      marca: txt(l[partsBrandCol]),
+      modelo: txt(l[partsModelCol]),
+      capacidade: txt(l[partsCapacityCol]),
+      numeroSerie: txt(l[partsNSCol]),
+      codigoBarras: txt(l[partsCodigoBarrasCol]),
+      localizacao: txt(l[partsLocalCol]),
+      fornecedor: txt(l[partsSuplierCol]),
+      notaFiscal: txt(l[partsNumNFCol]),
+      dataNota: txt(l[partsDtNFCol]),
+      garantia: txt(l[partsGarantiaCol]),
+      dataGarantia: txt(l[partsDtGarantiaCol]),
+      modalidade: txt(l[partsModalidadeCol]),
+      valor: l[partsValueCol] === '' || l[partsValueCol] === null ? '' : l[partsValueCol],
+      sei: txt(l[partsSEINumCol]),
+      dtCadastro: txt(l[partsDtCadastroCol]),
+      dtAlteracao: txt(l[partsDtAlteracaoCol]),
+      dtExclusao: txt(l[partsDtExclusaoCol])
+    };
+    peca.desativada = !!peca.dtExclusao;
+
+    // ----- estoque -----
+    const movs = (typeof movimentosAtivos_ === 'function') ? movimentosAtivos_().filter(function (m) { return Number(m[movPecaIdCol]) === id; }) : [];
+    const saldo = (typeof saldosEstoque_ === 'function') ? (saldosEstoque_(movs)[id] || { saldo: 0, ultimaData: '' }) : { saldo: 0, ultimaData: '' };
+    const param = (typeof parametrosEstoque_ === 'function') ? (parametrosEstoque_()[id] || {}) : {};
+    const estoque = { saldo: saldo.saldo, ultimaMovimentacao: saldo.ultimaData, minimo: param.minimo === undefined ? '' : param.minimo, unidade: param.unidade || '' };
+
+    // ----- histórico -----
+    const historico = [];
+    const add = function (data, tipo, titulo, detalhe, link) {
+      const d = parseDataFlex(data);
+      historico.push({ data: txt(data), ts: d ? d.getTime() : 0, ordem: historico.length, tipo: tipo, titulo: titulo, detalhe: detalhe || '', link: link || '' });
+    };
+    const qtd = function (n) { return String(Math.abs(Number(n) || 0)).replace('.', ',') + (estoque.unidade ? ' ' + estoque.unidade : ''); };
+
+    if (peca.dtCadastro) add(peca.dtCadastro, 'cadastro', 'Item cadastrado', '');
+
+    if (typeof aquisicoesAtivasPeca_ === 'function') {
+      aquisicoesAtivasPeca_(id).forEach(function (a) {
+        add(a.dataAquisicao, 'aquisicao', 'Aquisição' + (a.numeroNF ? ' — NF ' + a.numeroNF : ''), a.fornecedor, a.arquivoUrl);
+      });
+    }
+
+    movs.forEach(function (m) {
+      const tipo = String(m[movTipoCol] || '');
+      const doc = txt(m[movDocumentoCol]);
+      const obs = txt(m[movObservacaoCol]);
+      const detalhe = [doc, obs].filter(Boolean).join(' · ');
+      if (tipo === 'entrada') add(m[movDataCol], 'entrada', 'Entrada no estoque: ' + qtd(m[movQuantidadeCol]), detalhe);
+      else if (tipo === 'saida') add(m[movDataCol], 'saida', 'Saída do estoque: ' + qtd(m[movQuantidadeCol]), detalhe);
+      else {
+        const q = Number(m[movQuantidadeCol]) || 0;
+        add(m[movDataCol], 'ajuste', 'Ajuste de inventário: ' + (q > 0 ? '+' : q < 0 ? '−' : '') + qtd(q), detalhe);
+      }
+    });
+
+    if (typeof ReadGarantias === 'function') {
+      ReadGarantias().forEach(function (g) {
+        if (Number(g[garantiaPecaIdCol]) !== id) return;
+        const gid = Number(g[garantiaIdCol]);
+        const status = txt(g[garantiaStatusCol]);
+        add(g[garantiaDtAberturaCol], 'garantia', 'Garantia nº ' + gid + ' aberta', [txt(g[garantiaDefeitoCol]), txt(g[garantiaFornecedorCol])].filter(Boolean).join(' · '));
+        if (txt(g[garantiaDtEncerramentoCol]) && typeof garantiaEncerrada_ === 'function' && garantiaEncerrada_(status)) {
+          const res = (typeof GARANTIA_RESULTADOS !== 'undefined' && GARANTIA_RESULTADOS[txt(g[garantiaResultadoCol])]) || txt(g[garantiaResultadoCol]);
+          add(g[garantiaDtEncerramentoCol], 'garantia', 'Garantia nº ' + gid + ' encerrada: ' + status + (res && status !== res ? ' (' + res + ')' : ''), txt(g[garantiaResolucaoCol]));
+        } else if (!garantiaEncerrada_(status)) {
+          historico[historico.length - 1].detalhe += (historico[historico.length - 1].detalhe ? ' · ' : '') + 'Situação: ' + status;
+        }
+      });
+    }
+
+    if (peca.dtExclusao) add(peca.dtExclusao, 'desativacao', 'Item desativado', '');
+
+    // mais recente primeiro; mesma data: o registrado por último primeiro
+    historico.sort(function (a, b) { return (b.ts - a.ts) || (b.ordem - a.ordem); });
+    historico.forEach(function (h) { delete h.ts; delete h.ordem; });
+
+    return { sucesso: true, peca: peca, estoque: estoque, historico: historico };
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
+/**
  * Desativa uma peça (não exclui de verdade -- marca a data de exclusão e
  * pinta a linha de vermelho, mesmo padrão do desativarMarca). Chamado pelo
  * botão de lixeira na Consulta de Peças.

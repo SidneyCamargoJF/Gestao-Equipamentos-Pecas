@@ -712,20 +712,6 @@
     }
   }
 
-  async function carregarFuncionariosChamado() {
-    try {
-      const res = await runServerFunction('filtrarFuncionarios');
-      if (!Array.isArray(res)) {
-        return [];
-      }
-      const nomes = res.map(f => f.nome).filter(Boolean);
-      return nomes;
-    } catch (error) {
-      console.error('❌ [renderFuncionarios] Erro ao buscar funcionários:', error);
-      return [];
-    }
-  }
-
   function initSearchChamado(inputId, dropdownId, wrapperId, opcoes) {
     const input = document.getElementById(inputId);
     const dropdown = document.getElementById(dropdownId);

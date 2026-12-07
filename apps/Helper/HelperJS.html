@@ -3,7 +3,7 @@
   // Funções do servidor que gravam dados: enquanto rodam, a tela mostra o
   // modal "Processando" (ver exibirModal/fecharModal em ModalJS). Leituras
   // (buscar*, filtrar*, listar*, Read*...) não mostram.
-  const PADRAO_FUNCAO_GRAVACAO = /^(salvar|cadastrar|desativar|reativar|excluir|editar|adicionar|alterar|gerar|abrir|instalar|remover|atualizar|migrar|preencher)/i;
+  const PADRAO_FUNCAO_GRAVACAO = /^(salvar|cadastrar|desativar|reativar|desfazer|excluir|editar|adicionar|alterar|gerar|abrir|instalar|remover|atualizar|migrar|preencher)/i;
 
   function funcaoGravaDados(nomeFuncao) {
     return PADRAO_FUNCAO_GRAVACAO.test(String(nomeFuncao || ''));

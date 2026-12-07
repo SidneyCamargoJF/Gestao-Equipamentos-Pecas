@@ -26,14 +26,69 @@ function salvarArquivoAnexo(arquivo) {
 
   const blob = Utilities.newBlob(bytes, arquivo.tipo || 'application/octet-stream', arquivo.nome || 'anexo');
   const arquivoDrive = pasta.createFile(blob);
-
-  try {
-    arquivoDrive.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  } catch (e) {
-    // Bloqueado pela política da conta -- segue sem isso, o anexo ainda é salvo.
-  }
+  restringirAnexoAoDominio_(arquivoDrive);
 
   return arquivoDrive.getUrl();
+}
+
+/**
+ * Quem abre o anexo pelo link: só contas do domínio -- as mesmas que entram
+ * no sistema (web app com acesso DOMAIN). Antes era ANYONE_WITH_LINK: qualquer
+ * pessoa com o link, até de fora, abria notas, contratos e fotos.
+ * Os e-mails (garantia, chamado) anexam o próprio arquivo, não o link.
+ * Se a política da conta bloquear, o arquivo fica só com o compartilhamento
+ * da pasta (mais restrito ainda) e o anexo é salvo do mesmo jeito.
+ */
+function restringirAnexoAoDominio_(arquivoDrive) {
+  try {
+    arquivoDrive.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * RODAR PELO EDITOR (uma vez): os anexos que já estão na pasta como
+ * "qualquer pessoa com o link" passam para "só o domínio com o link".
+ * Não fica nas migrações porque elas rodam com a trava de gravação ligada e
+ * isto pode levar minutos. Para em ~4,5 min e guarda onde parou: se o log
+ * disser "PARCIAL", é só executar de novo que continua dali.
+ */
+function restringirAnexosExistentesAoDominio() {
+  const CHAVE = 'ANEXOS_RESTRINGIR_CONTINUACAO';
+  const LIMITE_MS = 4.5 * 60 * 1000;
+  const inicio = Date.now();
+  const props = PropertiesService.getScriptProperties();
+  const token = props.getProperty(CHAVE);
+  const arquivos = token ? DriveApp.continueFileIterator(token) : DriveApp.getFolderById(PASTA_ANEXOS_ID).getFiles();
+
+  let vistos = 0, restritos = 0;
+  const falhas = [];
+  while (arquivos.hasNext()) {
+    if (Date.now() - inicio > LIMITE_MS) {
+      props.setProperty(CHAVE, arquivos.getContinuationToken());
+      const parcial = 'PARCIAL: ' + vistos + ' arquivo(s) vistos nesta rodada, ' + restritos + ' restrito(s). Execute de novo para continuar.';
+      Logger.log(parcial);
+      return { sucesso: false, mensagem: parcial };
+    }
+    const arq = arquivos.next();
+    vistos++;
+    try {
+      if (arq.getSharingAccess() === DriveApp.Access.ANYONE_WITH_LINK || arq.getSharingAccess() === DriveApp.Access.ANYONE) {
+        arq.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+        restritos++;
+      }
+    } catch (e) {
+      falhas.push(arq.getName() + ' (' + e.message + ')');
+    }
+  }
+  props.deleteProperty(CHAVE);
+
+  let msg = 'Concluído: ' + vistos + ' arquivo(s) vistos nesta rodada, ' + restritos + ' restrito(s) ao domínio.';
+  if (falhas.length) msg += '\n' + falhas.length + ' sem permissão para alterar (peça ao dono do arquivo ou ao dono da pasta):\n- ' + falhas.join('\n- ');
+  Logger.log(msg);
+  return { sucesso: !falhas.length, mensagem: msg };
 }
 
 /**
