@@ -119,6 +119,7 @@ function FiltrarPecas(criterios) {
  * botão de lixeira na Consulta de Peças.
  */
 function desativarPeca(idInput) {
+  const semAcesso = semPermissao_('nav-pecas'); if (semAcesso) return semAcesso;
   try {
     const idBuscado = Number(idInput);
     if (!idBuscado) {
@@ -158,6 +159,7 @@ function desativarPeca(idInput) {
  * a linha para o fundo branco. Mesmo padrão do reativarFornecedor.
  */
 function reativarPeca(idInput) {
+  const semAcesso = semPermissao_('nav-pecas'); if (semAcesso) return semAcesso;
   try {
     const idBuscado = Number(idInput);
     if (!idBuscado) {

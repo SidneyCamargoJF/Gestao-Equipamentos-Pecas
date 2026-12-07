@@ -19,6 +19,7 @@ function ReadLocations() {
  * do campo Localização no Cadastro de Peças.
  */
 function cadastrarLocalizacao(nomeLocalizacaoInput) {
+  const semAcesso = semPermissao_(['nav-marcas-view-localizacoes', 'nav-pecas']); if (semAcesso) return semAcesso;
   // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
   return executarComLock(function () { return cadastrarLocalizacao_(nomeLocalizacaoInput); });
 }

@@ -244,6 +244,7 @@ function buscarPedidoDetalhado(idInput) {
  * quantidade, precoUnitario, observacao }] }
  */
 function salvarPedido(dados) {
+  const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return salvarPedido_(dados || {}); });
   } catch (e) {
@@ -325,6 +326,7 @@ function salvarPedido_(d) {
 
 /** Check "Finalizado" da consulta: marcado = finalizado, desmarcado = volta a em aberto. */
 function marcarPedidoFinalizado(idInput, finalizado) {
+  const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const id = Number(idInput);
@@ -356,8 +358,8 @@ function alterarSituacaoPedido_(idInput, desativar) {
   }
 }
 
-function excluirPedido(id) { return alterarSituacaoPedido_(id, true); }
-function reativarPedido(id) { return alterarSituacaoPedido_(id, false); }
+function excluirPedido(id) { return semPermissao_('nav-pedidos-view') || alterarSituacaoPedido_(id, true); }
+function reativarPedido(id) { return semPermissao_('nav-pedidos-view') || alterarSituacaoPedido_(id, false); }
 
 // ===== E-MAIL / PDF / IMPRESSÃO DO PEDIDO =====
 // O mesmo HTML (estilos inline, para o e-mail) serve para os três.
@@ -431,6 +433,7 @@ function textoPedido_(p) {
 
 /** Envia o pedido para o e-mail do usuário logado (o do cadastro; sem ele, o da conta Google). */
 function enviarPedidoPorEmail(idInput) {
+  const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
   try {
     const r = buscarPedidoDetalhado(idInput);
     if (!r.sucesso) return r;
@@ -450,6 +453,7 @@ function enviarPedidoPorEmail(idInput) {
 
 /** PDF do pedido em base64, para a tela baixar. */
 function exportarPedidoPdf(idInput) {
+  const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
   try {
     const r = buscarPedidoDetalhado(idInput);
     if (!r.sucesso) return r;

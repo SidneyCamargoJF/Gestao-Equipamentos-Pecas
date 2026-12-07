@@ -49,6 +49,7 @@ const MENUS_SISTEMA = [
   { id: 'nav-relatorios-manutencao', rotulo: 'Relatório de manutenção', secao: 'Relatórios' },
   { id: 'nav-marcas-view-marcas', rotulo: 'Marcas', secao: 'Cadastros' },
   { id: 'nav-marcas-view-localizacoes', rotulo: 'Localizações', secao: 'Cadastros' },
+  { id: 'nav-marcas-view-categorias', rotulo: 'Categorias de peça', secao: 'Cadastros' },
   { id: 'nav-equipamentos', rotulo: 'Equipamentos', secao: 'Cadastros' },
   { id: 'nav-pecas', rotulo: 'Peças e produtos', secao: 'Cadastros' },
   { id: 'nav-contratos-form', rotulo: 'Contratos', secao: 'Cadastros' },
@@ -485,6 +486,26 @@ function alterarAcessoUsuario(idInput, dados) {
  */
 function verExcluidos_(criterios) {
   return !!(criterios && criterios.incluirExcluidos) && usuarioEhAdmin();
+}
+
+// ===================== trava das gravações no servidor =====================
+
+/**
+ * A tela esconde os menus que o grupo não tem, mas as funções do servidor
+ * continuam chamáveis direto (google.script.run pelo console). Toda função
+ * pública que grava dados começa com:
+ *   const semAcesso = semPermissao_('nav-pecas'); if (semAcesso) return semAcesso;
+ * menus: id (ou lista de ids) de MENUS_SISTEMA -- basta ter um deles; vazio =
+ * basta estar logado. Devolve null quando pode seguir, ou a resposta de erro.
+ */
+function semPermissao_(menus) {
+  const s = sessaoAtual_();
+  if (!s) return { sucesso: false, mensagem: 'Sua sessão terminou. Entre de novo.' };
+  const lista = [].concat(menus || []);
+  if (!lista.length) return null;
+  const liberados = menusDoGrupo_(s.grupo);
+  if (lista.some(function (m) { return liberados.indexOf(m) !== -1; })) return null;
+  return { sucesso: false, mensagem: 'Você não tem permissão para esta ação.' };
 }
 
 // ===================== permissões dos menus =====================

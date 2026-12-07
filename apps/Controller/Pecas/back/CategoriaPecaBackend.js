@@ -29,6 +29,7 @@ function filtrarCategoriasPeca(criterios) {
 }
 
 function cadastrarCategoriaPeca(nomeInput) {
+  const semAcesso = semPermissao_(['nav-marcas-view-categorias', 'nav-pecas']); if (semAcesso) return semAcesso;
   // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
   return executarComLock(function () { return cadastrarCategoriaPeca_(nomeInput); });
 }
@@ -72,6 +73,7 @@ function cadastrarCategoriaPeca_(nomeInput) {
 }
 
 function editarCategoriaPeca(idInput, novoNome) {
+  const semAcesso = semPermissao_('nav-marcas-view-categorias'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: 'ID da categoria inválido.' };
@@ -100,6 +102,7 @@ function editarCategoriaPeca(idInput, novoNome) {
 
 /** Usada por ExcluirRegistro('tbl_categoria_peca', id) -- ver Model.js. */
 function desativarCategoriaPeca(idInput) {
+  const semAcesso = semPermissao_('nav-marcas-view-categorias'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: 'ID da categoria inválido.' };
@@ -126,6 +129,7 @@ function desativarCategoriaPeca(idInput) {
 }
 
 function reativarCategoriaPeca(idInput) {
+  const semAcesso = semPermissao_('nav-marcas-view-categorias'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: 'ID da categoria inválido.' };

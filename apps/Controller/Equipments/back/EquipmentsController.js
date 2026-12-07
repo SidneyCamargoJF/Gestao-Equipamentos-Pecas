@@ -193,6 +193,7 @@ function buscarEquipamentoDetalhado(idInput) {
 }
 
 function salvarEquipamento(dados) {
+  const semAcesso = semPermissao_('nav-equipamentos'); if (semAcesso) return semAcesso;
   // trava: dois salvamentos ao mesmo tempo não geram o mesmo ID (o cálculo
   // abaixo já usa o maior ID; faltava só a trava)
   return executarComLock(function () { return salvarEquipamento_(dados); });
@@ -306,6 +307,7 @@ function salvarEquipamento_(dados) {
 }
 
 function desativarEquipamento(idInput) {
+  const semAcesso = semPermissao_('nav-equipamentos'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: "ID do equipamento inválido." };
@@ -332,6 +334,7 @@ function desativarEquipamento(idInput) {
 }
 
 function reativarEquipamento(idInput) {
+  const semAcesso = semPermissao_('nav-equipamentos'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: "ID do equipamento inválido." };

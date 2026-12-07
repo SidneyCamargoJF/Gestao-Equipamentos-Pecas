@@ -3,6 +3,7 @@ const firstLineContratoAnexos = 3;
 const numColumnsContratoAnexos = 8;
 
 function adicionarAnexoContrato(contratoId, tipo, arquivo) {
+  const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
   return adicionarAnexoGenerico({
     tabelaAnexos: contratoAnexosTableName,
     idRegistro: contratoId,
@@ -18,6 +19,7 @@ function buscarAnexosContrato(contratoId) {
 }
 
 function excluirAnexoContrato(anexoId) {
+  const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
   return excluirAnexoGenerico(contratoAnexosTableName, anexoId, firstLineContratoAnexos, numColumnsContratoAnexos);
 }
 
@@ -336,6 +338,7 @@ function salvarSlaContrato(contratoId, listaNormalizada) {
 }
 
 function salvarContratoBackend (dados) {
+  const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return salvarContratoBackend_(dados); });
   } catch (e) {

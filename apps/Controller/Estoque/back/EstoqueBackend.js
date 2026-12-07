@@ -260,6 +260,12 @@ function montarMovimentoManual_(d, saldoBase) {
  * chamadoId, patrimonio, observacao }
  */
 function registrarMovimentoEstoque(dados) {
+  const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
+  return registrarMovimentoEstoque_(dados);
+}
+
+/** Sem checar o menu: a baixa rápida (registrarBaixaRapida) já checa o dela. */
+function registrarMovimentoEstoque_(dados) {
   try {
     return executarComLock(function () {
       garantirAbasEstoque_();
@@ -286,6 +292,7 @@ function registrarMovimentoEstoque(dados) {
  * própria movimentação e não deixa nenhum saldo negativo.
  */
 function alterarMovimentoEstoque(idInput, dados) {
+  const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const id = Number(idInput);
@@ -326,6 +333,7 @@ function alterarMovimentoEstoque(idInput, dados) {
 
 /** Exclusão lógica (estorno) de uma movimentação que não veio de nota fiscal. */
 function estornarMovimentoEstoque(idInput, motivo) {
+  const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const id = Number(idInput);
@@ -356,6 +364,7 @@ function estornarMovimentoEstoque(idInput, motivo) {
 
 /** dados: { pecaId, estoqueMinimo ('' = sem mínimo), unidade } */
 function salvarParametrosEstoque(dados) {
+  const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       garantirAbasEstoque_();
@@ -424,6 +433,12 @@ function sincronizarEntradasNota_(nfId) {
  * têm o item). Cada nota escolhida é refeita inteira (todos os itens dela).
  */
 function sincronizarEntradasTodasNotas(filtros) {
+  const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
+  return sincronizarEntradasTodasNotas_(filtros);
+}
+
+/** Sem checar o menu: a migração '2026-11-estoque-entradas-notas' roda sem sessão (editor). */
+function sincronizarEntradasTodasNotas_(filtros) {
   try {
     return executarComLock(function () {
       const f = (filtros && typeof filtros === 'object') ? filtros : {};

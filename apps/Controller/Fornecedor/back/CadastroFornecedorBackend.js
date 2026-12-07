@@ -16,6 +16,7 @@ const PRIMEIRA_LINHA_DADOS_FORNECEDOR = 3;
  * Retorna { sucesso: boolean, mensagem: string, modo?: 'criacao'|'edicao', id?: number }
  */
 function salvarFornecedorBackend(dados) {
+  const semAcesso = semPermissao_('nav-fornecedores'); if (semAcesso) return semAcesso;
   // trava: dois salvamentos ao mesmo tempo não geram o mesmo ID
   return executarComLock(function () { return salvarFornecedorBackend_(dados); });
 }
@@ -122,6 +123,7 @@ function salvarFornecedorBackend_(dados) {
  * Chamado pelo botão "+" ao lado do campo Fornecedor no Cadastro de Peças.
  */
 function cadastrarFornecedorRapido(dados) {
+  const semAcesso = semPermissao_(['nav-fornecedores', 'nav-pecas']); if (semAcesso) return semAcesso;
   return executarComLock(function () { return cadastrarFornecedorRapido_(dados); });
 }
 

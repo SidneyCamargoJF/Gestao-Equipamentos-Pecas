@@ -63,7 +63,7 @@ function registrarBaixaRapida(dados) {
   try {
     if (!sessaoEstoqueRapido_('baixa')) return { sucesso: false, mensagem: 'Você não tem acesso à baixa de estoque.' };
     const d = dados || {};
-    return registrarMovimentoEstoque({
+    return registrarMovimentoEstoque_({
       tipo: 'saida', pecaId: d.pecaId, quantidade: d.quantidade, data: '',
       chamadoId: d.chamadoId, patrimonio: d.patrimonio, observacao: d.observacao
     });

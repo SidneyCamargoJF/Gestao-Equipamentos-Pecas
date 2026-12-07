@@ -32,6 +32,7 @@ function filtrarLocalizacoes(criterios) {
  * com o mesmo nome (mesmo padrão de cadastrarMarca()).
  */
 function cadastrarLocalizacaoCompleta(nomeInput, observacaoInput) {
+  const semAcesso = semPermissao_('nav-marcas-view-localizacoes'); if (semAcesso) return semAcesso;
   // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
   return executarComLock(function () { return cadastrarLocalizacaoCompleta_(nomeInput, observacaoInput); });
 }
@@ -83,6 +84,7 @@ function cadastrarLocalizacaoCompleta_(nomeInput, observacaoInput) {
 }
 
 function editarLocalizacao(idInput, novoNome, novaObservacao) {
+  const semAcesso = semPermissao_('nav-marcas-view-localizacoes'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: 'ID da localização inválido.' };
@@ -113,6 +115,7 @@ function editarLocalizacao(idInput, novoNome, novaObservacao) {
 
 /** Usada por ExcluirRegistro('tbl_localizacao', id) -- ver Model.js. */
 function desativarLocalizacao(idInput) {
+  const semAcesso = semPermissao_('nav-marcas-view-localizacoes'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: 'ID da localização inválido.' };
@@ -140,6 +143,7 @@ function desativarLocalizacao(idInput) {
 
 /** Reativa uma localização desativada: limpa DT_EXCLUSAO, atualiza DT_ALTERACAO. */
 function reativarLocalizacao(idInput) {
+  const semAcesso = semPermissao_('nav-marcas-view-localizacoes'); if (semAcesso) return semAcesso;
   try {
     const id = Number(idInput);
     if (!id) return { sucesso: false, mensagem: 'ID da localização inválido.' };

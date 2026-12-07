@@ -76,6 +76,7 @@ function ReadSheetColumns(sheetName, startLine, numColumns, context, fixed = fal
   }
 }
  
+// Cada desativar* checa o menu da sua tela (semPermissao_, LoginBackend.js).
 function ExcluirRegistro( table, id ) {
 
   if (table === 'tbl_marca') {
@@ -87,9 +88,7 @@ function ExcluirRegistro( table, id ) {
   if (table === 'tbl_categoria_peca') {
     return (desativarCategoriaPeca(id))
   }
-  if (table === 'tbl_equipment') {
-    return deleteEquipment(id)
-  }
+  return { sucesso: false, mensagem: 'Tabela não reconhecida para exclusão.' };
 
 }
 

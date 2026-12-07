@@ -197,6 +197,7 @@ function buscarChamadoDetalhado(idInput) {
 }
 
 function desativarChamado(idInput) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
     try{
         const idBuscado = Number(idInput);
         if (!idBuscado) {
@@ -239,6 +240,7 @@ function desativarChamado(idInput) {
 // observacoesEquip (opcional, no encerramento): [{ equipamentoId, observacao }]
 // -- observação por patrimônio, usada nas preventivas.
 function alterarStatusChamado(idInput, novoStatus, motivo, observacoesEquip) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
     try {
         const idBuscado = Number(idInput);
         if (!idBuscado) {
@@ -305,6 +307,7 @@ function alterarStatusChamado(idInput, novoStatus, motivo, observacoesEquip) {
 }
 
 function reativarChamado(idInput, motivo) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
     try {
         const idBuscado = Number(idInput);
         if (!idBuscado) {
@@ -380,6 +383,7 @@ function buscarAnexosChamado (chamadoId) {
  * "anotacao" (editável/excluível) quando lida de volta.
  */
 function adicionarAnotacaoChamado(chamadoId, texto) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
     const textoLimpo = String(texto || '').trim();
     if (!textoLimpo) {
         return { sucesso: false, mensagem: 'Escreva algo antes de adicionar.' };
@@ -390,6 +394,7 @@ function adicionarAnotacaoChamado(chamadoId, texto) {
 }
 
 function editarAnotacaoChamado(historicoId, novoTexto) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
     try {
         const ss = SpreadsheetApp.getActiveSpreadsheet();
         const abaHistorico = ss.getSheetByName(ticketHistoricoTableName);
@@ -427,6 +432,7 @@ function editarAnotacaoChamado(historicoId, novoTexto) {
 Exclusão apaga conteúdo visualmente para usuário mas continua na tabela.
  */
 function excluirAnotacaoChamado(historicoId) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
     try {
         const ss = SpreadsheetApp.getActiveSpreadsheet();
         const abaHistorico = ss.getSheetByName(ticketHistoricoTableName);
@@ -465,6 +471,7 @@ function excluirAnotacaoChamado(historicoId) {
 }
 
 function excluirAnexoChamado(anexoId) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
     const resultado = excluirAnexoGenerico(ticketAnexosTableName, anexoId, firstLineTicketAnexos, numColumnsTicketAnexos);
 
     if (resultado.sucesso) {

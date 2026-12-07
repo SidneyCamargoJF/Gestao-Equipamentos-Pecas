@@ -100,7 +100,7 @@ function migracoesDados_() {
     { id: '2026-11-modelos-email-contexto', descricao: 'Coluna CONTEXTO e modelos iniciais de garantia em tbl_modelos_email',
       executar: function () { return garantirAbaModelosEmail_(); } },
     { id: '2026-11-estoque-entradas-notas', descricao: 'Entradas de estoque das notas fiscais lançadas antes do estoque',
-      executar: function () { return sincronizarEntradasTodasNotas(); } }
+      executar: function () { return sincronizarEntradasTodasNotas_(); } }
   ];
 }
 

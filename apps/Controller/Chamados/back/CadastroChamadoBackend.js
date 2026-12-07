@@ -26,6 +26,7 @@ function dataPrevistaParaInputDate_(valor) {
 }
 
 function salvarChamadoBackend(dados) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return salvarChamadoBackend_(dados); });
   } catch (e) {
@@ -341,6 +342,7 @@ function filtrarFuncionarios() {
  * Adiciona uma entrada em tbl_chamado_anexos para um anexo.
  */
 function adicionarAnexoChamado(chamadoId, tipo, arquivo) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
   const resultado = adicionarAnexoGenerico({
     tabelaAnexos: ticketAnexosTableName,
     idRegistro: chamadoId,

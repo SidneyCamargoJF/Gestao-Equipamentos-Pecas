@@ -47,6 +47,7 @@ function listarAquisicoesPeca(pecaId) {
 
 /** dados: { pecaId, numeroNF, fornecedor, dataAquisicao, arquivo: { nome, tipo, base64 } } */
 function salvarAquisicaoPeca(dados) {
+  const semAcesso = semPermissao_('nav-pecas'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const d = dados || {};
@@ -85,6 +86,7 @@ function salvarAquisicaoPeca(dados) {
 }
 
 function excluirAquisicaoPeca(idInput) {
+  const semAcesso = semPermissao_('nav-pecas'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const id = Number(idInput);

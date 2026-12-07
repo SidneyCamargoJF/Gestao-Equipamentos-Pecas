@@ -232,6 +232,7 @@ function gravarCamposGarantia_(linha, campos) {
 
 /** dados: { pecaId, defeito, prazoResposta } */
 function abrirGarantia(dados) {
+  const semAcesso = semPermissao_(['nav-garantias-view', 'nav-pecas']); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       garantirAbasGarantias_();
@@ -274,6 +275,7 @@ function abrirGarantia(dados) {
  *  acao 'atualizar'-> só protocolo e prazo de resposta
  */
 function alterarGarantia(dados) {
+  const semAcesso = semPermissao_('nav-garantias-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return alterarGarantia_(dados || {}); });
   } catch (e) {
@@ -367,6 +369,7 @@ function alterarGarantia_(dados) {
 }
 
 function adicionarAnotacaoGarantia(garantiaId, texto) {
+  const semAcesso = semPermissao_('nav-garantias-view'); if (semAcesso) return semAcesso;
   try {
     const t = String(texto || '').trim();
     if (!t) return { sucesso: false, mensagem: 'Digite a anotação.' };
@@ -383,6 +386,7 @@ function adicionarAnotacaoGarantia(garantiaId, texto) {
 // ===== ANEXOS (laudo, fotos, NF -- pasta de anexos do Drive) =====
 
 function adicionarAnexoGarantia(garantiaId, tipo, arquivo) {
+  const semAcesso = semPermissao_('nav-garantias-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       garantirAbasGarantias_();
@@ -409,6 +413,7 @@ function buscarAnexosGarantia(garantiaId) {
 }
 
 function excluirAnexoGarantia(anexoId) {
+  const semAcesso = semPermissao_('nav-garantias-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const r = excluirAnexoGenerico(garantiaAnexosTableName, anexoId, firstLineGarantiaAnexos, numColumnsGarantiaAnexos);
@@ -472,6 +477,7 @@ function blobsAnexosGarantia_(garantiaId, pecaId, anexos) {
 
 /** dados: { garantiaId, para, cc, assunto, corpo, confirmacaoLeitura, anexos } */
 function enviarEmailGarantia(dados) {
+  const semAcesso = semPermissao_('nav-garantias-view'); if (semAcesso) return semAcesso;
   try {
     const id = Number(dados && dados.garantiaId);
     const loc = id ? localizarGarantia_(id) : null;

@@ -206,6 +206,7 @@ function buscarDetalhesContrato(idInput) {
 }
 
 function desativarContrato(idInput) {
+  const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
   try{
     const idBuscado = Number(idInput);
     if(!idBuscado) {
@@ -237,6 +238,7 @@ function desativarContrato(idInput) {
 }
 
 function reativarContrato(idInput) {
+  const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
   try {
     const idBuscado = Number(idInput);
     if (!idBuscado) {

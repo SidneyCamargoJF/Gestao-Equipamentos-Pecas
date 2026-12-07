@@ -126,6 +126,7 @@ function buscarFornecedorDetalhado(idInput) {
  * Retorna { sucesso: boolean, mensagem: string }
  */
 function desativarFornecedor(idInput) {
+  const semAcesso = semPermissao_('nav-fornecedores'); if (semAcesso) return semAcesso;
   try {
     const idBuscado = Number(idInput);
     if (!idBuscado) {
@@ -165,6 +166,7 @@ function desativarFornecedor(idInput) {
  * Retorna { sucesso: boolean, mensagem: string }
  */
 function reativarFornecedor(idInput) {
+  const semAcesso = semPermissao_('nav-fornecedores'); if (semAcesso) return semAcesso;
   try {
     const idBuscado = Number(idInput);
     if (!idBuscado) {

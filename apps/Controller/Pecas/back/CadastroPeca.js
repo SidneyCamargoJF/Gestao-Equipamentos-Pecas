@@ -1,6 +1,12 @@
 // ===== FUNÇÕES DO SERVIDOR (Backend .gs) =====
 
 function salvarPeca(dadosPeca) {
+  const semAcesso = semPermissao_('nav-pecas'); if (semAcesso) return semAcesso;
+  return salvarPecaComTrava_(dadosPeca);
+}
+
+/** Sem checar o menu: usada também pela nota fiscal (criarItemEstoqueDaNota). */
+function salvarPecaComTrava_(dadosPeca) {
   // trava: dois salvamentos ao mesmo tempo não geram o mesmo ID
   return executarComLock(function () { return salvarPeca_(dadosPeca); });
 }

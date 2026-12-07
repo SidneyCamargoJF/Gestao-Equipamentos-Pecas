@@ -111,6 +111,7 @@ function formatarCnpjNF_(c) {
  * email, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf }
  */
 function criarFornecedorDaNota(dados) {
+  const semAcesso = semPermissao_('nav-notas-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const d = dados || {};
@@ -161,12 +162,13 @@ function mapaPecasNF_() {
  * dados: { nome, tipo, modelo, fornecedor, numeroNF, dataNF }
  */
 function criarItemEstoqueDaNota(dados) {
+  const semAcesso = semPermissao_('nav-notas-view'); if (semAcesso) return semAcesso;
   try {
     const d = dados || {};
     const nome = String(d.nome || '').trim();
     if (!nome) return { sucesso: false, mensagem: 'Informe o nome do item.' };
     const dataNF = parseDataFlex(d.dataNF);
-    const r = salvarPeca({
+    const r = salvarPecaComTrava_({
       nome: nome, tipo: tipoItemEstoque_(d.tipo), modelo: String(d.modelo || '').trim(), marca: String(d.marca || '').trim(), capacidade: '', numero_serie: '',
       local: '', fornecedor: String(d.fornecedor || '').trim(), notaFiscal: String(d.numeroNF || '').trim(),
       dataNotaFiscal: dataNF ? Utilities.formatDate(dataNF, 'GMT-3', 'yyyy-MM-dd') : '', garantia: '', dtGarantia: '',
@@ -268,6 +270,7 @@ function listarProdutoFornecedor(filtros) {
 
 /** dados: { pecaId, fornecedor, cnpj, codigo, descricao } */
 function salvarProdutoFornecedor(dados) {
+  const semAcesso = semPermissao_(['nav-produto-fornecedor-view', 'nav-notas-view', 'nav-pecas']); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       garantirAbasNotasFiscais_();
@@ -285,6 +288,7 @@ function salvarProdutoFornecedor(dados) {
 }
 
 function excluirProdutoFornecedor(idInput) {
+  const semAcesso = semPermissao_(['nav-produto-fornecedor-view', 'nav-notas-view', 'nav-pecas']); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(produtoFornecedorTableName);
@@ -426,6 +430,7 @@ function buscarNotaFiscal(idInput) {
  * Valor total da nota vazio = soma dos itens - desconto geral + adicional.
  */
 function salvarNotaFiscal(dados) {
+  const semAcesso = semPermissao_('nav-notas-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return salvarNotaFiscal_(dados || {}); });
   } catch (e) {
@@ -729,10 +734,11 @@ function alterarSituacaoNotaFiscal_(idInput, desativar) {
   }
 }
 
-function desativarNotaFiscal(id) { return alterarSituacaoNotaFiscal_(id, true); }
-function reativarNotaFiscal(id) { return alterarSituacaoNotaFiscal_(id, false); }
+function desativarNotaFiscal(id) { return semPermissao_('nav-notas-view') || alterarSituacaoNotaFiscal_(id, true); }
+function reativarNotaFiscal(id) { return semPermissao_('nav-notas-view') || alterarSituacaoNotaFiscal_(id, false); }
 
 function excluirAnexoNotaFiscal(anexoId) {
+  const semAcesso = semPermissao_('nav-notas-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const r = excluirAnexoGenerico(nfAnexosTableName, anexoId, firstLineNfAnexos, numColumnsNfAnexos);

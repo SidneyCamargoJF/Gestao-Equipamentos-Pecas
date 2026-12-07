@@ -34,6 +34,7 @@ function filtrarMarcas(criterios) {
 }
 
 function cadastrarMarca(nomeMarcaInput) {
+  const semAcesso = semPermissao_(['nav-marcas-view-marcas', 'nav-pecas', 'nav-notas-view']); if (semAcesso) return semAcesso;
   // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
   return executarComLock(function () { return cadastrarMarca_(nomeMarcaInput); });
 }
@@ -105,6 +106,7 @@ function cadastrarMarca_(nomeMarcaInput) {
 // ExcluirRegistro genérico em Model.js) -- não duplicar aqui.
 
 function editarMarca(idMarcaInput, novoNome) {
+  const semAcesso = semPermissao_('nav-marcas-view-marcas'); if (semAcesso) return semAcesso;
   try {
     const idMarca = Number(idMarcaInput);
 

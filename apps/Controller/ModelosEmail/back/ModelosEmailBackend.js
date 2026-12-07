@@ -209,6 +209,7 @@ function listarModelosEmail(contexto) {
 
 /** Inclui (sem id) ou altera (com id) um modelo. dados: { id, nome, assunto, corpo, contexto } */
 function salvarModeloEmail(dados) {
+  const semAcesso = semPermissao_('nav-configuracoes-modelos-email'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return salvarModeloEmail_(dados); });
   } catch (e) {
@@ -258,6 +259,7 @@ function salvarModeloEmail_(dados) {
 
 /** Exclusão lógica (preenche DATA_EXCLUSAO). */
 function excluirModeloEmail(idInput) {
+  const semAcesso = semPermissao_('nav-configuracoes-modelos-email'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
       const id = Number(idInput);
@@ -512,6 +514,7 @@ function blobsAnexosEmail_(anexos, anexosDoRegistro) {
 
 /** dados: { chamadoId, para, cc, assunto, corpo, confirmacaoLeitura, anexos } */
 function enviarEmailChamado(dados) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
   try {
     const chamadoId = Number(dados && dados.chamadoId);
     if (!chamadoId) return { sucesso: false, mensagem: 'Chamado inválido.' };

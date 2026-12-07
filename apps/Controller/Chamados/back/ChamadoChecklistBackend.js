@@ -82,6 +82,7 @@ function buscarChecklistChamado(chamadoId) {
  * itens: [{ id, resultado, observacao }]
  */
 function salvarChecklistChamado(chamadoId, itens) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return salvarChecklistChamado_(chamadoId, itens); });
   } catch (e) {
@@ -168,6 +169,7 @@ function salvarChecklistChamado_(chamadoId, itens) {
  * OS no motivo/observação. Não abre duas corretivas para o mesmo item.
  */
 function abrirCorretivaItemChecklist(itemId) {
+  const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () { return abrirCorretivaItemChecklist_(itemId); });
   } catch (e) {

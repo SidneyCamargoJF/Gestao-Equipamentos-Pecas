@@ -47,6 +47,7 @@ function findBrand(columnName, context) {
 // brandDtExclusaoCol são índices 0-based (pra ler array), getRange() pede
 // coluna 1-based -- por isso o "+1" abaixo, que faltava.
 function desativarMarca(idMarcaInput) {
+  const semAcesso = semPermissao_('nav-marcas-view-marcas'); if (semAcesso) return semAcesso;
   try {
     const idMarca = Number(idMarcaInput);
 
@@ -92,6 +93,7 @@ function desativarMarca(idMarcaInput) {
 
 /** Reativa uma marca desativada: limpa DT_EXCLUSAO, atualiza DT_ALTERACAO. */
 function reativarMarca(idMarcaInput) {
+  const semAcesso = semPermissao_('nav-marcas-view-marcas'); if (semAcesso) return semAcesso;
   try {
     const idMarca = Number(idMarcaInput);
     if (!idMarca) {
