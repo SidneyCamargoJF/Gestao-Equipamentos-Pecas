@@ -182,6 +182,8 @@
 
             <div class="contrato-anexos-secao">
               <label class="field__label">Documentos Anexados</label>
+              <!-- já gravados (só na edição): o ✕ exclui na hora -->
+              <div id="contratoAnexosGravados"></div>
               <div id="contratoAnexoLista"></div>
               <input type="file" id="contratoAnexoArquivo" accept="application/pdf,image/*" multiple
                 style="display:none;" onchange="onArquivosCadastroSelecionados('contratoAnexoArquivo')">

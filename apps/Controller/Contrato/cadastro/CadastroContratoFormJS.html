@@ -7,6 +7,7 @@
     carregarOpcoesEspecificacaoServico();
     registrarCampoAnexoCadastro('contratoAnexoArquivo', 'contratoAnexoLista');
     limparAnexosCadastroSelecionados(['contratoAnexoArquivo']);
+    renderAnexosGravadosContrato([]);
     initDataEncerramentoOpacidade();
 
     const telField = document.getElementById('telefone');
@@ -191,6 +192,42 @@
     if (el) el.addEventListener('input', () => el.classList.remove('campo-contrato-auto-preenchido'));
   }
 
+  // ===== DOCUMENTOS JÁ GRAVADOS (edição) =====
+  // Os novos entram pelo campo de anexos e são gravados no Salvar; os que já
+  // estão no contrato aparecem aqui, e o ✕ exclui na hora (com confirmação).
+  async function carregarAnexosGravadosContrato(contratoId) {
+    const box = document.getElementById('contratoAnexosGravados');
+    if (!box || !contratoId) return;
+    box.innerHTML = '<p class="detalhe-contrato-vazio"><span class="spinner"></span>Carregando documentos...</p>';
+    let lista = [];
+    try { lista = await runServerFunction('buscarAnexosContrato', contratoId) || []; } catch (e) { lista = null; }
+    if (String(document.getElementById('contratoId').value) !== String(contratoId)) return;   // trocou de contrato
+    if (lista === null) { box.innerHTML = '<p class="detalhe-contrato-vazio">Erro ao buscar os documentos.</p>'; return; }
+    renderAnexosGravadosContrato(lista);
+  }
+
+  function renderAnexosGravadosContrato(lista) {
+    const box = document.getElementById('contratoAnexosGravados');
+    if (!box) return;
+    const nome = n => typeof nomeArquivoSemData === 'function' ? nomeArquivoSemData(n) : n;
+    box.innerHTML = (lista || []).length ? '<div class="anexo-lista">' + lista.map(a => `
+      <div class="anexo-card-wrapper">
+        <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener" class="anexo-card" title="${escapeHtml(nome(a.nomeArquivo))}">
+          <div class="anexo-card-icone">📄</div><span class="anexo-card-nome">${escapeHtml(nome(a.nomeArquivo))}</span>
+        </a>
+        <button type="button" class="anexo-card-excluir" title="Excluir documento" onclick="excluirAnexoGravadoContratoUI(${Number(a.id)})">✕</button>
+      </div>`).join('') + '</div>' : '';
+  }
+
+  async function excluirAnexoGravadoContratoUI(anexoId) {
+    if (!(await confirmarModal('Excluir este documento do contrato? Ele sai do contrato na hora, sem precisar salvar.', { titulo: 'Excluir documento', confirmar: 'Excluir' }))) return;
+    try {
+      const r = await runServerFunction('excluirAnexoContrato', anexoId);
+      if (!r || r.sucesso === false) { alert(r ? r.mensagem : 'Erro ao excluir o documento.'); return; }
+    } catch (e) { alert('Erro ao conectar com o servidor.'); return; }
+    carregarAnexosGravadosContrato(document.getElementById('contratoId').value);
+  }
+
   // ===== CARREGAR CONTRATO EXISTENTE PARA EDIÇÃO =====
   async function preencherFormularioContratoParaEdicao(id) {
     try {
@@ -201,6 +238,7 @@
       }
 
       document.getElementById('contratoId').value = dados.id || '';
+      carregarAnexosGravadosContrato(dados.id);
 
       ['numero', 'contrato', 'sei', 'dataFechamento', 'objeto', 'observacoes',
         'dataEncerramento', 'dataInicial', 'dataFinal', 'dataBasePreventiva', 'contatoEmpresa', 'telefone',

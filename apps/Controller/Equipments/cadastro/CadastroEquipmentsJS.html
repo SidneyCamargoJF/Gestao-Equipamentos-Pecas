@@ -40,7 +40,7 @@
   async function renderEquipamentoForm(id) {
     limparFormularioEquipamento();
 
-    const tituloForm = document.getElementById('formTitulo');
+    const tituloForm = document.getElementById('equipFormTitulo');
     const inputId = document.getElementById('cadEquipId');
 
     // Máscara "00000.000000/0000-00" -- mesma função já usada no campo SEI
@@ -119,7 +119,7 @@
       }
     });
 
-    const tituloForm = document.getElementById('formTitulo');
+    const tituloForm = document.getElementById('equipFormTitulo');
     if (tituloForm) tituloForm.textContent = 'Novo';
     atualizarUnidadeCapacidadeEquip();
   }

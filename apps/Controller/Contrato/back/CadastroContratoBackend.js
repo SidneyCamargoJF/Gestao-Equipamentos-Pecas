@@ -20,7 +20,9 @@ function buscarAnexosContrato(contratoId) {
 
 function excluirAnexoContrato(anexoId) {
   const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
-  return excluirAnexoGenerico_(contratoAnexosTableName, anexoId, firstLineContratoAnexos, numColumnsContratoAnexos);
+  return executarComLock(function () {
+    return excluirAnexoGenerico_(contratoAnexosTableName, anexoId, firstLineContratoAnexos, numColumnsContratoAnexos);
+  });
 }
 
 function buscarFornecedoresParaEmpresa() {
