@@ -527,6 +527,20 @@ function salvarNotaFiscal_(d) {
   let valorTotalNota = numeroNF_(d.valorTotal);
   if (valorTotalNota === '') valorTotalNota = totalCalculadoNF_(itens, desconto, adicional);
 
+  // ----- alteração: as entradas de estoque da nota vão ser refeitas com os
+  // itens novos; se parte já saiu do estoque, diminuir/trocar a quantidade
+  // ou o item relacionado pode deixar o saldo negativo -- confere antes de gravar
+  if (id) {
+    const negativos = conferirSaldoTrocaEntradasNota_(id, itens);
+    if (negativos) {
+      return {
+        sucesso: false,
+        mensagem: 'Não foi possível alterar a nota: parte das entradas dela já saiu do estoque e o saldo ficaria negativo.\n' +
+          negativos.join('\n') + '\nRegistre uma entrada de ajuste em Estoque ou corrija as saídas antes de alterar a nota.'
+      };
+    }
+  }
+
   const hoje = hojeNF_();
   const cabecalho = [numero, serie, chave, fornecedor, cnpj, dataBRNF_(emissao), valorTotalNota, tipo,
     mesesGeral, ateGeral, String(d.observacao || '').trim()];
@@ -724,6 +738,17 @@ function alterarSituacaoNotaFiscal_(idInput, desativar) {
       const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(notasFiscaisTableName);
       const idx = aba ? ReadNotasFiscais().findIndex(function (l) { return Number(l[nfIdCol]) === id; }) : -1;
       if (idx === -1) return { sucesso: false, mensagem: 'Nota fiscal não encontrada.' };
+      // desativar tira as entradas da nota do estoque: não pode deixar saldo negativo
+      if (desativar) {
+        const negativos = conferirSaldoTrocaEntradasNota_(id, []);
+        if (negativos) {
+          return {
+            sucesso: false,
+            mensagem: 'Não foi possível desativar a nota: parte das entradas dela já saiu do estoque e o saldo ficaria negativo.\n' +
+              negativos.join('\n') + '\nRegistre uma entrada de ajuste em Estoque ou corrija as saídas antes de desativar a nota.'
+          };
+        }
+      }
       aba.getRange(idx + firstLineNotasFiscais, nfDtExclusaoCol + 1).setValue(desativar ? hojeNF_() : '');
       sincronizarAquisicoesNota_(id);
       sincronizarEntradasNota_(id);   // desativada: as entradas dela saem do estoque

@@ -395,6 +395,39 @@ function salvarParametrosEstoque(dados) {
 // ===== ENTRADAS DAS NOTAS FISCAIS =====
 
 /**
+ * Confere, ANTES de gravar, se trocar as entradas de estoque da nota nfId
+ * pelas novas deixaria algum saldo negativo (parte da entrada já saiu do
+ * estoque). novas: [{ pecaId, quantidade }] -- [] quando a nota vai ser
+ * desativada. Devolve null se está tudo certo, ou a lista de problemas
+ * ["Capacitor 35uF: ficaria -3", ...]. Sem lock próprio.
+ */
+function conferirSaldoTrocaEntradasNota_(nfId, novas) {
+  const movs = movimentosAtivos_();
+  const saldos = saldosEstoque_(movs);
+  const delta = {};
+  movs.forEach(function (l) {
+    if (String(l[movOrigemCol]) === 'nota_fiscal' && Number(l[movOrigemIdCol]) === Number(nfId)) {
+      const p = Number(l[movPecaIdCol]);
+      delta[p] = (delta[p] || 0) - efeitoMov_(l);
+    }
+  });
+  (novas || []).forEach(function (n) {
+    const p = Number(n.pecaId), q = Number(n.quantidade);
+    if (p && q > 0) delta[p] = (delta[p] || 0) + q;
+  });
+  const negativos = Object.keys(delta).filter(function (p) {
+    return delta[p] < 0 && Math.round(((saldos[p] || { saldo: 0 }).saldo + delta[p]) * 10000) / 10000 < 0;
+  });
+  if (!negativos.length) return null;
+  const nomes = {};
+  ReadParts().forEach(function (l) { nomes[Number(l[partsIdCol])] = String(l[partsNameCol] || ''); });
+  return negativos.map(function (p) {
+    const atual = (saldos[p] || { saldo: 0 }).saldo;
+    return (nomes[p] || 'Item ' + p) + ': saldo atual ' + atual + ', ficaria ' + (Math.round((atual + delta[p]) * 10000) / 10000);
+  });
+}
+
+/**
  * Refaz as entradas de uma nota: as anteriores dela saem (exclusão lógica)
  * e cada item relacionado entra com a quantidade da nota (nota ativa).
  * Sem lock próprio (chamado de dentro do salvar/desativar da nota).
