@@ -3,7 +3,7 @@
 // Toda escrita que gera ID (último ID + 1) roda dentro de executarComLock
 // pra dois usuários salvando ao mesmo tempo não pegarem o mesmo ID.
 // Reentrante: se uma função com lock chama outra que também pede lock
-// (ex.: salvarChamadoBackend -> adicionarHistoricoSistema), a de dentro
+// (ex.: salvarChamadoBackend -> adicionarHistoricoSistema_), a de dentro
 // só executa, sem tentar travar de novo.
 // =====================================================
 let lockScriptAtivo_ = false;

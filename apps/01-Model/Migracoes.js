@@ -191,6 +191,7 @@ function verificarEstruturaTabelas() {
  * pendentes. Pode ser executada de novo a qualquer momento.
  */
 function executarMigracoes() {
+  exigirAdministrador_();   // rotina de manutenção: só administrador (sistema ou propriedade ADMINS)
   return executarComLock(function () {
     const rel = { estrutura: esquemaTabelas_().map(function (def) { return migrarEstruturaAba_(def, true); }), dados: [] };
     const aplicadas = aplicadasMigracoes_();

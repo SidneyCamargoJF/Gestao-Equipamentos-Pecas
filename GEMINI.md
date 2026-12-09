@@ -33,7 +33,7 @@ Este projeto é um Web App SPA em **Google Apps Script (runtime V8, timezone `Am
    - Registros não são apagados fisicamente: preenche-se a coluna de data de exclusão (`dd/MM/yyyy`) e pinta-se a linha de `#F4CCCC` (reativação limpa a célula e restaura `#FFFFFF`).
    - Consultas devem ordenar registros desativados por último (`(a.desativada ? 1 : 0) - (b.desativada ? 1 : 0)`).
 4. **Anexos**:
-   - Reutilize `adicionarAnexoGenerico`, `buscarAnexosGenerico` e `excluirAnexoGenerico` (`apps/Helper/back/AnexosBackend.js`) no servidor e `registrarCampoAnexoCadastro` (`apps/Helper/AnexosCadastroJS.html`, limite de 3 MB) no cliente.
+   - Reutilize `adicionarAnexoGenerico_`, `buscarAnexosGenerico` e `excluirAnexoGenerico_` (`apps/Helper/back/AnexosBackend.js`) no servidor e `registrarCampoAnexoCadastro` (`apps/Helper/AnexosCadastroJS.html`, limite de 3 MB) no cliente.
 
 ## 4. Clasp e Segurança
 - Nunca commite ou altere `.clasp.json` sem solicitação explícita (está listado no `.gitignore` e guarda `scriptId`s do projeto).

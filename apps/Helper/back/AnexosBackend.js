@@ -1,6 +1,6 @@
 const PASTA_ANEXOS_ID = '1Ef7rs5vSw4GQR18W96tzpSsBL1dwcwg8';
 
-function salvarArquivoAnexo(arquivo) {
+function salvarArquivoAnexo_(arquivo) {
   if (!arquivo || !arquivo.base64) {
     return '';
   }
@@ -56,6 +56,7 @@ function restringirAnexoAoDominio_(arquivoDrive) {
  * disser "PARCIAL", é só executar de novo que continua dali.
  */
 function restringirAnexosExistentesAoDominio() {
+  exigirAdministrador_();   // rotina de manutenção: só administrador (sistema ou propriedade ADMINS)
   const CHAVE = 'ANEXOS_RESTRINGIR_CONTINUACAO';
   const LIMITE_MS = 4.5 * 60 * 1000;
   const inicio = Date.now();
@@ -96,7 +97,7 @@ function restringirAnexosExistentesAoDominio() {
  * config: { tabelaAnexos, idRegistro, tipo, arquivo, firstLine, numColumns }
  * Retorna { sucesso, mensagem, duplicado, nomeArquivo }.
  */
-function adicionarAnexoGenerico(config) {
+function adicionarAnexoGenerico_(config) {
   try {
     const tabelaAnexos = config.tabelaAnexos;
     const idRegistro = config.idRegistro;
@@ -119,7 +120,7 @@ function adicionarAnexoGenerico(config) {
       return { sucesso: false, mensagem: "Aba '" + tabelaAnexos + "' não encontrada na planilha." };
     }
 
-    const url = salvarArquivoAnexo(arquivo);
+    const url = salvarArquivoAnexo_(arquivo);
 
     const anexosAtivosDoRegistro = ReadSheet(tabelaAnexos, firstLine, numColumns).filter(linha =>
       Number(linha[1]) === Number(idRegistro) && !linha[7]
@@ -175,7 +176,7 @@ function buscarAnexosGenerico(tabelaAnexos, idRegistro, firstLine, numColumns) {
  * Retorna { sucesso, mensagem, idRegistro, tipo, nomeArquivo } pro chamador
  * decidir se registra em algum histórico próprio do módulo.
  */
-function excluirAnexoGenerico(tabelaAnexos, anexoId, firstLine, numColumns) {
+function excluirAnexoGenerico_(tabelaAnexos, anexoId, firstLine, numColumns) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const abaAnexos = ss.getSheetByName(tabelaAnexos);

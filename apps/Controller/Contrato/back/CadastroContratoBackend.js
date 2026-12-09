@@ -4,7 +4,7 @@ const numColumnsContratoAnexos = 8;
 
 function adicionarAnexoContrato(contratoId, tipo, arquivo) {
   const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
-  return adicionarAnexoGenerico({
+  return adicionarAnexoGenerico_({
     tabelaAnexos: contratoAnexosTableName,
     idRegistro: contratoId,
     tipo: tipo,
@@ -20,7 +20,7 @@ function buscarAnexosContrato(contratoId) {
 
 function excluirAnexoContrato(anexoId) {
   const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
-  return excluirAnexoGenerico(contratoAnexosTableName, anexoId, firstLineContratoAnexos, numColumnsContratoAnexos);
+  return excluirAnexoGenerico_(contratoAnexosTableName, anexoId, firstLineContratoAnexos, numColumnsContratoAnexos);
 }
 
 function buscarFornecedoresParaEmpresa() {
@@ -170,7 +170,7 @@ function proximoIdTabela(aba, firstLine) {
 // editado e salvo de novo, a lista completa (equipamentos/serviços/
 // produtos/checklist) era inserida por cima da anterior sem nunca excluir
 // a de antes, duplicando tudo a cada edição salva.
-function excluirAnterioresContrato(aba, leitura, firstLine, idContratoCol, dataExclusaoCol, contratoId, dataAtual) {
+function excluirAnterioresContrato_(aba, leitura, firstLine, idContratoCol, dataExclusaoCol, contratoId, dataAtual) {
   leitura.forEach(function (linha, idx) {
     if (Number(linha[idContratoCol]) === Number(contratoId) && !linha[dataExclusaoCol]) {
       aba.getRange(idx + firstLine, dataExclusaoCol + 1).setValue(dataAtual);
@@ -178,12 +178,12 @@ function excluirAnterioresContrato(aba, leitura, firstLine, idContratoCol, dataE
   });
 }
 
-function salvarEquipamentosContrato(contratoId, lista) {
+function salvarEquipamentosContrato_(contratoId, lista) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsEquipamentsTableName);
   if (!aba) return;
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
-  excluirAnterioresContrato(aba, ReadContractsEquipaments(), firstLineContractsEquipaments,
+  excluirAnterioresContrato_(aba, ReadContractsEquipaments(), firstLineContractsEquipaments,
     contractsEquipamentsIdContratoCol, contractsEquipamentsDataExclusaoCol, contratoId, dataAtual);
 
   (lista || []).forEach(function (item) {
@@ -196,12 +196,12 @@ function salvarEquipamentosContrato(contratoId, lista) {
   });
 }
 
-function salvarServicosContrato(contratoId, lista) {
+function salvarServicosContrato_(contratoId, lista) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsServicosTableName);
   if (!aba) return;
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
-  excluirAnterioresContrato(aba, ReadContractsServicos(), firstLineContractsServicos,
+  excluirAnterioresContrato_(aba, ReadContractsServicos(), firstLineContractsServicos,
     contractsServicosIdContratoCol, contractsServicosDataExclusaoCol, contratoId, dataAtual);
 
   (lista || []).forEach(function (item) {
@@ -214,12 +214,12 @@ function salvarServicosContrato(contratoId, lista) {
   });
 }
 
-function salvarProdutosContrato(contratoId, lista) {
+function salvarProdutosContrato_(contratoId, lista) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsProdutosTableName);
   if (!aba) return;
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
-  excluirAnterioresContrato(aba, ReadContractsProdutos(), firstLineContractsProdutos,
+  excluirAnterioresContrato_(aba, ReadContractsProdutos(), firstLineContractsProdutos,
     contractsProdutosIdContratoCol, contractsProdutosDataExclusaoCol, contratoId, dataAtual);
 
   (lista || []).forEach(function (item) {
@@ -229,12 +229,12 @@ function salvarProdutosContrato(contratoId, lista) {
   });
 }
 
-function salvarChecklistContrato(contratoId, lista) {
+function salvarChecklistContrato_(contratoId, lista) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsChecklistTableName);
   if (!aba) return;
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
-  excluirAnterioresContrato(aba, ReadContractsChecklist(), firstLineContractsChecklist,
+  excluirAnterioresContrato_(aba, ReadContractsChecklist(), firstLineContractsChecklist,
     contractsChecklistIdContratoCol, contractsChecklistDataExclusaoCol, contratoId, dataAtual);
 
   // Blindagem contra duplicidade: mesmo item (descrição + periodicidade +
@@ -307,11 +307,11 @@ function normalizarSlaContrato_(lista) {
     .filter(function (item) { return item.prazoAtendimento !== '' || item.prazoSolucao !== ''; });
 }
 
-// Mesmo padrão de salvarServicosContrato: marca as linhas ativas do
+// Mesmo padrão de salvarServicosContrato_: marca as linhas ativas do
 // contrato como excluídas e reinsere a lista inteira (em lote).
 // Devolve { sucesso, mensagem } -- antes devolvia undefined e saía calado
 // quando a aba não existia (SLA digitado na tela desaparecia sem aviso).
-function salvarSlaContrato(contratoId, listaNormalizada) {
+function salvarSlaContrato_(contratoId, listaNormalizada) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsSlaTableName);
   if (!aba) {
     return {
@@ -322,7 +322,7 @@ function salvarSlaContrato(contratoId, listaNormalizada) {
   }
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
-  excluirAnterioresContrato(aba, ReadContractsSla(), firstLineContractsSla,
+  excluirAnterioresContrato_(aba, ReadContractsSla(), firstLineContractsSla,
     contractsSlaIdContratoCol, contractsSlaDataExclusaoCol, contratoId, dataAtual);
 
   if (!listaNormalizada.length) return { sucesso: true };
@@ -433,11 +433,11 @@ function salvarContratoBackend_ (dados) {
       const respostasAnexos = (dados.anexos || []).map(arquivo => adicionarAnexoContrato(idEdicao, 'Documento', arquivo));
       const existeAnexoDuplicado = respostasAnexos.some(r => r && r.duplicado);
 
-      salvarEquipamentosContrato(idEdicao, dados.equipamentos);
-      salvarServicosContrato(idEdicao, dados.servicos);
-      salvarProdutosContrato(idEdicao, dados.produtos);
-      salvarChecklistContrato(idEdicao, dados.checklist);
-      const resultadoSla = salvarSlaContrato(idEdicao, slaNormalizado);
+      salvarEquipamentosContrato_(idEdicao, dados.equipamentos);
+      salvarServicosContrato_(idEdicao, dados.servicos);
+      salvarProdutosContrato_(idEdicao, dados.produtos);
+      salvarChecklistContrato_(idEdicao, dados.checklist);
+      const resultadoSla = salvarSlaContrato_(idEdicao, slaNormalizado);
 
       return {
         sucesso: true,
@@ -493,11 +493,11 @@ function salvarContratoBackend_ (dados) {
     const respostasAnexos = (dados.anexos || []).map(arquivo => adicionarAnexoContrato(novoId, 'Documento', arquivo));
     const existeAnexoDuplicado = respostasAnexos.some(r => r && r.duplicado);
 
-    salvarEquipamentosContrato(novoId, dados.equipamentos);
-    salvarServicosContrato(novoId, dados.servicos);
-    salvarProdutosContrato(novoId, dados.produtos);
-    salvarChecklistContrato(novoId, dados.checklist);
-    const resultadoSla = salvarSlaContrato(novoId, slaNormalizado);
+    salvarEquipamentosContrato_(novoId, dados.equipamentos);
+    salvarServicosContrato_(novoId, dados.servicos);
+    salvarProdutosContrato_(novoId, dados.produtos);
+    salvarChecklistContrato_(novoId, dados.checklist);
+    const resultadoSla = salvarSlaContrato_(novoId, slaNormalizado);
 
     return {
       sucesso: true,

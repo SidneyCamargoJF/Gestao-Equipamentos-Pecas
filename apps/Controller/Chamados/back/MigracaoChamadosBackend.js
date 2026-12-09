@@ -17,6 +17,7 @@
  * chamado vinculado.
  */
 function preencherCamposNovosChamados() {
+  exigirAdministrador_();   // rotina de manutenção: só administrador (sistema ou propriedade ADMINS)
   return executarComLock(function () { return preencherCamposNovosChamados_(); }, 60000);
 }
 
@@ -86,7 +87,7 @@ function preencherCamposNovosChamados_() {
 
   aba.getRange(firstLineTickets, ticketsAtribuidoCol, atribuidos.length, 1).setValues(atribuidos);
   aba.getRange(firstLineTickets, ticketsContratoIdCol, blocoNovo.length, ticketsFornecedorIdCol - ticketsContratoIdCol + 1).setValues(blocoNovo);
-  if (historico.length) adicionarHistoricoSistemaLote(historico);
+  if (historico.length) adicionarHistoricoSistemaLote_(historico);
 
   const mensagem = 'ORIGEM preenchida em ' + qtdOrigem + ' chamado(s); ' + historico.length + ' vinculado(s) a contrato.';
   console.log(mensagem);

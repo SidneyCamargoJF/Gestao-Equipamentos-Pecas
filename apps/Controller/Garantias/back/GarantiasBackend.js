@@ -391,7 +391,7 @@ function adicionarAnexoGarantia(garantiaId, tipo, arquivo) {
     return executarComLock(function () {
       garantirAbasGarantias_();
       if (!localizarGarantia_(garantiaId)) return { sucesso: false, mensagem: 'Garantia não encontrada.' };
-      const r = adicionarAnexoGenerico({
+      const r = adicionarAnexoGenerico_({
         tabelaAnexos: garantiaAnexosTableName, idRegistro: Number(garantiaId), tipo: tipo || 'Documento', arquivo: arquivo,
         firstLine: firstLineGarantiaAnexos, numColumns: numColumnsGarantiaAnexos
       });
@@ -416,7 +416,7 @@ function excluirAnexoGarantia(anexoId) {
   const semAcesso = semPermissao_('nav-garantias-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
-      const r = excluirAnexoGenerico(garantiaAnexosTableName, anexoId, firstLineGarantiaAnexos, numColumnsGarantiaAnexos);
+      const r = excluirAnexoGenerico_(garantiaAnexosTableName, anexoId, firstLineGarantiaAnexos, numColumnsGarantiaAnexos);
       if (r && r.sucesso && r.idRegistro) registrarHistoricoGarantia_(Number(r.idRegistro), 'Anexo excluído: ' + (r.nomeArquivo || ''));
       return r;
     });
@@ -499,7 +499,7 @@ function enviarEmailGarantia(dados) {
       ((dados.anexos && dados.anexos.arquivos) || []).forEach(function (arq) {
         if (!arq || !arq.base64) return;
         try {
-          adicionarAnexoGenerico({
+          adicionarAnexoGenerico_({
             tabelaAnexos: garantiaAnexosTableName, idRegistro: id, tipo: 'Enviado por e-mail',
             arquivo: { nome: arq.nome, tipo: arq.tipo, base64: arq.base64 },
             firstLine: firstLineGarantiaAnexos, numColumns: numColumnsGarantiaAnexos

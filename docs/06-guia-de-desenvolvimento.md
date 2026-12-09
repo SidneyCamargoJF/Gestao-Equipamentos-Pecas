@@ -47,8 +47,8 @@ Regras que todo código novo deve seguir. Antes de mudar qualquer coisa, leia o 
 - **Datas:** formato `dd/MM/yyyy` ou `dd/MM/yyyy HH:mm`, fuso `America/Sao_Paulo`. Para ler datas que podem vir como `Date` ou como texto, use `parseDataFlex`.
 - **Textos que parecem data** (`2026-01`): grave com `textoLiteralPlanilha(valor)`.
 - **Histórico de chamado:**
-  - `adicionarHistoricoSistema(chamadoId, texto)` para um registro;
-  - `adicionarHistoricoSistemaLote(itens)` para vários.
+  - `adicionarHistoricoSistema_(chamadoId, texto)` para um registro;
+  - `adicionarHistoricoSistemaLote_(itens)` para vários.
 
 ### 0-based × 1-based
 

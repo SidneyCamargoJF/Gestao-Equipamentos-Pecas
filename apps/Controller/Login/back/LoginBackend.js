@@ -508,6 +508,23 @@ function semPermissao_(menus) {
   return { sucesso: false, mensagem: 'Você não tem permissão para esta ação.' };
 }
 
+/**
+ * Rotinas de manutenção (migrações, gatilho, ajustes em massa): precisam
+ * continuar rodando pelo editor do Apps Script, onde não existe a sessão de
+ * login do sistema. Libera o administrador logado no sistema OU quem está na
+ * propriedade ADMINS (e-mail Google de quem roda, comparado por e-mail ou
+ * login). Dispara erro (aparece no editor) em vez de devolver objeto.
+ */
+function exigirAdministrador_() {
+  if (usuarioEhAdmin()) return;
+  const email = emailUsuarioLogado_();
+  if (email) {
+    const chave = chaveUsuarioLogin_(email);
+    if (listaAdminsPropriedade_().some(function (a) { return a === email || chaveUsuarioLogin_(a) === chave; })) return;
+  }
+  throw new Error('Somente administradores podem executar esta rotina. Para rodar pelo editor, coloque o seu e-mail na propriedade ADMINS do script.');
+}
+
 // ===================== permissões dos menus =====================
 
 function permissoesSalvas_() {

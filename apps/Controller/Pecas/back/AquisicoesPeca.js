@@ -66,7 +66,7 @@ function salvarAquisicaoPeca(dados) {
       let nomeArquivo = '', url = '', arquivoId = '';
       if (d.arquivo && d.arquivo.base64) {
         d.arquivo.nome = 'NF_' + numeroNF.replace(/[^\w.-]+/g, '_') + '_' + (d.arquivo.nome || 'nota');
-        url = salvarArquivoAnexo(d.arquivo);
+        url = salvarArquivoAnexo_(d.arquivo);
         nomeArquivo = d.arquivo.nome;
         arquivoId = idArquivoDrive_(url);
       }

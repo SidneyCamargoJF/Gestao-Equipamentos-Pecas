@@ -182,11 +182,11 @@ function salvarChamadoBackend_(dados, opcoes) {
 
       abaChamados.getRange(linhaReal, 1, 1, numColumnsTickets).setValues([linhaAtualizada]);
       if (idsInformados) salvarEquipamentosChamado_(idEdicao, idsInformados.length ? idsInformados : (equipamentoId ? [equipamentoId] : []));
-      adicionarHistoricoSistema(idEdicao, 'Chamado editado');
+      adicionarHistoricoSistema_(idEdicao, 'Chamado editado');
       if (vinculouAgora) {
-        adicionarHistoricoSistema(idEdicao, 'Vinculado ao contrato ' + contrato.numero + ' (' + contrato.empresa + ')');
+        adicionarHistoricoSistema_(idEdicao, 'Vinculado ao contrato ' + contrato.numero + ' (' + contrato.empresa + ')');
       } else if (desvinculouAgora) {
-        adicionarHistoricoSistema(idEdicao, 'Removido o vínculo com contrato');
+        adicionarHistoricoSistema_(idEdicao, 'Removido o vínculo com contrato');
       }
 
       //dados.relatorios é uma lista dos arquivos que vieram do front em forma de objeto {nome, tipo, base64
@@ -245,9 +245,9 @@ function salvarChamadoBackend_(dados, opcoes) {
     abaChamados.getRange(pos.proximaLinha, 1, 1, numColumnsTickets).setValues([novaLinha]);
     salvarEquipamentosChamado_(novoId, idsInformados && idsInformados.length ? idsInformados : (equipamentoId ? [equipamentoId] : []));
 
-    adicionarHistoricoSistema(novoId, 'Chamado aberto');
+    adicionarHistoricoSistema_(novoId, 'Chamado aberto');
     if (contrato) {
-      adicionarHistoricoSistema(novoId, 'Vinculado ao contrato ' + contrato.numero + ' (' + contrato.empresa + ')' +
+      adicionarHistoricoSistema_(novoId, 'Vinculado ao contrato ' + contrato.numero + ' (' + contrato.empresa + ')' +
         (vigente.aviso ? '. ' + vigente.aviso : ''));
     }
 
@@ -338,7 +338,7 @@ function buscarChamadoParaEdicao(idInput) {
  */
 function adicionarAnexoChamado(chamadoId, tipo, arquivo) {
   const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
-  const resultado = adicionarAnexoGenerico({
+  const resultado = adicionarAnexoGenerico_({
     tabelaAnexos: ticketAnexosTableName,
     idRegistro: chamadoId,
     tipo: tipo,
@@ -348,7 +348,7 @@ function adicionarAnexoChamado(chamadoId, tipo, arquivo) {
   });
 
   if (resultado.sucesso) {
-    adicionarHistoricoSistema(chamadoId, 'Anexo adicionado: "' + resultado.nomeArquivo + '" (' + tipo + ')');
+    adicionarHistoricoSistema_(chamadoId, 'Anexo adicionado: "' + resultado.nomeArquivo + '" (' + tipo + ')');
   }
 
   return resultado;
@@ -357,7 +357,7 @@ function adicionarAnexoChamado(chamadoId, tipo, arquivo) {
 /**
  * Adiciona uma entrada em tbl_chamado_historico pra um chamado.
  */
-function adicionarHistoricoChamado(chamadoId, texto) {
+function adicionarHistoricoChamadoComTrava_(chamadoId, texto) {
   executarComLock(function () { adicionarHistoricoChamado_(chamadoId, texto); });
 }
 
@@ -386,8 +386,8 @@ function adicionarHistoricoChamado_(chamadoId, texto) {
 const HISTORICO_CHAMADO_PREFIXO_SISTEMA = '[SISTEMA] ';
 const HISTORICO_CHAMADO_PREFIXO_EXCLUIDA = '[EXCLUIDA] ';
 
-function adicionarHistoricoSistema(chamadoId, texto) {
-  adicionarHistoricoChamado(chamadoId, HISTORICO_CHAMADO_PREFIXO_SISTEMA + texto);
+function adicionarHistoricoSistema_(chamadoId, texto) {
+  adicionarHistoricoChamadoComTrava_(chamadoId, HISTORICO_CHAMADO_PREFIXO_SISTEMA + texto);
 }
 
 
@@ -396,7 +396,7 @@ function adicionarHistoricoSistema(chamadoId, texto) {
  * Várias entradas de sistema no histórico de uma vez (um setValues só) --
  * usado pela geração automática de preventivas. itens: [{ chamadoId, texto }]
  */
-function adicionarHistoricoSistemaLote(itens) {
+function adicionarHistoricoSistemaLote_(itens) {
   if (!itens || !itens.length) return;
   executarComLock(function () {
     const abaHistorico = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ticketHistoricoTableName);

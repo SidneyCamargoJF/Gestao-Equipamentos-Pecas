@@ -49,7 +49,7 @@ xOld-Apps/                                       código antigo, não usado
 
 | Módulo | Arquivos `back/` | Funções principais |
 |---|---|---|
-| Chamados | `CadastroChamadoBackend.js` | `salvarChamadoBackend`, `buscarChamadoParaEdicao`, `adicionarHistoricoSistema(Lote)`, `adicionarAnexoChamado` |
+| Chamados | `CadastroChamadoBackend.js` | `salvarChamadoBackend`, `buscarChamadoParaEdicao`, `adicionarHistoricoSistema_`, `adicionarHistoricoSistemaLote_`, `adicionarAnexoChamado` |
 | | `ConsultaChamadoBackend.js` | `filtrarChamados`, `buscarChamadoDetalhado`, `alterarStatusChamado`, `desativarChamado`, `reativarChamado`, anotações |
 | | `ChamadoContratoBackend.js` | `buscarContratoVigentePorEquipamento`, `calcularPrazosChamado`, `avaliarAtrasoChamado`, `listarEquipamentosPorLocalizacao`, `verificarPatrimonioChamado`, `listarContratosParaFiltro` |
 | | `ChamadoChecklistBackend.js` | `buscarChecklistChamado`, `salvarChecklistChamado`, `contarPendentesChecklistChamado`, `abrirCorretivaItemChecklist` |
@@ -73,7 +73,7 @@ xOld-Apps/                                       código antigo, não usado
 | `HelperDate.js` | `dateToString`, `dateTimeToString`, `stringToDate`, `parseDataFlex` (aceita Date, `dd/MM/yyyy [HH:mm]` e ISO), `inicioDoDia`, `somarHorasPrazo` |
 | `HelperLock.js` | `executarComLock(fn, timeoutMs)`: `LockService` reentrante com `flush` no fim |
 | `HelperPeriodicidade.js` | `PERIODICIDADES`, `normalizarPeriodicidade`, `lerItemChecklistContrato`, `migrarPeriodicidadeChecklist` |
-| `AnexosBackend.js` | `adicionarAnexoGenerico`, `buscarAnexosGenerico`, `excluirAnexoGenerico` (Drive com hash para detectar duplicados) |
+| `AnexosBackend.js` | `adicionarAnexoGenerico_`, `buscarAnexosGenerico`, `excluirAnexoGenerico_` (Drive com hash para detectar duplicados) |
 | `EquipamentoBuscaBackend.js` | busca de equipamento por patrimônio, nome, especificação e localização |
 
 ## Fluxo de uma gravação (exemplo: abrir chamado)
@@ -82,5 +82,5 @@ xOld-Apps/                                       código antigo, não usado
 2. `salvarChamadoBackend` entra em `executarComLock`, que serializa a geração de ID.
 3. O servidor identifica o equipamento, depois o contrato vigente, e calcula os prazos de SLA.
 4. `proximoIdTabela` devolve o novo ID e a próxima linha. A linha inteira (21 colunas) é gravada com um único `setValues`.
-5. `adicionarHistoricoSistema` registra a abertura e o vínculo com o contrato.
+5. `adicionarHistoricoSistema_` registra a abertura e o vínculo com o contrato.
 6. O servidor devolve `{ sucesso, mensagem, id, ... }` e a tela mostra a mensagem.

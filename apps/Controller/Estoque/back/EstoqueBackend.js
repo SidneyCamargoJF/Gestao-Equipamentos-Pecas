@@ -275,7 +275,7 @@ function registrarMovimentoEstoque_(dados) {
       if (m.erro) return { sucesso: false, mensagem: m.erro };
       gravarMovimento_(m.pecaId, m.tipo, m.quantidade, m.data, m.origem, m.origemId, m.documento, m.valorUnitario, m.observacao);
       if (m.tipo === 'saida' && m.chamadoId) {
-        adicionarHistoricoSistema(m.chamadoId, 'Saída de estoque: ' + m.quantidade + ' × ' + m.nome + (m.patrimonio ? ' (patrimônio ' + m.patrimonio + ')' : '') + (m.observacao ? '. ' + m.observacao : ''));
+        adicionarHistoricoSistema_(m.chamadoId, 'Saída de estoque: ' + m.quantidade + ' × ' + m.nome + (m.patrimonio ? ' (patrimônio ' + m.patrimonio + ')' : '') + (m.observacao ? '. ' + m.observacao : ''));
       }
       const msg = m.tipo === 'ajuste' ? 'Ajuste salvo: ' + m.nome + ' passou de ' + m.saldoAntes + ' para ' + m.saldoFinal + '.'
         : (m.tipo === 'entrada' ? 'Entrada salva: ' : 'Saída salva: ') + m.quantidade + ' × ' + m.nome + '. Saldo: ' + m.saldoFinal + '.';
@@ -322,8 +322,8 @@ function alterarMovimentoEstoque(idInput, dados) {
       ]]);
       const chamadoAntes = String(orig[movOrigemCol]) === 'chamado' ? Number(orig[movOrigemIdCol]) : 0;
       const texto = 'Saída de estoque alterada por ' + nomeUsuarioLogado() + ': ' + m.quantidade + ' × ' + m.nome + (m.patrimonio ? ' (patrimônio ' + m.patrimonio + ')' : '');
-      if (m.chamadoId) adicionarHistoricoSistema(m.chamadoId, texto);
-      if (chamadoAntes && chamadoAntes !== m.chamadoId) adicionarHistoricoSistema(chamadoAntes, 'Saída de estoque desvinculada deste chamado (' + orig[movQuantidadeCol] + ' item(ns)).');
+      if (m.chamadoId) adicionarHistoricoSistema_(m.chamadoId, texto);
+      if (chamadoAntes && chamadoAntes !== m.chamadoId) adicionarHistoricoSistema_(chamadoAntes, 'Saída de estoque desvinculada deste chamado (' + orig[movQuantidadeCol] + ' item(ns)).');
       return { sucesso: true, mensagem: 'Movimentação alterada. Saldo de ' + m.nome + ': ' + m.saldoFinal + '.', saldo: m.saldoFinal };
     });
   } catch (e) {
@@ -353,7 +353,7 @@ function estornarMovimentoEstoque(idInput, motivo) {
       aba.getRange(linha, movDtExclusaoCol + 1).setValue(hojeEstoque_());
       aba.getRange(linha, movObservacaoCol + 1).setValue(String(l[movObservacaoCol] || '') + ' [Excluído por ' + nomeUsuarioLogado() + ': ' + m + ']');
       if (String(l[movOrigemCol]) === 'chamado' && Number(l[movOrigemIdCol])) {
-        adicionarHistoricoSistema(Number(l[movOrigemIdCol]), 'Saída de estoque excluída (' + l[movQuantidadeCol] + ' item(ns)). Motivo: ' + m);
+        adicionarHistoricoSistema_(Number(l[movOrigemIdCol]), 'Saída de estoque excluída (' + l[movQuantidadeCol] + ' item(ns)). Motivo: ' + m);
       }
       return { sucesso: true, mensagem: 'Movimentação excluída.' };
     });

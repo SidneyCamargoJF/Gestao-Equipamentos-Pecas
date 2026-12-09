@@ -221,7 +221,7 @@ function desativarChamado(idInput) {
                 abaChamados.getRange(linhaReal, ticketsStatusCol).setValue("Cancelado");
                 abaChamados.getRange(linhaReal, ticketsDtExclusaoCol).setValue(dataAtual);
                 abaChamados.getRange(linhaReal, 1, 1, numColumnsTickets).setBackground("#F4CCCC");
-                adicionarHistoricoSistema(idBuscado, 'Chamado desativado');
+                adicionarHistoricoSistema_(idBuscado, 'Chamado desativado');
                 return { sucesso: true, mensagem: "Chamado desativado com sucesso." };
             }
         }
@@ -290,12 +290,12 @@ function alterarStatusChamado(idInput, novoStatus, motivo, observacoesEquip) {
                     // OS com itens de checklist pendentes: o motivo informado
                     // é a justificativa das pendências.
                     const pendentes = contarPendentesChecklistChamado(idBuscado);
-                    adicionarHistoricoSistema(idBuscado, pendentes
+                    adicionarHistoricoSistema_(idBuscado, pendentes
                         ? 'Chamado encerrado com ' + pendentes + ' item(ns) de checklist pendente(s). Motivo: ' + motivoLimpo
                         : 'Chamado encerrado. Motivo: ' + motivoLimpo);
-                    if (textoObsEquip) adicionarHistoricoSistema(idBuscado, 'Observações por equipamento no encerramento:\n' + textoObsEquip);
+                    if (textoObsEquip) adicionarHistoricoSistema_(idBuscado, 'Observações por equipamento no encerramento:\n' + textoObsEquip);
                 } else {
-                    adicionarHistoricoSistema(idBuscado, 'Status alterado para "' + novoStatus + '".');
+                    adicionarHistoricoSistema_(idBuscado, 'Status alterado para "' + novoStatus + '".');
                 }
                 return { sucesso: true, mensagem: 'Status atualizado para "' + novoStatus + '".' };
             }
@@ -332,7 +332,7 @@ function reativarChamado(idInput, motivo) {
                 abaChamados.getRange(linhaReal, ticketsStatusCol).setValue("Aberto");
                 abaChamados.getRange(linhaReal, ticketsDtExclusaoCol).setValue('');
                 abaChamados.getRange(linhaReal, 1, 1, numColumnsTickets).setBackground(null);
-                adicionarHistoricoSistema(idBuscado, 'Chamado reativado'); 
+                adicionarHistoricoSistema_(idBuscado, 'Chamado reativado'); 
                 return { sucesso: true, mensagem: "Chamado reativado com sucesso." };
             }
         }
@@ -378,7 +378,7 @@ function buscarAnexosChamado (chamadoId) {
 /**
  * Adiciona uma anotação manual ao histórico do chamado (aba Histórico --
  * campo de texto livre, tipo "Serviço acompanhado no período da manhã").
- * Reaproveita adicionarHistoricoChamado (mesma função usada ao abrir o
+ * Reaproveita adicionarHistoricoChamadoComTrava_ (mesma função usada ao abrir o
  * chamado), sem o prefixo de sistema -- por isso entra como tipo
  * "anotacao" (editável/excluível) quando lida de volta.
  */
@@ -389,7 +389,7 @@ function adicionarAnotacaoChamado(chamadoId, texto) {
         return { sucesso: false, mensagem: 'Escreva algo antes de adicionar.' };
     }
 
-    adicionarHistoricoChamado(chamadoId, textoLimpo);
+    adicionarHistoricoChamadoComTrava_(chamadoId, textoLimpo);
     return { sucesso: true, mensagem: 'Anotação adicionada.' };
 }
 
@@ -472,10 +472,10 @@ function excluirAnotacaoChamado(historicoId) {
 
 function excluirAnexoChamado(anexoId) {
   const semAcesso = semPermissao_('nav-chamado-view'); if (semAcesso) return semAcesso;
-    const resultado = excluirAnexoGenerico(ticketAnexosTableName, anexoId, firstLineTicketAnexos, numColumnsTicketAnexos);
+    const resultado = excluirAnexoGenerico_(ticketAnexosTableName, anexoId, firstLineTicketAnexos, numColumnsTicketAnexos);
 
     if (resultado.sucesso) {
-        adicionarHistoricoSistema(resultado.idRegistro, 'Anexo excluído: "' + resultado.nomeArquivo + '" (' + resultado.tipo + ')');
+        adicionarHistoricoSistema_(resultado.idRegistro, 'Anexo excluído: "' + resultado.nomeArquivo + '" (' + resultado.tipo + ')');
     }
 
     return resultado;

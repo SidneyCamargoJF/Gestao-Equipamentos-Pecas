@@ -578,7 +578,7 @@ function salvarNotaFiscal_(d) {
   (Array.isArray(d.arquivos) ? d.arquivos : []).forEach(function (arq) {
     if (!arq || !arq.base64) return;
     const tipoAnexo = TIPOS_ANEXO_NOTA.indexOf(arq.tipoAnexo) !== -1 ? arq.tipoAnexo : 'Outro';
-    const r = adicionarAnexoGenerico({
+    const r = adicionarAnexoGenerico_({
       tabelaAnexos: nfAnexosTableName, idRegistro: nfId, tipo: tipoAnexo,
       arquivo: { nome: arq.nome, tipo: arq.tipo, base64: arq.base64 },
       firstLine: firstLineNfAnexos, numColumns: numColumnsNfAnexos
@@ -766,7 +766,7 @@ function excluirAnexoNotaFiscal(anexoId) {
   const semAcesso = semPermissao_('nav-notas-view'); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
-      const r = excluirAnexoGenerico(nfAnexosTableName, anexoId, firstLineNfAnexos, numColumnsNfAnexos);
+      const r = excluirAnexoGenerico_(nfAnexosTableName, anexoId, firstLineNfAnexos, numColumnsNfAnexos);
       if (r && r.sucesso && r.idRegistro) sincronizarAquisicoesNota_(Number(r.idRegistro));
       return r;
     });

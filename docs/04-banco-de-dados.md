@@ -199,7 +199,7 @@ Itens a executar numa OS: uma linha para cada combinação de equipamento e item
 
 **tbl_contratos_anexos** — [ContratoAnexosModel.js](../apps/01-Model/ContratoAnexosModel.js). Tem a mesma estrutura de `tbl_chamado_anexos`, com o ID do contrato na coluna B.
 
-Ao salvar um contrato, as linhas filhas anteriores (equipamentos, serviços, produtos, checklist e SLA) recebem data de exclusão e as atuais são gravadas de novo com IDs novos (`excluirAnterioresContrato`). Por isso, o `CHECKLIST_ID` gravado numa OS já gerada pode apontar para uma linha que depois foi excluída. A OS guarda uma cópia da descrição e da periodicidade e não depende dessa linha.
+Ao salvar um contrato, as linhas filhas anteriores (equipamentos, serviços, produtos, checklist e SLA) recebem data de exclusão e as atuais são gravadas de novo com IDs novos (`excluirAnterioresContrato_`). Por isso, o `CHECKLIST_ID` gravado numa OS já gerada pode apontar para uma linha que depois foi excluída. A OS guarda uma cópia da descrição e da periodicidade e não depende dessa linha.
 
 ---
 

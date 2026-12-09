@@ -549,7 +549,7 @@ function enviarEmailChamado(dados) {
       catch (erroGuardar) { console.error('Anexo enviado não guardado: ' + erroGuardar.message); }
     });
 
-    adicionarHistoricoSistema(chamadoId, 'E-mail enviado para ' + para.itens.join(', ') +
+    adicionarHistoricoSistema_(chamadoId, 'E-mail enviado para ' + para.itens.join(', ') +
       (cc.itens.length ? ' (cópia: ' + cc.itens.join(', ') + ')' : '') +
       (envio.confirmacao ? ', com confirmação de leitura solicitada' : '') + '. Assunto: ' + assunto +
       (nomesAnexos.length ? '. Anexos: ' + nomesAnexos.join(', ') : ''));

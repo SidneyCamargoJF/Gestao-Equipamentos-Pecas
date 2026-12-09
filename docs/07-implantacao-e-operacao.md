@@ -31,6 +31,8 @@ No editor do Apps Script (selecione a função e clique em **Executar**):
 
 O resultado de cada execução aparece em **Registro de execução** (log). `criarTabelasNovasSeNecessario()` continua existindo e hoje faz o mesmo que `executarMigracoes()`.
 
+As rotinas que alteram dados (`executarMigracoes`, `instalarGatilhoPreventivas`, `preencherCamposNovosChamados`, `migrarPeriodicidadeChecklist`, `migrarDuplicadosChecklistContrato`, `restringirAnexosExistentesAoDominio`) só rodam para administrador: quem está logado no sistema como administrador ou cujo e-mail Google está na propriedade `ADMINS`. Pelo editor vale a segunda regra; se aparecer "Somente administradores podem executar esta rotina", inclua o seu e-mail em `ADMINS`.
+
 ### Migrações
 
 - **Estrutura (roda sempre):** uma por aba, a partir do esquema de todas as tabelas (`esquemaTabelas_`). Aba que não existe é criada com o cabeçalho na linha 2; aba que existe só recebe os nomes de cabeçalho que estão **vazios** (as colunas novas no fim). Nada é renomeado, reordenado ou apagado, e os dados não são tocados. Cabeçalho com nome diferente aparece como aviso no log. Em aba antiga com o cabeçalho na linha 1 (e a linha 2 vazia), completa a linha 1.

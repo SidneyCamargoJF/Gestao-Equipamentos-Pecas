@@ -229,7 +229,7 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
   if (novasOS.length) {
     abaChamados.getRange(posChamado.proximaLinha, 1, novasOS.length, numColumnsTickets).setValues(novasOS);
     abaChecklist.getRange(posItem.proximaLinha, 1, novosItens.length, numColumnsTicketChecklist).setValues(novosItens);
-    adicionarHistoricoSistemaLote(historico);
+    adicionarHistoricoSistemaLote_(historico);
   }
 
   const mensagem = 'Competência ' + competencia + ': ' + novasOS.length + ' chamado(s) e ' + novosItens.length + ' itens de checklist criados.';
@@ -249,6 +249,7 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
 // instalarGatilhoPreventivas). Gatilhos são de quem os instala: rode com a
 // conta que deve "ser" o sistema.
 function instalarGatilhoPreventivas() {
+  exigirAdministrador_();   // rotina de manutenção: só administrador (sistema ou propriedade ADMINS)
   try {
     const existente = ScriptApp.getProjectTriggers().some(function (t) {
       return t.getHandlerFunction() === 'gerarPreventivasDoMes';

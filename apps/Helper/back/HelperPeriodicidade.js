@@ -47,6 +47,7 @@ function lerItemChecklistContrato(linha) {
  * o prefixo da descrição. Linhas já convertidas não são alteradas.
  */
 function migrarPeriodicidadeChecklist() {
+  exigirAdministrador_();   // rotina de manutenção: só administrador (sistema ou propriedade ADMINS)
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsChecklistTableName);
   const dados = ReadSheet(contractsChecklistTableName, firstLineContractsChecklist, numColumnsContractsChecklist);
   let alteradas = 0;
@@ -66,12 +67,13 @@ function migrarPeriodicidadeChecklist() {
 /**
  * Rodar UMA VEZ pelo editor do Apps Script: limpa duplicidades que já
  * existem em tbl_contratos_Checklist (itens repetidos de antes da
- * blindagem em salvarChecklistContrato -- ver CadastroContratoBackend.js).
+ * blindagem em salvarChecklistContrato_ -- ver CadastroContratoBackend.js).
  * Pra cada grupo (mesmo contrato + descrição + periodicidade + categoria/tipo)
  * com mais de uma linha ativa, mantém só a mais recente e marca
  * DATA_EXCLUSAO nas outras. Não altera linhas já excluídas.
  */
 function migrarDuplicadosChecklistContrato() {
+  exigirAdministrador_();   // rotina de manutenção: só administrador (sistema ou propriedade ADMINS)
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsChecklistTableName);
   const dados = ReadSheet(contractsChecklistTableName, firstLineContractsChecklist, numColumnsContractsChecklist);
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');

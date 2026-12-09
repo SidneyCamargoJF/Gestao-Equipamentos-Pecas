@@ -157,7 +157,7 @@ function salvarChecklistChamado_(chamadoId, itens) {
   aba.getRange(primeira + firstLineTicketChecklist, 1, bloco.length, numColumnsTicketChecklist).setValues(bloco);
 
   const resumo = resumoChecklist_(indices.map(function (idx) { return bloco[idx - primeira]; }));
-  adicionarHistoricoSistema(idChamado, 'Checklist atualizado: ' + resumo.ok + ' ok, ' + resumo.nao_conforme +
+  adicionarHistoricoSistema_(idChamado, 'Checklist atualizado: ' + resumo.ok + ' ok, ' + resumo.nao_conforme +
     ' não conformes, ' + resumo.pendente + ' pendentes' + (resumo.nao_aplicavel ? ', ' + resumo.nao_aplicavel + ' não aplicáveis' : ''));
 
   return { sucesso: true, mensagem: 'Checklist salvo (' + alterados + ' item(ns) alterado(s)).', alterados: alterados, resumo: resumo };
@@ -208,8 +208,8 @@ function abrirCorretivaItemChecklist_(itemId) {
   }, { contratoId: os[ticketsContratoIdCol - 1] });
   if (!resposta.sucesso) return resposta;
 
-  adicionarHistoricoSistema(resposta.id, 'Aberta a partir do chamado #' + osId + ', item "' + descricaoItem + '"');
-  adicionarHistoricoSistema(osId, marca + '("' + descricaoItem + '"): chamado #' + resposta.id);
+  adicionarHistoricoSistema_(resposta.id, 'Aberta a partir do chamado #' + osId + ', item "' + descricaoItem + '"');
+  adicionarHistoricoSistema_(osId, marca + '("' + descricaoItem + '"): chamado #' + resposta.id);
 
   return { sucesso: true, mensagem: 'Chamado corretivo #' + resposta.id + ' aberto.', id: resposta.id };
 }
