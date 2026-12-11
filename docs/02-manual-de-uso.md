@@ -155,7 +155,7 @@ Fica em **Cadastros → Lotações e Setores** (só administradores e diretores)
 
 - **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários e as peças.
 - 🗑️ desativa. Não dá para desativar uma lotação ou um setor com usuários ativos.
-- São as listas de lotação e setor do cadastro de **Usuários**, do **Profile** e do pedido de acesso no login, e a lotação de **Peças e produtos**.
+- São as listas de lotação e setor do cadastro de **Usuários**, do **Perfil** e do pedido de acesso no login, e a lotação de **Peças e produtos**.
 
 ## Fornecedores
 
@@ -419,10 +419,10 @@ Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser 
 - O login não pode se repetir.
 - O sistema identifica quem está usando pelo **login**. O **nome** cadastrado é o que aparece em "Aberto por" e no registro do checklist.
 - Quem não está cadastrado aparece como "Desconhecido".
-- O **avatar** (foto ou iniciais do usuário), no canto direito da barra de menu, abre um menu com o **nome**, o **setor** e a **lotação**. Nele, **Profile** abre o formulário dos próprios dados. Clicar fora ou Esc fecha o menu. Sem cadastro, aparecem o e-mail e o aviso "Não cadastrado em Usuários".
+- O **avatar** (foto ou iniciais do usuário), no canto direito da barra de menu, abre um menu com o **nome**, o **setor** e a **lotação**. Nele, **Perfil** abre o formulário dos próprios dados. Clicar fora ou Esc fecha o menu. Sem cadastro, aparecem o e-mail e o aviso "Não cadastrado em Usuários".
 
-### Profile
+### Perfil
 
-Menu do avatar → **Profile**. Qualquer usuário altera os próprios dados: **foto**, nome *, lotação, setor, e-mail (não pode ser o de outro usuário) e telefone / ramal. Usuário, matrícula e grupo aparecem só para leitura; mudam em **Configuração → Usuários**.
+Menu do avatar → **Perfil**. Qualquer usuário altera os próprios dados: **foto**, nome *, lotação, setor, e-mail (não pode ser o de outro usuário) e telefone / ramal. Usuário, matrícula e grupo aparecem só para leitura; mudam em **Configuração → Usuários**.
 
 - **Foto:** **Escolher foto** abre o arquivo (no celular, também a câmera); a imagem é recortada no centro e reduzida. **Remover foto** volta para as iniciais. Só vale depois de **Salvar**.

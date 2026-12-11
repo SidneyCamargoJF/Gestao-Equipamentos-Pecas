@@ -1,5 +1,5 @@
 // =====================================================
-// PROFILE: o próprio usuário vê e altera os seus dados e a sua foto.
+// PERFIL: o próprio usuário vê e altera os seus dados e a sua foto.
 // Só mexe na linha de quem está na sessão (nunca recebe id da tela).
 // Matrícula, usuário (login) e grupo só mudam em Configuração > Usuários.
 // A foto (avatar) vem da tela já recortada e reduzida e fica na própria
@@ -92,7 +92,7 @@ function salvarMeuPerfil(dados) {
         if (aba.getMaxColumns() <= userAvatarCol) aba.insertColumnsAfter(aba.getMaxColumns(), userAvatarCol + 1 - aba.getMaxColumns());
         aba.getRange(u.linha, userAvatarCol + 1).setValue(avatar);
       }
-      return { sucesso: true, mensagem: 'Profile salvo com sucesso!' };
+      return { sucesso: true, mensagem: 'Perfil salvo com sucesso!' };
     });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
