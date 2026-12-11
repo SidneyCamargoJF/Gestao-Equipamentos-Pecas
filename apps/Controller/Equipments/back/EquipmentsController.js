@@ -133,6 +133,7 @@ function buscarEquipamentoParaEdicao(idInput) {
             capacidade: String(l[model.colCapacidade] || ''),
             modelo: String(l[model.colModelo] || ''),
             sequencia: String(l[model.colSequencia] || ''),
+            lotacao: String(l[model.colLotacao] || ''),
             localizacao: String(l[model.colLocalizacao] || ''),
             fornecedor: String(l[model.colFornecedor] || ''),
             dataEntrada: converterParaInputDateEquip_(l[model.colDataEntrada]),
@@ -174,6 +175,7 @@ function buscarEquipamentoDetalhado(idInput) {
             capacidade: String(l[model.colCapacidade] || ''),
             modelo: String(l[model.colModelo] || ''),
             sequencia: String(l[model.colSequencia] || ''),
+            lotacao: String(l[model.colLotacao] || ''),
             localizacao: String(l[model.colLocalizacao] || ''),
             fornecedor: String(l[model.colFornecedor] || ''),
             dataEntrada: formatarDataExibicaoEquip_(l[model.colDataEntrada]),
@@ -235,8 +237,10 @@ function salvarEquipamento_(dados) {
     const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('tbl_equipamentos');
     if (!aba) return { sucesso: false, mensagem: "Aba 'tbl_equipamentos' não foi encontrada na planilha." };
 
+    if (aba.getMaxColumns() < model.numColumns) aba.insertColumnsAfter(aba.getMaxColumns(), model.numColumns - aba.getMaxColumns());
     const linhas = ReadSheet('tbl_equipamentos', 3, model.numColumns);
     const idEdicao = Number(dados.id) || 0;
+    const lotacao = String(dados.lotacao || '').trim();
     const dataHoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
     for (let i = 0; i < linhas.length; i++) {
@@ -259,6 +263,7 @@ function salvarEquipamento_(dados) {
           aba.getRange(linhaReal, model.colModelo + 1).setValue(dados.modelo || '');
           aba.getRange(linhaReal, model.colPatrimonio + 1).setValue(patrimonio);
           aba.getRange(linhaReal, model.colSequencia + 1).setValue(dados.sequencia || '');
+          if (dados.lotacao !== undefined) aba.getRange(linhaReal, model.colLotacao + 1).setValue(lotacao);
           aba.getRange(linhaReal, model.colLocalizacao + 1).setValue(dados.localizacao || '');
           aba.getRange(linhaReal, model.colFornecedor + 1).setValue(dados.fornecedor || '');
           aba.getRange(linhaReal, model.colDataEntrada + 1).setValue(dados.dataEntrada || '');
@@ -305,6 +310,8 @@ function salvarEquipamento_(dados) {
     novaLinha[model.colDtExclusao] = '';
     novaLinha[model.colEstado] = estado;
     novaLinha[model.colPatrimonioAnterior] = patrimonioAnteriorBruto;
+    novaLinha[model.colLotacao] = lotacao;
+    for (let k = 0; k < novaLinha.length; k++) if (novaLinha[k] === undefined) novaLinha[k] = '';
 
     aba.appendRow(novaLinha);
     const novaUltimaLinha = aba.getLastRow();

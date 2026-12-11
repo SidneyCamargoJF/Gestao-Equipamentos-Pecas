@@ -1,13 +1,16 @@
 let LocalTableName = 'tbl_localizacao'
 let firstLineLocal  = 3
-let numColumnsLocal = 6
+let numColumnsLocal = 7
 
+// 1-based (A = 1). Ordem da aba: ID, LOTACAO, LOCALIZADOR (nome), OBSERVACAO,
+// DATA_CADASTRO, DATA_EXCLUSAO, DATA_ALTERACAO.
 let localIdCol = 1
-let localNameCol = 2
-let localObservacaoCol = 3
-let localDtCadastroCol = 4
-let LocalDtExclusaoCol = 5
-let LocalDtAlteracao = 6
+let localLotacaoCol = 2
+let localNameCol = 3
+let localObservacaoCol = 4
+let localDtCadastroCol = 5
+let LocalDtExclusaoCol = 6
+let LocalDtAlteracao = 7
 
 // Só as localizações não excluídas, no mesmo formato de ReadLocations
 // ([id, nome]) -- para os selects dos cadastros.
@@ -17,9 +20,11 @@ function ReadLocationsAtivas() {
     .map(function (l) { return [l[localIdCol - 1], l[localNameCol - 1]]; });
 }
 
+// Todas (inclusive excluídas), [id, nome]
 function ReadLocations() {
-
-  return ReadSheet('tbl_localizacao', 3, 2)
+  return ReadSheet(LocalTableName, firstLineLocal, numColumnsLocal)
+    .filter(function (l) { return l[localIdCol - 1] !== ''; })
+    .map(function (l) { return [l[localIdCol - 1], l[localNameCol - 1]]; });
 }
 
 /**
@@ -58,7 +63,11 @@ function cadastrarLocalizacao_(nomeLocalizacaoInput) {
     const novoId = proximoIdColuna(abaLocalizacao, firstLineLocal, 1);
     const dataHoje = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
 
-    abaLocalizacao.appendRow([novoId, nomeLocalizacao, dataHoje]);
+    const novaLinha = new Array(numColumnsLocal).fill('');
+    novaLinha[localIdCol - 1] = novoId;
+    novaLinha[localNameCol - 1] = nomeLocalizacao;
+    novaLinha[localDtCadastroCol - 1] = dataHoje;
+    abaLocalizacao.appendRow(novaLinha);
 
     return { sucesso: true, mensagem: "Localização cadastrada com sucesso!", id: novoId };
   } catch (e) {

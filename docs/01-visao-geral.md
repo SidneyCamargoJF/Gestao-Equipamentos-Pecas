@@ -16,7 +16,7 @@ Centralizar, num só lugar, o controle de:
 |---|---|---|
 | Dashboard | `dashboard` | Indicadores: manutenção do mês, chamados, contratos, equipamentos, peças e fornecedores |
 | Cadastros → Marcas | `marcas-view` | Marcas usadas por equipamentos e peças |
-| Cadastros → Lotações e Setores | `lotacoes-view` | Lotações e os setores de cada uma, usados em usuários e em peças |
+| Cadastros → Lotações e Setores | `lotacoes-view` | Lotações e os setores de cada uma, usados em usuários, peças e equipamentos |
 | Cadastros → Equipamentos | `equipments-view` | Cadastro e consulta de equipamentos |
 | Cadastros → Peças | `pecas-view` | Cadastro e consulta de peças |
 | Contratos | `contratos-view` | Contratos de manutenção e seus dados vinculados |

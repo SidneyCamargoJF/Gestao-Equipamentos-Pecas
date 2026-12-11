@@ -20,7 +20,7 @@ Padrões das consultas:
 **Campos:**
 - nome, marca, capacidade e modelo;
 - patrimônio e sequência;
-- localização, fornecedor e **estado** (Novo, Bom, Ruim, Péssimo ou Velho);
+- **lotação** (opcional, da lista de [Lotações e Setores](#lotações-e-setores)), localização, fornecedor e **estado** (Novo, Bom, Ruim, Péssimo ou Velho);
 - data de entrada, nota fiscal, processo SEI, data de garantia, valor e observações.
 
 **Regras:**
@@ -153,15 +153,15 @@ Ficam em **Cadastros → Marcas** e **Cadastros → Localizações** (cada item 
 
 Fica em **Cadastros → Lotações e Setores** (só administradores e diretores). À esquerda, as lotações; ao clicar numa, à direita aparecem os **setores dela**. A busca acha pelo nome da lotação ou do setor.
 
-- **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários e as peças.
+- **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários, as peças e os equipamentos.
 - 🗑️ desativa. Não dá para desativar uma lotação ou um setor com usuários ativos.
-- São as listas de lotação e setor do cadastro de **Usuários**, do **Profile** e do pedido de acesso no login, e a lotação de **Peças e produtos**.
+- São as listas de lotação e setor do cadastro de **Usuários**, do **Profile** e do pedido de acesso no login, e a lotação de **Peças e produtos** e de **Equipamentos**.
 
 ## Fornecedores
 
 **Campos:**
 - tipo: prestador de serviço e/ou distribuidor de produtos;
-- razão social, nome fantasia, CNPJ e inscrições estadual e municipal;
+- razão social, nome fantasia, CNPJ e inscrições estadual e municipal (as inscrições são opcionais);
 - e-mail, telefone, celular e WhatsApp;
 - endereço completo.
 
