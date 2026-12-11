@@ -40,6 +40,22 @@
   }
 
   // 
+  // MÁSCARA DE CELULAR / WHATSAPP: (99) 9 9999-9999 (DDD + 9 dígitos)
+  // 
+  function formatarCelular(v) {
+    const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+    if (!d) return '';
+    if (d.length <= 2) return '(' + d;
+    if (d.length <= 3) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 7) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 3) + ' ' + d.slice(3);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 3) + ' ' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+
+  function mascaraCelular(input) {
+    input.addEventListener('input', function () { this.value = formatarCelular(this.value); });
+  }
+
+  // 
   // MÁSCARA DE CNPJ
   // 
   function mascaraCNPJ(input) {
@@ -313,8 +329,9 @@
     document.getElementById('inscricaoMunicipal').value = dados.inscricaoMunicipal || '';
     document.getElementById('emailFornecedor').value = dados.email || '';
     document.getElementById('telefoneFixo').value = dados.telefoneFixo || '';
-    document.getElementById('telefoneCelular').value = dados.telefoneCelular || '';
-    document.getElementById('whatsapp').value = dados.whatsapp || '';
+    // cadastros antigos (sem máscara ou no formato 99999-9999) já aparecem no novo
+    document.getElementById('telefoneCelular').value = formatarCelular(dados.telefoneCelular);
+    document.getElementById('whatsapp').value = formatarCelular(dados.whatsapp);
     document.getElementById('cep').value = dados.cep || '';
     document.getElementById('ruaAvenida').value = dados.ruaAvenida || '';
     document.getElementById('numeroFornecedor').value = dados.numero || '';
@@ -534,11 +551,11 @@
     if (telFixoField) mascaraTelefone(telFixoField);
 
     const telCelularField = document.getElementById('telefoneCelular');
-    if (telCelularField) mascaraTelefone(telCelularField);
+    if (telCelularField) mascaraCelular(telCelularField);
     preencherWhatsapp();
 
     const whatsappField = document.getElementById('whatsapp');
-    if (whatsappField) mascaraTelefone(whatsappField);
+    if (whatsappField) mascaraCelular(whatsappField);
 
     const emailField = document.getElementById('emailFornecedor');
     if (emailField) emailField.addEventListener('blur', verificarEmailAoSair);
