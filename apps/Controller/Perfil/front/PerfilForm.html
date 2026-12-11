@@ -1,0 +1,83 @@
+<section id="page-perfil" class="spa-page">
+
+  <div class="page-header">
+    <div class="actions-bar">
+      <h1 class="page-title">👤 Profile</h1>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" onclick="voltarPagina()">Cancelar</button>
+      <button type="button" class="btn-success" id="perfilBtnSalvar" onclick="salvarPerfilUI()">Salvar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <form autocomplete="off" onsubmit="return false;">
+
+      <fieldset class="fieldset-principal">
+        <legend class="fieldset-legend">Foto</legend>
+        <div class="perfil-foto">
+          <div class="perfil-avatar" id="perfilAvatar">…</div>
+          <div>
+            <div class="perfil-foto-botoes">
+              <button type="button" class="btn-primary" onclick="document.getElementById('perfilArquivo').click()">📷 Escolher foto</button>
+              <button type="button" class="btn-secondary" id="perfilBtnRemoverFoto" onclick="removerAvatarPerfil()" hidden>Remover foto</button>
+            </div>
+            <p class="perfil-foto-dica">JPG, PNG ou WebP. A foto é recortada no centro. Só vale depois de salvar.</p>
+            <input type="file" id="perfilArquivo" accept="image/*" data-ignorar-alteracao hidden onchange="escolherAvatarPerfil(this)">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset-principal">
+        <legend class="fieldset-legend">Meus dados</legend>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label class="field__label" for="perfilNome">Nome *</label>
+            <input class="field__input" type="text" id="perfilNome">
+          </div>
+          <div class="field">
+            <label class="field__label" for="perfilLotacao">Lotação</label>
+            <input class="field__input" type="text" id="perfilLotacao">
+          </div>
+          <div class="field">
+            <label class="field__label" for="perfilSetor">Setor</label>
+            <input class="field__input" type="text" id="perfilSetor">
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label class="field__label" for="perfilEmail">E-mail</label>
+            <input class="field__input" type="email" id="perfilEmail" placeholder="nome@dominio...">
+          </div>
+          <div class="field">
+            <label class="field__label" for="perfilTelefone">Telefone / ramal</label>
+            <input class="field__input" type="text" id="perfilTelefone" inputmode="tel" placeholder="(41) 3210-0000 / 1234" oninput="aplicarMascaraTelefoneRamal(this)">
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- só leitura: mudam em Configuração > Usuários -->
+      <fieldset class="fieldset-principal">
+        <legend class="fieldset-legend">Acesso</legend>
+        <div class="form-grid-3">
+          <div class="field">
+            <label class="field__label" for="perfilUsuario">Usuário</label>
+            <input class="field__input" type="text" id="perfilUsuario" disabled>
+          </div>
+          <div class="field">
+            <label class="field__label" for="perfilMatricula">Matrícula</label>
+            <input class="field__input" type="text" id="perfilMatricula" disabled>
+          </div>
+          <div class="field">
+            <label class="field__label" for="perfilGrupo">Grupo</label>
+            <input class="field__input" type="text" id="perfilGrupo" disabled>
+          </div>
+        </div>
+        <p class="perfil-foto-dica">Para alterar usuário, matrícula ou grupo, fale com um administrador ou diretor.</p>
+      </fieldset>
+
+    </form>
+  </div>
+</section>

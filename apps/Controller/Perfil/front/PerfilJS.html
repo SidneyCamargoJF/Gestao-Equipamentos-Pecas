@@ -1,0 +1,122 @@
+<script>
+// ===== PROFILE: dados e foto do próprio usuário (menu do avatar > Profile) =====
+// Servidor: apps/Controller/Perfil/back/PerfilBackend.js
+
+const AVATAR_LADO = 160;               // px: a foto é gravada quadrada, já reduzida
+const AVATAR_ARQUIVO_MAX = 15 * 1024 * 1024;
+
+const CAMPOS_PERFIL = {
+  nome: 'perfilNome', lotacao: 'perfilLotacao', setor: 'perfilSetor', email: 'perfilEmail',
+  telefone: 'perfilTelefone', usuario: 'perfilUsuario', matricula: 'perfilMatricula', grupoTexto: 'perfilGrupo'
+};
+
+let perfilAvatar = '';                 // foto mostrada no formulário (data URL ou '')
+let perfilAvatarMudou = false;
+
+async function renderPerfil() {
+  Object.keys(CAMPOS_PERFIL).forEach(k => { document.getElementById(CAMPOS_PERFIL[k]).value = ''; });
+  perfilAvatar = '';
+  perfilAvatarMudou = false;
+  desenharAvatarPerfil();
+  const salvar = document.getElementById('perfilBtnSalvar');
+  salvar.disabled = true;              // não deixa salvar antes de carregar
+  exibirModal('processando');
+  let r = null;
+  try { r = await runServerFunction('buscarMeuPerfil'); } catch (e) { console.error('Erro ao carregar o profile:', e); }
+  finally { fecharModal('processando'); }
+  if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao carregar o profile.', 'erro'); return; }
+  Object.keys(CAMPOS_PERFIL).forEach(k => {
+    document.getElementById(CAMPOS_PERFIL[k]).value = k === 'telefone' ? formatarTelefoneRamal(r.perfil[k]) : (r.perfil[k] || '');
+  });
+  perfilAvatar = r.perfil.avatar || '';
+  desenharAvatarPerfil();
+  salvar.disabled = false;
+}
+
+// Foto (ou, sem foto, as iniciais) dentro do elemento
+function desenharAvatar(el, foto, nome) {
+  if (!el) return;
+  el.textContent = '';
+  if (!foto) { el.textContent = iniciaisUsuarioMenu(nome); return; }
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = foto;
+  el.appendChild(img);
+}
+
+function desenharAvatarPerfil() {
+  desenharAvatar(document.getElementById('perfilAvatar'), perfilAvatar, document.getElementById('perfilNome').value);
+  document.getElementById('perfilBtnRemoverFoto').hidden = !perfilAvatar;
+}
+
+async function escolherAvatarPerfil(input) {
+  const arquivo = input.files && input.files[0];
+  input.value = '';                    // deixa escolher o mesmo arquivo de novo
+  if (!arquivo) return;
+  if (arquivo.type && arquivo.type.indexOf('image/') !== 0) { mostrarMensagem('Escolha um arquivo de imagem.', 'aviso'); return; }
+  if (arquivo.size > AVATAR_ARQUIVO_MAX) { mostrarMensagem('A imagem passa de 15 MB.', 'aviso'); return; }
+  try {
+    perfilAvatar = await reduzirAvatar(arquivo);
+    perfilAvatarMudou = true;
+    desenharAvatarPerfil();
+  } catch (e) {
+    mostrarMensagem('Não foi possível abrir essa imagem. Tente uma foto JPG ou PNG.', 'aviso');
+  }
+}
+
+// Recorta o quadrado do centro, reduz e devolve um JPEG (data URL)
+function reduzirAvatar(arquivo) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const lado = Math.min(img.naturalWidth, img.naturalHeight);
+      if (!lado) { reject(new Error('Imagem vazia')); return; }
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = AVATAR_LADO;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';          // PNG transparente: fundo branco
+      ctx.fillRect(0, 0, AVATAR_LADO, AVATAR_LADO);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, AVATAR_LADO, AVATAR_LADO);
+      // cabe na célula da planilha (PerfilBackend: AVATAR_TAMANHO_MAX)
+      let qualidade = 0.85, saida = canvas.toDataURL('image/jpeg', qualidade);
+      while (saida.length > 45000 && qualidade > 0.3) { qualidade -= 0.15; saida = canvas.toDataURL('image/jpeg', qualidade); }
+      resolve(saida);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imagem inválida')); };
+    img.src = url;
+  });
+}
+
+function removerAvatarPerfil() {
+  perfilAvatar = '';
+  perfilAvatarMudou = true;
+  desenharAvatarPerfil();
+}
+
+async function salvarPerfilUI() {
+  const v = k => document.getElementById(CAMPOS_PERFIL[k]).value.trim();
+  const dados = { nome: v('nome'), lotacao: v('lotacao'), setor: v('setor'), email: v('email'), telefone: v('telefone') };
+  if (!dados.nome) { mostrarMensagem('Digite o nome.', 'aviso'); return; }
+  if (dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) { mostrarMensagem('E-mail inválido.', 'aviso'); return; }
+  if (perfilAvatarMudou) dados.avatar = perfilAvatar;
+  const salvar = document.getElementById('perfilBtnSalvar');
+  salvar.disabled = true;
+  try {
+    const r = await runServerFunction('salvarMeuPerfil', dados);
+    if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao salvar o profile.', 'erro'); return; }
+    perfilAvatarMudou = false;
+    marcarFormularioSalvo();
+    desenharAvatarPerfil();
+    carregarUsuarioMenu();
+    mostrarMensagem(r.mensagem, 'sucesso');
+  } catch (e) {
+    console.error('Erro ao salvar o profile:', e);
+    mostrarMensagem('Erro ao conectar com o servidor.', 'erro');
+  } finally {
+    salvar.disabled = false;
+  }
+}
+</script>

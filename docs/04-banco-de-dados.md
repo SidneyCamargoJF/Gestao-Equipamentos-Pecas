@@ -412,6 +412,7 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 | O | Hash do código de "Esqueci minha senha" |
 | P | Validade do código (milissegundos) |
 | Q | Último acesso (dd/MM/yyyy HH:mm) |
+| R | Foto do usuário (data URL JPEG de 160 × 160, gravada pelo Profile). Não entra no `ReadUsers`; é lida só pelo `PerfilBackend` |
 
 As permissões de menu dos grupos Diretor e Usuário ficam na propriedade do script `PERMISSOES_MENUS` (JSON); a sessão de login, no cache do Apps Script (por conta Google, 6 horas).
 

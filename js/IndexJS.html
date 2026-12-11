@@ -11,6 +11,7 @@
 
     // Dados do usuário logado no menu do avatar (cadastro em
     // Configuração > Usuários; sem cadastro, mostra o e-mail e avisa).
+    let avatarUsuarioMenu = '';   // foto do usuário (data URL); '' = iniciais
     async function carregarUsuarioMenu() {
       const nomeEl = document.getElementById('menuUsuarioNome');
       const setorEl = document.getElementById('menuUsuarioSetor');
@@ -32,7 +33,9 @@
       if (lotacaoEl) lotacaoEl.textContent = u.encontrado && u.lotacao ? 'Lotação: ' + u.lotacao : '';
       if (!avatarEl) return;
       avatarEl.dataset.nome = u.encontrado ? nome : String(u.email || '').split('@')[0];
-      avatarEl.textContent = iniciaisUsuarioMenu(avatarEl.dataset.nome);
+      desenharAvatar(avatarEl, avatarUsuarioMenu, avatarEl.dataset.nome);
+      try { avatarUsuarioMenu = await runServerFunction('buscarMeuAvatar') || ''; } catch (e) { return; }
+      desenharAvatar(avatarEl, avatarUsuarioMenu, avatarEl.dataset.nome);
     }
 
     // ===== Menu do usuário (avatar, ao lado do Sair) =====

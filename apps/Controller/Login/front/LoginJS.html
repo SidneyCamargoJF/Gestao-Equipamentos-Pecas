@@ -190,6 +190,7 @@
     document.body.classList.remove('perfil-admin', 'perfil-reduzido');
     if (typeof fecharMenuMobile === 'function') fecharMenuMobile();
     if (typeof fecharMenuUsuario === 'function') fecharMenuUsuario();
+    avatarUsuarioMenu = '';   // a foto é de quem saiu
     const sel = document.getElementById('menuPerfilTrabalho');
     if (sel) { sel.hidden = true; sel.innerHTML = ''; }
     document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));
