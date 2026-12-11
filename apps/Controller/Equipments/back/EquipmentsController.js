@@ -41,6 +41,7 @@ function filtrarEquipamentos(criterios) {
   const nomeOuPatrimonioBusca = String(criterios.nome || '').trim().toLowerCase();
   const capacidadeBusca = String(criterios.capacidade || '').replace(/\D/g, '');
   const marcaBusca = String(criterios.marca || '').trim().toLowerCase();
+  const lotacaoBusca = String(criterios.lotacao || '').trim().toLowerCase();
   const localizacaoBusca = String(criterios.localizacao || '').trim().toLowerCase();
   const estadoBusca = String(criterios.estado || '').trim().toLowerCase();
 
@@ -71,6 +72,7 @@ function filtrarEquipamentos(criterios) {
     .filter(eq => nomeOuPatrimonioBusca === '' || eq.nome.toLowerCase().includes(nomeOuPatrimonioBusca) || eq.patrimonio.toLowerCase().includes(nomeOuPatrimonioBusca))
     .filter(eq => capacidadeBusca === '' || eq.capacidade.replace(/\D/g, '').includes(capacidadeBusca))
     .filter(eq => marcaBusca === '' || eq.marca.toLowerCase().includes(marcaBusca))
+    .filter(eq => lotacaoBusca === '' || eq.lotacao.toLowerCase().includes(lotacaoBusca))
     .filter(eq => localizacaoBusca === '' || eq.localizacao.toLowerCase().includes(localizacaoBusca))
     .filter(eq => estadoBusca === '' || eq.estado.toLowerCase() === estadoBusca);
 

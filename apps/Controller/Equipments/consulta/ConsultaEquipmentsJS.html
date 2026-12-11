@@ -18,7 +18,7 @@
     }
   }
 
-  // ===== Filtros Marca e Localização: texto com a lista de busca =====
+  // ===== Filtros Marca, Lotação e Localização: texto com a lista de busca =====
   // A lista abre ao clicar e filtra ao digitar; escolher consulta na hora.
   // Digitar só um pedaço também vale (o servidor procura por "contém").
   const filtrosListaEquip = {};   // id do campo -> opções
@@ -28,8 +28,13 @@
       try { const r = await runServerFunction(funcao); return Array.isArray(r) ? r.map(l => l[1]).filter(Boolean) : []; }
       catch (e) { return []; }
     };
-    const [marcas, locais] = await Promise.all([nomes('ReadBrands'), nomes('ReadLocations')]);
+    const lotacoes = async () => {
+      try { const r = await runServerFunction('buscarLotacoesSetores'); return Array.isArray(r) ? r.map(l => l.nome).filter(Boolean) : []; }
+      catch (e) { return []; }
+    };
+    const [marcas, lots, locais] = await Promise.all([nomes('ReadBrands'), lotacoes(), nomes('ReadLocations')]);
     iniciarFiltroListaEquip('filtroEquipMarca', marcas);
+    iniciarFiltroListaEquip('filtroEquipLotacao', lots);
     iniciarFiltroListaEquip('filtroEquipLocalizacao', locais);
   }
 
@@ -78,6 +83,7 @@
       nome: document.getElementById('equipmentSearch')?.value.trim() || '',
       capacidade: document.getElementById('filtroEquipCapacidade')?.value.trim() || '',
       marca: document.getElementById('filtroEquipMarca')?.value.trim() || '',
+      lotacao: document.getElementById('filtroEquipLotacao')?.value.trim() || '',
       localizacao: document.getElementById('filtroEquipLocalizacao')?.value.trim() || ''
     };
 
@@ -325,7 +331,7 @@
   function limparFiltrosEquipamento() {
     const inputBusca = document.getElementById('equipmentSearch');
     if (inputBusca) inputBusca.value = '';
-    ['filtroEquipCapacidade', 'filtroEquipMarca', 'filtroEquipLocalizacao'].forEach(id => {
+    ['filtroEquipCapacidade', 'filtroEquipMarca', 'filtroEquipLotacao', 'filtroEquipLocalizacao'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
