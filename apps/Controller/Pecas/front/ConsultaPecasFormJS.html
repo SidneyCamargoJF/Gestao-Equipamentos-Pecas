@@ -256,13 +256,13 @@
       }
 
       function atualizarIndicadores() {
-        document.querySelectorAll('.data-table th').forEach(th => {
+        document.querySelectorAll('#page-pecas-view .data-table th').forEach(th => {
           th.classList.remove('sorted');
           const span = th.querySelector('.sort-arrow');
           if (span) span.textContent = '';
         });
-        const ths = document.querySelectorAll('.data-table th');
-        const indices = { nome: 0, categoria: 2, marca: 3, modelo: 4, fornecedor: 5, localizacao: 6, valor: 7, garantia: 8 };
+        const ths = document.querySelectorAll('#page-pecas-view .data-table th');
+        const indices = { nome: 0, categoria: 2, marca: 3, modelo: 4, fornecedor: 5, lotacao: 6, localizacao: 7, valor: 8, garantia: 9 };
         const idx = indices[sortState.coluna];
         if (idx !== undefined && ths[idx]) {
           ths[idx].classList.add('sorted');
@@ -295,13 +295,14 @@
       function consultarPecas() {
         const nome = document.getElementById('filtro-nome')?.value.trim() || '';
         const marca = document.getElementById('pecaMarcaSearch')?.value.trim() || '';
+        const lotacao = document.getElementById('pecaLotacaoSearch')?.value.trim() || '';
         const localizacao = document.getElementById('pecaLocalizacaoSearch')?.value.trim() || '';
         const fornecedor = document.getElementById('pecaFornecedorSearch')?.value.trim() || '';
         const garantia = document.getElementById('filtro-garantia')?.value || '';
         const tipo = document.getElementById('filtro-tipo')?.value || '';
         const categoria = document.getElementById('pecaCategoriaSearch')?.value.trim() || '';
 
-        const criterios = { nome, marca, localizacao, fornecedor, garantia, tipo, categoria, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-peca-excluidos')) };
+        const criterios = { nome, marca, lotacao, localizacao, fornecedor, garantia, tipo, categoria, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-peca-excluidos')) };
 
         mostrarCarregandoPecas(true);
 
@@ -325,7 +326,7 @@
         if (carregando) {
           const tbody = document.getElementById('bodyPecasView');
           if (tbody) {
-            tbody.innerHTML = '<tr class="loading-row"><td colspan="12"><span class="spinner"></span>Buscando peças...</td></tr>';
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="13"><span class="spinner"></span>Buscando peças...</td></tr>';
           }
         }
       }
@@ -370,6 +371,7 @@
       function filtrar() {
         const nome = document.getElementById('filtro-nome')?.value.trim().toLowerCase() || '';
         const marca = document.getElementById('pecaMarcaSearch')?.value.trim().toLowerCase() || '';
+        const lotacao = document.getElementById('pecaLotacaoSearch')?.value.trim().toLowerCase() || '';
         const localizacao = document.getElementById('pecaLocalizacaoSearch')?.value.trim().toLowerCase() || '';
         const fornecedor = document.getElementById('pecaFornecedorSearch')?.value.trim().toLowerCase() || '';
         const garantia = document.getElementById('filtro-garantia')?.value || '';
@@ -380,6 +382,7 @@
           if (tipo && (p.tipo || 'peca') !== tipo) return false;
           if (nome && !String(p.nome || '').toLowerCase().includes(nome)) return false;
           if (marca && !String(p.marca || '').toLowerCase().includes(marca)) return false;
+          if (lotacao && !String(p.lotacao || '').toLowerCase().includes(lotacao)) return false;
           if (localizacao && !String(p.localizacao || '').toLowerCase().includes(localizacao)) return false;
           if (fornecedor && !String(p.fornecedor || '').toLowerCase().includes(fornecedor)) return false;
           if (garantia && String(p.garantia).toLowerCase() !== garantia.toLowerCase()) return false;
@@ -399,7 +402,7 @@
         tbody.innerHTML = '';
 
         if (!lista || lista.length === 0) {
-          tbody.innerHTML = '<tr class="empty-row"><td colspan="12">Nenhum item encontrado com os filtros informados.</td></tr>';
+          tbody.innerHTML = '<tr class="empty-row"><td colspan="13">Nenhum item encontrado com os filtros informados.</td></tr>';
           return;
         }
 
@@ -429,12 +432,13 @@
             <td>${escapeHtml(p.marca)}</td>
             <td>${escapeHtml(p.modelo)}</td>
             <td>${escapeHtml(p.fornecedor)}</td>
+            <td>${escapeHtml(p.lotacao) || '—'}</td>
             <td>${escapeHtml(p.localizacao)}</td>
             <td>${formatarValor(p.valor)}</td>
             <td><span class="garantia-badge ${escapeHtml(p.garantia)}">${formatarGarantia(p.garantia)}</span></td>
             <td>${escapeHtml(p.dt_garantia)}</td>
             <td>${escapeHtml(p.sei_num)}</td>
-            <td>
+            <td style="min-width:6rem;">
               <button class="btn-acao" title="Ver detalhes" onclick="abrirDetalhesPeca('${p.id}')">👁️</button>
               ${btnEditar}
               ${btnGarantia}
@@ -449,6 +453,7 @@
       function limparFiltros() {
         if (document.getElementById('filtro-nome')) document.getElementById('filtro-nome').value = '';
         if (document.getElementById('pecaMarcaSearch')) document.getElementById('pecaMarcaSearch').value = '';
+        if (document.getElementById('pecaLotacaoSearch')) document.getElementById('pecaLotacaoSearch').value = '';
         if (document.getElementById('pecaLocalizacaoSearch')) document.getElementById('pecaLocalizacaoSearch').value = '';
         if (document.getElementById('pecaFornecedorSearch')) document.getElementById('pecaFornecedorSearch').value = '';
         if (document.getElementById('filtro-garantia')) document.getElementById('filtro-garantia').value = '';
@@ -531,10 +536,12 @@
           loadBrandsPecasConsulta(),
           loadLocationsPecasConsulta(),
           loadSuppliersPecasConsulta(),
-          loadCategoriasPecasConsulta()
+          loadCategoriasPecasConsulta(),
+          carregarLotacoesLista()
         ]);
 
         initSearchPecas('pecaMarcaSearch', 'pecaMarcaDropdown', 'pecaMarcaWrapper', opcoesMarca);
+        initSearchPecas('pecaLotacaoSearch', 'pecaLotacaoDropdown', 'pecaLotacaoWrapper', lotacoesLista.map(l => l.nome));
         initSearchPecas('pecaLocalizacaoSearch', 'pecaLocalizacaoDropdown', 'pecaLocalizacaoWrapper', opcoesLocalizacao);
         initSearchPecas('pecaFornecedorSearch', 'pecaFornecedorDropdown', 'pecaFornecedorWrapper', opcoesFornecedor);
         initSearchPecas('pecaCategoriaSearch', 'pecaCategoriaDropdown', 'pecaCategoriaWrapper', opcoesCategoria);
