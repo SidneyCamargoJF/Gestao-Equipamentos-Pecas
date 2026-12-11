@@ -104,7 +104,9 @@ function migracoesDados_() {
     { id: '2026-11-estoque-entradas-notas', descricao: 'Entradas de estoque das notas fiscais lançadas antes do estoque',
       executar: function () { return sincronizarEntradasTodasNotas_(); } },
     { id: '2026-12-lotacoes-setores-usuarios', descricao: 'Cria em tbl_lotacoes e tbl_setores as lotações e os setores que já estão nos usuários',
-      executar: function () { return migrarLotacoesDosUsuarios_(); } }
+      executar: function () { return migrarLotacoesDosUsuarios_(); } },
+    { id: '2026-12-lotacao-da-localizacao-equipamentos', descricao: 'Equipamentos: separa a vara ("2ª Vara Federal") do texto da localização e grava na lotação; o restante fica na localização (cópia na aba bkp_lotacao_localizacao_equip)',
+      executar: function () { return migrarLotacaoDaLocalizacaoEquipamentos_(); } }
   ];
 }
 

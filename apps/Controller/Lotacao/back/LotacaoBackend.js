@@ -265,3 +265,150 @@ function migrarLotacoesDosUsuarios_() {
   });
   return { sucesso: true, mensagem: nLot + ' lotação(ões) e ' + nSet + ' setor(es) criados a partir dos usuários' };
 }
+
+// ----- equipamentos: lotação a partir do texto da localização
+
+/**
+ * "2ª Vara Federal (3º JEF) – Secretaria" -> { lotacao: '2ª Vara Federal',
+ * localizacao: 'Secretaria' }. Só reconhece textos que começam por
+ * "Nª Vara Federal"; o "(...)" logo depois do nome da vara sai. Outro texto
+ * devolve null (não adivinha).
+ */
+function separarLotacaoLocalizacao_(texto) {
+  const t = textoLotacao_(texto);
+  const m = t.match(/^(\d{1,2})\s*[ªaº°]?\.?\s*Vara\s+Federal(?![A-Za-zÀ-ÿ])\s*/i);
+  if (!m) return null;
+  const resto = t.slice(m[0].length).replace(/^\([^)]*\)\s*/, '').replace(/^[–—\-:,;\/|]+\s*/, '').trim();
+  return { lotacao: Number(m[1]) + 'ª Vara Federal', localizacao: resto };
+}
+
+const ABA_BKP_LOTACAO_EQUIP = 'bkp_lotacao_localizacao_equip';
+
+/**
+ * Migração: separa a vara (lotação) do texto da localização.
+ * - tbl_equipamentos: LOTACAO = "Nª Vara Federal", LOCALIZACAO = o restante.
+ * - tbl_localizacao: uma localização por nome, sem lotação. A antiga com o
+ *   texto completo vira o restante na mesma linha; se o restante já existe
+ *   (ou é vazio), a antiga é desativada.
+ * - tbl_lotacoes: cadastra (ou reativa) as varas que faltarem.
+ * Texto sem "Nª Vara Federal" no início fica como está. Tudo (inclusive os
+ * não reconhecidos) é registrado na aba bkp_lotacao_localizacao_equip.
+ */
+function migrarLotacaoDaLocalizacaoEquipamentos_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const abaEq = ss.getSheetByName('tbl_equipamentos');
+  const abaLoc = ss.getSheetByName(LocalTableName);
+  const model = new EquipmentsModel();
+  if (!abaEq || !abaLoc) return { sucesso: false, mensagem: 'Faltam as abas tbl_equipamentos ou ' + LocalTableName + '.' };
+
+  // tbl_localizacao precisa estar na ordem nova (B = LOTACAO, C = LOCALIZADOR)
+  const cab = abaLoc.getRange(linhaCabecalhoAba_(abaLoc, numColumnsLocal), 1, 1, 3).getValues()[0]
+    .map(function (v) { return String(v || '').trim().toUpperCase(); });
+  if (cab[1] !== 'LOTACAO' || cab[2] !== 'LOCALIZADOR') {
+    return { sucesso: false, mensagem: LocalTableName + ' não está na ordem nova (A=ID, B=LOTACAO, C=LOCALIZADOR...); cabeçalho atual: ' +
+      cab.join(', ') + '. Nada foi alterado. Reorganize a aba e rode as migrações de novo.' };
+  }
+  if (abaEq.getMaxColumns() <= model.colLotacao) return { sucesso: false, mensagem: 'tbl_equipamentos ainda sem a coluna LOTACAO.' };
+
+  const hoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
+  const agora = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy HH:mm');
+  const bkp = [];
+  const registrar = function (abaNome, id, patrimonio, original, lotAntes, lotNova, locNova, situacao) {
+    bkp.push([agora, abaNome, id, patrimonio, original, lotAntes, lotNova, locNova, situacao]);
+  };
+
+  // lotações existentes (reativa a desativada em vez de duplicar)
+  const lotacoes = {}, lotExcluidas = {};
+  ReadLotacoes_().forEach(function (l) {
+    const id = Number(l[lotacaoIdCol]);
+    if (!id) return;
+    lotacoes[chaveLotacao_(l[lotacaoNomeCol])] = id;
+    if (textoLotacao_(l[lotacaoDtExclusaoCol])) lotExcluidas[id] = true;
+  });
+  let nLot = 0;
+  const garantirLotacao = function (nome) {
+    let id = lotacoes[chaveLotacao_(nome)];
+    if (!id) { id = incluirLotacao_(nome); lotacoes[chaveLotacao_(nome)] = id; nLot++; }
+    else if (lotExcluidas[id]) { mudarSituacaoLotacao_(id, false); delete lotExcluidas[id]; }
+  };
+
+  // ----- tbl_localizacao
+  const dadosLoc = ReadLocalizacoesCompleto();
+  const locAtivas = {};   // chave do nome -> true
+  dadosLoc.forEach(function (l) {
+    if (l[localIdCol - 1] !== '' && !String(l[LocalDtExclusaoCol - 1] || '').trim()) locAtivas[chaveLotacao_(l[localNameCol - 1])] = true;
+  });
+  const mudancasLoc = [];  // [linha, coluna, valor]
+  let nLocConv = 0, nLocDesat = 0, nLocNova = 0;
+  dadosLoc.forEach(function (l, i) {
+    if (l[localIdCol - 1] === '' || String(l[LocalDtExclusaoCol - 1] || '').trim()) return;
+    const original = textoLotacao_(l[localNameCol - 1]);
+    const s = separarLotacaoLocalizacao_(original);
+    if (!s) return;
+    const linha = i + firstLineLocal;
+    garantirLotacao(s.lotacao);
+    delete locAtivas[chaveLotacao_(original)];
+    if (s.localizacao && !locAtivas[chaveLotacao_(s.localizacao)]) {
+      mudancasLoc.push([linha, localNameCol, s.localizacao], [linha, localLotacaoCol, ''], [linha, LocalDtAlteracao, hoje]);
+      locAtivas[chaveLotacao_(s.localizacao)] = true;
+      nLocConv++;
+      registrar(LocalTableName, l[localIdCol - 1], '', original, '', s.lotacao, s.localizacao, 'localização convertida na mesma linha');
+    } else {
+      mudancasLoc.push([linha, LocalDtExclusaoCol, hoje], [linha, LocalDtAlteracao, hoje]);
+      nLocDesat++;
+      registrar(LocalTableName, l[localIdCol - 1], '', original, '', s.lotacao, s.localizacao,
+        s.localizacao ? 'localização desativada: "' + s.localizacao + '" já existe' : 'localização desativada: o texto é só a vara');
+    }
+  });
+
+  // ----- tbl_equipamentos
+  const linhas = ReadSheet('tbl_equipamentos', 3, model.numColumns);
+  const colLoc = linhas.map(function (l) { return [l[model.colLocalizacao]]; });
+  const colLot = linhas.map(function (l) { return [l[model.colLotacao]]; });
+  const novasLoc = [];
+  let nEquip = 0, nSem = 0, nConflito = 0;
+  linhas.forEach(function (l, i) {
+    if (!Number(l[model.colId])) return;
+    const original = textoLotacao_(l[model.colLocalizacao]);
+    if (!original) return;
+    const lotAntes = textoLotacao_(l[model.colLotacao]);
+    const pat = String(l[model.colPatrimonio] || '');
+    const s = separarLotacaoLocalizacao_(original);
+    if (!s && lotAntes) return;   // já tem lotação (já separado antes)
+    if (!s) { nSem++; registrar('tbl_equipamentos', l[model.colId], pat, original, lotAntes, '', '', 'NÃO RECONHECIDA: sem "Nª Vara Federal" no início; nada mudou'); return; }
+    if (lotAntes && chaveLotacao_(lotAntes) !== chaveLotacao_(s.lotacao)) {
+      nConflito++; registrar('tbl_equipamentos', l[model.colId], pat, original, lotAntes, s.lotacao, s.localizacao, 'JÁ TINHA OUTRA LOTAÇÃO; nada mudou'); return;
+    }
+    garantirLotacao(s.lotacao);
+    if (s.localizacao && !locAtivas[chaveLotacao_(s.localizacao)]) { novasLoc.push(s.localizacao); locAtivas[chaveLotacao_(s.localizacao)] = true; }
+    colLot[i] = [s.lotacao];
+    colLoc[i] = [s.localizacao];
+    nEquip++;
+    registrar('tbl_equipamentos', l[model.colId], pat, original, lotAntes, s.lotacao, s.localizacao, 'separada');
+  });
+
+  // cópia antes de gravar
+  let abaBkp = ss.getSheetByName(ABA_BKP_LOTACAO_EQUIP);
+  if (!abaBkp) {
+    abaBkp = ss.insertSheet(ABA_BKP_LOTACAO_EQUIP);
+    abaBkp.getRange(1, 1, 1, 9).setValues([['DATA', 'ABA', 'ID', 'PATRIMONIO', 'TEXTO_ORIGINAL', 'LOTACAO_ANTES',
+      'LOTACAO_NOVA', 'LOCALIZACAO_NOVA', 'SITUACAO']]).setFontWeight('bold');
+    abaBkp.setFrozenRows(1);
+  }
+  if (bkp.length) abaBkp.getRange(abaBkp.getLastRow() + 1, 1, bkp.length, 9).setValues(bkp);
+
+  mudancasLoc.forEach(function (m) { abaLoc.getRange(m[0], m[1]).setValue(m[2]); });
+  novasLoc.forEach(function (nome) {
+    const r = cadastrarLocalizacaoCompleta_(nome, '');
+    if (r && r.sucesso === false && !/já está cadastrada/i.test(r.mensagem || '')) throw new Error('Localização "' + nome + '": ' + r.mensagem);
+    nLocNova++;
+  });
+  if (linhas.length) {
+    abaEq.getRange(3, model.colLocalizacao + 1, linhas.length, 1).setValues(colLoc);
+    abaEq.getRange(3, model.colLotacao + 1, linhas.length, 1).setValues(colLot);
+  }
+
+  return { sucesso: true, mensagem: nEquip + ' equipamento(s) separados; ' + nLot + ' lotação(ões) cadastradas; localizações: ' +
+    nLocConv + ' convertidas, ' + nLocDesat + ' desativadas, ' + nLocNova + ' novas; ' + nSem + ' equipamento(s) sem vara no texto e ' +
+    nConflito + ' com outra lotação ficaram como estavam (veja a aba ' + ABA_BKP_LOTACAO_EQUIP + ')' };
+}

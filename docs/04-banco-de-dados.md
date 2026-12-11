@@ -234,6 +234,8 @@ Ao salvar um contrato, as linhas filhas anteriores (equipamentos, serviços, pro
 | Y | Observação do desfazimento |
 | Z | Lotação (nome, de `tbl_lotacoes`; opcional) |
 
+A migração `2026-12-lotacao-da-localizacao-equipamentos` separou a vara ("Nª Vara Federal") do texto antigo da localização: a vara foi para a lotação (Z) e o restante ficou na localização (H). Os textos originais, e os que não foram reconhecidos, estão na aba `bkp_lotacao_localizacao_equip`.
+
 As constantes de `EquipamentosModel.js` são 0-based (A = 0), e o model liga `colunasBaseZero` para a classe base `SheetModel` converter. A leitura `ReadEquipments()` usa os nomes do cabeçalho da linha 2 e descarta as linhas com data de exclusão (S).
 
 ## tbl_pecas — [PecasModel.js](../apps/01-Model/PecasModel.js) (0-based)
