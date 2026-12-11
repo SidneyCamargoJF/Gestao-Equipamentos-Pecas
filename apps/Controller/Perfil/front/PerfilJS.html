@@ -22,10 +22,12 @@ async function renderPerfil() {
   const salvar = document.getElementById('perfilBtnSalvar');
   salvar.disabled = true;              // não deixa salvar antes de carregar
   exibirModal('processando');
-  let r = null;
-  try { [r] = await Promise.all([runServerFunction('buscarMeuPerfil'), carregarLotacoesLista()]); } catch (e) { console.error('Erro ao carregar o profile:', e); }
+  let r = null, erro = '';
+  try { [r] = await Promise.all([runServerFunction('buscarMeuPerfil'), carregarLotacoesLista()]); }
+  catch (e) { console.error('Erro ao carregar o profile:', e); erro = (e && e.message) || String(e || ''); }
   finally { fecharModal('processando'); }
-  if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao carregar o profile.', 'erro'); return; }
+  // mostra o erro que veio do Apps Script (ex.: função não encontrada na versão publicada)
+  if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || ('Erro ao carregar o profile' + (erro ? ': ' + erro : '.')), 'erro'); return; }
   Object.keys(CAMPOS_PERFIL).forEach(k => {
     document.getElementById(CAMPOS_PERFIL[k]).value = k === 'telefone' ? formatarTelefoneRamal(r.perfil[k]) : (r.perfil[k] || '');
   });
