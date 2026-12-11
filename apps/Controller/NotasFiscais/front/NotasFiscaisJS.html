@@ -837,6 +837,15 @@
         .slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
         .map(p => `<option value="${Number(p.id)}">${nfEsc(p.nome)}${p.modelo ? ' — ' + nfEsc(p.modelo) : ''} (${p.tipo === 'produto' ? 'Produto' : 'Peça'})</option>`).join('');
     }
+    // fornecedor: lista com busca (nome e, para achar também por eles, fantasia e CNPJ)
+    const selF = document.getElementById('pfFornecedor');
+    if (selF) {
+      const atual = selF.value;
+      selF.innerHTML = '<option value="">Escolha o fornecedor...</option>' + nfFornecedores
+        .slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
+        .map(f => `<option value="${nfEsc(f.nome)}">${nfEsc(f.nome)}${f.fantasia && f.fantasia !== f.nome ? ' (' + nfEsc(f.fantasia) + ')' : ''}${f.cnpj ? ' — ' + nfEsc(nfFormatarCnpj(f.cnpj)) : ''}</option>`).join('');
+      selF.value = atual;
+    }
     await consultarProdutoFornecedor();
   }
 
@@ -858,10 +867,11 @@
       </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;">Nenhuma relação encontrada.</td></tr>';
   }
 
+  // escolheu o fornecedor: o CNPJ vem do cadastro
   function pfFornecedorEscolhido() {
-    const nome = (document.getElementById('pfFornecedor').value || '').trim().toLowerCase();
-    const f = nfFornecedores.find(x => x.nome.toLowerCase() === nome || (x.fantasia && x.fantasia.toLowerCase() === nome));
-    if (f) { document.getElementById('pfFornecedor').value = f.nome; document.getElementById('pfCnpj').value = nfFormatarCnpj(f.cnpj); }
+    const nome = document.getElementById('pfFornecedor').value || '';
+    const f = nfFornecedores.find(x => x.nome === nome);
+    document.getElementById('pfCnpj').value = f ? nfFormatarCnpj(f.cnpj) : '';
   }
 
   async function incluirProdutoFornecedorUI() {
