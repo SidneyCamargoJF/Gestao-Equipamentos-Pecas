@@ -122,6 +122,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V5a2 2 0 0 0-2-2h-6l2 3h6a2 2 0 0 1 2 2z"/><path d="M3 7v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2z"/></svg>
             Categorias de Peça
           </div>
+          <div class="dropdown-item" id="nav-lotacoes-view" onclick="trocarPagina('lotacoes-view')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1"/><line x1="9" y1="7" x2="9.01" y2="7"/><line x1="15" y1="7" x2="15.01" y2="7"/><line x1="9" y1="12" x2="9.01" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/><path d="M10 22v-5h4v5"/></svg>
+            Lotações e Setores
+          </div>
           <div class="dropdown-item" id="nav-equipamentos" onclick="trocarPagina('equipments-view')">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-air-vent-icon lucide-air-vent"><path d="M18 17.5a2.5 2.5 0 1 1-4 2.03V12"/><path d="M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 8h12"/><path d="M6.6 15.572A2 2 0 1 0 10 17v-5"/></svg>            Equipamentos
           </div>
@@ -183,15 +187,26 @@
       </li>
     </ul>
 
-    <!-- Usuário logado (nome e setor do cadastro em Configuração > Usuários) -- carregarUsuarioMenu() em js/IndexJS -->
+    <!-- Usuário logado: o avatar abre o menu com os dados do cadastro (Configuração > Usuários)
+         -- carregarUsuarioMenu() e alternarMenuUsuario() em js/IndexJS -->
     <div class="menu-user" id="menuUsuario">
-      <div class="menu-user-texto">
-        <span class="menu-user-nome" id="menuUsuarioNome">Carregando...</span>
-        <span class="menu-user-setor" id="menuUsuarioSetor"></span>
+      <button type="button" class="avatar" id="menuUsuarioAvatar" title="Menu do usuário" aria-label="Menu do usuário" aria-haspopup="true" aria-expanded="false" aria-controls="menuUsuarioPainel" onclick="alternarMenuUsuario()">…</button>
+      <div class="menu-user-painel" id="menuUsuarioPainel" hidden>
+        <div class="menu-user-dados">
+          <div class="menu-user-nome" id="menuUsuarioNome">Carregando...</div>
+          <div class="menu-user-linha" id="menuUsuarioSetor"></div>
+          <div class="menu-user-linha" id="menuUsuarioLotacao"></div>
+        </div>
+        <!-- Profile: formulário com os dados e a foto do usuário (apps/Controller/Perfil) -->
+        <button type="button" class="dropdown-item menu-user-item" id="nav-perfil" onclick="fecharMenuUsuario(); trocarPagina('perfil')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </button>
+        <!-- perfil de trabalho: só para administrador (LoginJS: trocarPerfilTrabalhoUI) -->
+        <label class="menu-user-perfil-campo">Trabalhar como
+          <select id="menuPerfilTrabalho" class="menu-user-perfil" title="Perfil com que você está trabalhando" hidden onchange="trocarPerfilTrabalhoUI(this.value)"></select>
+        </label>
       </div>
-      <!-- perfil de trabalho: só para administrador (LoginJS: trocarPerfilTrabalhoUI) -->
-      <select id="menuPerfilTrabalho" class="menu-user-perfil" title="Perfil com que você está trabalhando" hidden onchange="trocarPerfilTrabalhoUI(this.value)"></select>
-      <div class="avatar" id="menuUsuarioAvatar">…</div>
       <button type="button" class="menu-user-sair" id="menuUsuarioSair" title="Sair do sistema" onclick="sairDoSistemaUI()">Sair</button>
     </div>
   </nav>

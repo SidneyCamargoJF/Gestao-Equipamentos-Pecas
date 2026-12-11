@@ -352,10 +352,12 @@
         loadBrands(),
         loadLocations(),
         loadSuppliers(),
-        loadCategoriasPeca()
+        loadCategoriasPeca(),
+        carregarLotacoesLista()
       ]);
 
       preencherSelect('marcaSelect', opcoesMarca, 'Selecione a Marca');
+      preencherLotacaoSetor('peca', '');
       preencherSelect('localSelect', opcoesLocal, 'Selecione a Localização');
       preencherSelect('fornecedorSelect', opcoesFornecedor.map(linha => linha[3]).filter(Boolean), 'Selecione o Fornecedor');
       preencherSelect('categoriaSelect', opcoesCategoria, 'Selecione a Categoria');
@@ -657,6 +659,7 @@
           // os selects só trazem itens ativos: se a marca/localização/fornecedor/
           // categoria do item foi excluída depois, entra como opção extra
           selecionarOuAdicionarOpcao('marcaSelect', peca.marca);
+          preencherLotacaoSetor('peca', peca.lotacao);
           selecionarOuAdicionarOpcao('localSelect', peca.local);
           selecionarOuAdicionarOpcao('fornecedorSelect', peca.fornecedor);
           selecionarOuAdicionarOpcao('categoriaSelect', peca.categoria);
@@ -682,6 +685,7 @@
       capacidade: document.getElementById('capacidade')?.value.trim() || '',
       numero_serie: document.getElementById('numeroSerie')?.value.trim() || '',
       codigoBarras: document.getElementById('codigoBarras')?.value.trim() || '',
+      lotacao: document.getElementById('lotacaoPecaSelect')?.value || '',
       local: document.getElementById('localSelect')?.value || '',
       fornecedor: document.getElementById('fornecedorSelect')?.value || '',
       notaFiscal: document.getElementById('notaFiscal')?.value.trim() || '',
@@ -773,6 +777,7 @@
     // Garante que os selects fiquem sem seleção
     const selects = [
       'marcaSelect',
+      'lotacaoPecaSelect',
       'localSelect',
       'fornecedorSelect',
       'categoriaSelect',

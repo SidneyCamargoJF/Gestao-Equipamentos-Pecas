@@ -23,6 +23,9 @@ let userAtivoCol = 13         // N -- S | N (vazio = S); cadastro pela tela de l
 let userCodigoSenhaCol = 14   // O -- hash do código de "esqueci minha senha"
 let userCodigoExpiraCol = 15  // P -- validade do código (ms desde 1970)
 let userUltimoAcessoCol = 16  // Q -- último login (dd/MM/yyyy HH:mm)
+// R -- foto (data URL). Fora de numColumnsUsers de propósito: ReadUsers roda em
+// toda chamada e não deve carregar as fotos; quem lê é o PerfilBackend.
+let userAvatarCol = 17
 
 function ReadUsers() {
 

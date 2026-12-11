@@ -36,7 +36,7 @@
 
           <div class="field">
             <label class="field__label" for="tipoItemPeca">Tipo *</label>
-            <select class="field__select" id="tipoItemPeca">
+            <select class="field__select" id="tipoItemPeca" data-busca>
               <option value="peca">Peça</option>
               <option value="produto">Produto adquirido (estoque)</option>
             </select>
@@ -50,7 +50,7 @@
           <div class="field-with-plus">
             <div class="field">
               <label class="field__label" for="marcaSelect">Marca *</label>
-              <select id="marcaSelect" class="field__input field__select">
+              <select id="marcaSelect" data-busca class="field__input field__select">
                 <option value="">Carregando marcas...</option>
               </select>
             </div>
@@ -69,7 +69,7 @@
           <div class="field-with-plus">
             <div class="field">
               <label class="field__label" for="categoriaSelect">Categoria</label>
-              <select id="categoriaSelect" class="field__input field__select">
+              <select id="categoriaSelect" data-busca class="field__input field__select">
                 <option value="">Carregando categorias...</option>
               </select>
             </div>
@@ -103,8 +103,16 @@
 
           <div class="field-with-plus">
             <div class="field">
+              <label class="field__label" for="lotacaoPecaSelect">Lotação</label>
+              <select id="lotacaoPecaSelect" class="field__input field__select" data-busca></select>
+            </div>
+            <button type="button" class="btn-plus" title="Cadastrar nova lotação" onclick="novaLotacaoRapida('peca')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+          </div>
+
+          <div class="field-with-plus">
+            <div class="field">
               <label class="field__label" for="localSelect">Localização *</label>
-              <select id="localSelect" class="field__input field__select">
+              <select id="localSelect" data-busca class="field__input field__select">
                 <option value="">Carregando localizações...</option>
               </select>
             </div>
@@ -123,7 +131,7 @@
         <div class="field-with-plus">
           <div class="field">
             <label class="field__label" for="fornecedorSelect">Fornecedor *</label>
-            <select id="fornecedorSelect" class="field__input field__select">
+            <select id="fornecedorSelect" data-busca class="field__input field__select">
               <option value="">Carregando fornecedores...</option>
             </select>
           </div>
@@ -161,7 +169,7 @@
 
           <div class="field">
             <label class="field__label" for="modalidade">Modalidade</label>
-            <select class="field__select" id="modalidade">
+            <select class="field__select" id="modalidade" data-busca>
               <option value="">Selecione...</option>
               <option value="compra">Compra</option>
               <option value="locacao">Locação</option>
@@ -211,7 +219,7 @@
           </div>
           <div class="field">
             <label class="field__label" for="aquisicaoFornecedor">Fornecedor *</label>
-            <select class="field__select" id="aquisicaoFornecedor" data-ignorar-alteracao></select>
+            <select class="field__select" id="aquisicaoFornecedor" data-busca data-ignorar-alteracao></select>
           </div>
           <div class="field">
             <label class="field__label" for="aquisicaoData">Data de aquisição *</label>
@@ -238,7 +246,7 @@
           <div class="peca-aquisicoes-form peca-fornecedores-form" id="pecaFornecedoresForm" style="display:none;">
             <div class="field">
               <label class="field__label" for="pecaPfFornecedor">Fornecedor *</label>
-              <select class="field__select" id="pecaPfFornecedor" data-ignorar-alteracao></select>
+              <select class="field__select" id="pecaPfFornecedor" data-busca data-ignorar-alteracao></select>
             </div>
             <div class="field">
               <label class="field__label" for="pecaPfCodigo">Código no fornecedor *</label>

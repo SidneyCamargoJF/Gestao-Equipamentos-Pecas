@@ -9,7 +9,7 @@ async function renderConfiguracoes(secao) {
     if (atual === 'modelos-email') await consultarModelosEmail();
     else if (atual === 'migracoes') await carregarPainelMigracoes();
     else if (atual === 'permissoes') await carregarPermissoesUI();
-    else { preencherGruposUsuarioForm(); await consultarUsuarios(); }
+    else { preencherGruposUsuarioForm(); atualizarLotacaoSetor('usuario'); await consultarUsuarios(); }
 }
 
 let usuariosLista = [];
@@ -100,6 +100,7 @@ function limparFormUsuario() {
         const el = document.getElementById(CAMPOS_USUARIO_FORM[k]);
         if (el) el.value = k === 'grupo' ? 'usuario' : '';
     });
+    preencherLotacaoSetor('usuario', '', '');
     usuarioEditandoId = null;
     const btn = document.getElementById('usuarioBtnSalvar');
     if (btn) btn.textContent = 'Adicionar';
@@ -154,6 +155,7 @@ function editarUsuarioUI(id) {
         const el = document.getElementById(CAMPOS_USUARIO_FORM[k]);
         if (el) el.value = k === 'telefone' ? formatarTelefoneRamal(u[k]) : (u[k] || (k === 'grupo' ? 'usuario' : ''));
     });
+    preencherLotacaoSetor('usuario', u.lotacao, u.setor);
     usuarioEditandoId = u.id;
     const btn = document.getElementById('usuarioBtnSalvar');
     if (btn) btn.textContent = 'Salvar alteração';

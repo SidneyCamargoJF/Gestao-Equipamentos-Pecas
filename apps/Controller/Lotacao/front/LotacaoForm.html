@@ -1,0 +1,51 @@
+<section id="page-lotacoes-view" class="spa-page">
+  <style>
+    .lot-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+    @media (max-width: 56rem) { .lot-grade { grid-template-columns: minmax(0, 1fr); } }
+    .lot-cab { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .lot-cab h2 { font-size: 1.0625rem; font-weight: 700; color: #0f172a; margin: 0; overflow-wrap: anywhere; }
+    .lot-cab button { width: auto; }
+    .lot-busca { margin-bottom: 0.75rem; }
+    #lotacoesBody tr[data-id] { cursor: pointer; }
+    #lotacoesBody tr.lot-escolhida td { background: #eef2ff; font-weight: 600; }
+    .lot-grade .lot-acoes { white-space: nowrap; width: 1%; }
+    .lot-grade .panel { margin: 0; }
+  </style>
+
+  <div class="page-header">
+    <div class="actions-bar">
+      <h1 class="page-title">🏢 Lotações e Setores</h1>
+    </div>
+  </div>
+
+  <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção" style="margin-bottom:0.75rem;"><input type="checkbox" id="filtro-lotacao-excluidos" data-ignorar-alteracao onchange="consultarLotacoes()"> Mostrar excluídos</label>
+
+  <div class="lot-grade">
+    <div class="panel">
+      <div class="lot-cab">
+        <h2>Lotações</h2>
+        <button type="button" class="btn-success" onclick="editarLotacaoUI()">+ Nova lotação</button>
+      </div>
+      <input class="field__input lot-busca" type="text" id="lotacaoBusca" placeholder="🔍 Buscar lotação ou setor..." autocomplete="off" oninput="desenharLotacoes()">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead><tr><th>Lotação</th><th>Setores</th><th>Ações</th></tr></thead>
+          <tbody id="lotacoesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="lot-cab">
+        <h2 id="setoresTitulo">Setores</h2>
+        <button type="button" class="btn-success" id="setorBtnNovo" onclick="editarSetorUI()" disabled>+ Novo setor</button>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead><tr><th>Setor</th><th>Ações</th></tr></thead>
+          <tbody id="setoresBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

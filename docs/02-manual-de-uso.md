@@ -35,7 +35,7 @@ O cadastro **Cadastros → Peças e Produtos** guarda peças e produtos adquirid
 **Campos:**
 - tipo, nome, marca, modelo, capacidade e número de série;
 - **código de barras / QR**: o código da embalagem (EAN) ou de uma etiqueta colada no item. É o que a câmera lê na Baixa rápida e no Inventário rápido. Não pode repetir em outro item ativo;
-- local e fornecedor;
+- **lotação** (opcional, da lista de [Lotações e Setores](#lotações-e-setores)), localização e fornecedor;
 - nota fiscal (número e data) e garantia (prazo e data final);
 - modalidade, valor e processo SEI.
 
@@ -45,7 +45,7 @@ As peças com garantia vencendo aparecem na **Agenda**.
 
 **Fornecedores do item:** a aba **🏭 Fornecedores** mostra os fornecedores deste item e o **código** que cada um usa para ele (com a descrição como vem na nota). É a mesma relação de **Compras → Produtos x fornecedores**, usada para relacionar sozinho os itens do XML da NF-e. Escolha o fornecedor (já vem sugerido o do item), informe o código e clique em **Incluir**; 🗑️ exclui. A gravação também é na hora, e num item novo é preciso salvar primeiro. As abas mostram a quantidade entre parênteses.
 
-**Consulta:** filtro e coluna **Tipo**. Em cada linha, o botão 🛡️ abre a garantia do item (veja [Garantias](#garantias)): fica ativo quando a garantia está vigente; com uma garantia em andamento, ele abre essa garantia; com a garantia vencida, sem data ou item desativado, fica apagado.
+**Consulta:** filtros e colunas **Tipo** e **Lotação** (a lotação, com busca). Em cada linha, o botão 🛡️ abre a garantia do item (veja [Garantias](#garantias)): fica ativo quando a garantia está vigente; com uma garantia em andamento, ele abre essa garantia; com a garantia vencida, sem data ou item desativado, fica apagado.
 
 ## Garantias
 
@@ -148,6 +148,14 @@ Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida
 ## Marcas e Localizações
 
 Ficam em **Cadastros → Marcas** e **Cadastros → Localizações** (cada item abre só a sua lista). Cadastro simples (nome), usado nos cadastros de equipamentos e peças.
+
+## Lotações e Setores
+
+Fica em **Cadastros → Lotações e Setores** (só administradores e diretores). À esquerda, as lotações; ao clicar numa, à direita aparecem os **setores dela**. A busca acha pelo nome da lotação ou do setor.
+
+- **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários e as peças.
+- 🗑️ desativa. Não dá para desativar uma lotação ou um setor com usuários ativos.
+- São as listas de lotação e setor do cadastro de **Usuários**, do **Profile** e do pedido de acesso no login, e a lotação de **Peças e produtos**.
 
 ## Fornecedores
 
@@ -371,7 +379,7 @@ Lista os modelos usados no [e-mail para a empresa](#e-mail-para-a-empresa) e no 
 
 ### Login e grupos de usuários
 
-O sistema abre na **tela de login** (usuário e senha); o resto só aparece depois de entrar. O botão **Sair** fica ao lado do nome, na barra de menu. A sessão vale por 6 horas; usuário bloqueado ou desativado sai na hora.
+O sistema abre na **tela de login** (usuário e senha); o resto só aparece depois de entrar. O botão **Sair** fica ao lado do avatar do usuário, na barra de menu. A sessão vale por 6 horas; usuário bloqueado ou desativado sai na hora.
 
 - **Senha incorreta:** a mensagem é sempre "Senha incorreta.", exista ou não o usuário. Depois de 5 tentativas erradas, o login daquele usuário fica bloqueado por 15 minutos.
 - **Senha:** pelo menos 8 caracteres, com letras e números. Fica guardada só como código criptografado (hash), nunca a senha.
@@ -389,7 +397,7 @@ O sistema abre na **tela de login** (usuário e senha); o resto só aparece depo
 
 - Quem libera um usuário (administrador ou diretor) escolhe o grupo, **nunca acima do próprio**, e não mexe em quem está acima nem no próprio acesso.
 - Gerar preventivas: administrador e diretor.
-- **Perfil de trabalho (administrador):** na barra do usuário, ao lado do nome, o administrador escolhe com que nível vai trabalhar: **Administrador**, **Como Diretor** (gestor) ou **Como Usuário**. Valem os menus e as permissões daquele grupo (por exemplo, como Diretor não vê Migrações nem "Mostrar excluídos"), e o seletor fica em amarelo para lembrar. Para voltar, escolha **Administrador** no mesmo seletor; ao sair do sistema, volta sozinho. Diretores e usuários não têm o seletor.
+- **Perfil de trabalho (administrador):** no menu do avatar, o administrador escolhe em **Trabalhar como** com que nível vai trabalhar: **Administrador**, **Como Diretor** (gestor) ou **Como Usuário**. Valem os menus e as permissões daquele grupo (por exemplo, como Diretor não vê Migrações nem "Mostrar excluídos"), e o avatar e o seletor ficam em amarelo para lembrar. Para voltar, escolha **Administrador** no mesmo seletor; ao sair do sistema, volta sozinho. Diretores e usuários não têm o seletor.
 - Usuários que já existiam: quem está na propriedade `ADMINS` é **Administrador**; os demais, **Usuário** (todos ativos). Veja o documento [07](07-implantacao-e-operacao.md).
 
 ### Configuração → Permissões dos grupos
@@ -402,7 +410,7 @@ Só administradores e diretores. Para cada grupo, os menus liberados, com caixas
 
 ### Configuração → Usuários
 
-Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser o e-mail), nome, lotação, setor, **e-mail** e **telefone / ramal** (os dois opcionais, para contato; aparecem nos e-mails pelos campos do remetente) e **grupo** (até o nível de quem está cadastrando). O telefone ganha a máscara ao digitar; aceita só o ramal (`1234`) ou telefone e ramal separados por barra (`(41) 3210-0000 / 1234`).
+Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser o e-mail), nome, lotação, setor, **e-mail** e **telefone / ramal** (os dois opcionais, para contato; aparecem nos e-mails pelos campos do remetente) e **grupo** (até o nível de quem está cadastrando). O telefone ganha a máscara ao digitar; aceita só o ramal (`1234`) ou telefone e ramal separados por barra (`(41) 3210-0000 / 1234`). **Lotação** e **setor** são listas com busca, vindas de **Lotações e Setores**: escolha a lotação, e o setor lista só os dela. O botão **+** ao lado cadastra na hora.
 
 - A lista mostra o **grupo** e a **situação** (Aguardando liberação, que vem primeiro; Ativo, com "sem senha definida" quando for o caso; Desativado). **✅ Liberar acesso** pede o grupo numa lista e envia o e-mail de liberação; **⛔ Bloquear acesso** impede o login sem apagar o cadastro. Usuário cadastrado por aqui entra ativo e define a senha em "Esqueci minha senha".
 
@@ -411,4 +419,10 @@ Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser 
 - O login não pode se repetir.
 - O sistema identifica quem está usando pelo **login**. O **nome** cadastrado é o que aparece em "Aberto por" e no registro do checklist.
 - Quem não está cadastrado aparece como "Desconhecido".
-- O **nome** e o **setor** do usuário aparecem no canto direito da barra de menu, com as iniciais. Passando o mouse, aparecem a lotação e o e-mail. Sem cadastro, aparecem o e-mail e o aviso "Não cadastrado em Usuários".
+- O **avatar** (foto ou iniciais do usuário), no canto direito da barra de menu, abre um menu com o **nome**, o **setor** e a **lotação**. Nele, **Profile** abre o formulário dos próprios dados. Clicar fora ou Esc fecha o menu. Sem cadastro, aparecem o e-mail e o aviso "Não cadastrado em Usuários".
+
+### Profile
+
+Menu do avatar → **Profile**. Qualquer usuário altera os próprios dados: **foto**, nome *, lotação, setor, e-mail (não pode ser o de outro usuário) e telefone / ramal. Usuário, matrícula e grupo aparecem só para leitura; mudam em **Configuração → Usuários**.
+
+- **Foto:** **Escolher foto** abre o arquivo (no celular, também a câmera); a imagem é recortada no centro e reduzida. **Remover foto** volta para as iniciais. Só vale depois de **Salvar**.

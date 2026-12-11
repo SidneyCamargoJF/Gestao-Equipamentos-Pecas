@@ -1,0 +1,181 @@
+<script>
+// ===== LOTAÇÕES E SETORES =====
+// Servidor: apps/Controller/Lotacao/back/LotacaoBackend.js
+
+// ---------- tela de cadastro (Cadastros > Lotações e Setores) ----------
+let lotacoesTela = [];
+let lotacaoEscolhida = null;   // id da lotação cujos setores estão à direita
+
+async function renderLotacoes() {
+  document.getElementById('lotacaoBusca').value = '';
+  await consultarLotacoes();
+}
+
+async function consultarLotacoes() {
+  let r = null;
+  if (!lotacoesTela.length) document.getElementById('lotacoesBody').innerHTML = '<tr><td colspan="3"><span class="spinner"></span>Carregando...</td></tr>';
+  try { r = await runServerFunction('listarLotacoes', { incluirExcluidos: filtroMostrarExcluidos('filtro-lotacao-excluidos') }); }
+  catch (e) { console.error('Erro ao consultar lotações:', e); }
+  if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao consultar as lotações.', 'erro'); return; }
+  lotacoesTela = r.lotacoes;
+  desenharLotacoes();
+}
+
+function lotacaoAtualTela() { return lotacoesTela.find(l => l.id === lotacaoEscolhida) || null; }
+
+function acoesLotacao(tipo, item) {
+  return item.desativado
+    ? `<button type="button" class="btn-acao" title="Reativar" onclick="mudarSituacaoLotacaoUI(event, '${tipo}', ${item.id}, false)">♻️</button>`
+    : `<button type="button" class="btn-acao" title="Editar" onclick="event.stopPropagation(); editar${tipo}UI(${item.id})">✏️</button>
+       <button type="button" class="btn-acao" title="Desativar" onclick="mudarSituacaoLotacaoUI(event, '${tipo}', ${item.id}, true)">🗑️</button>`;
+}
+
+function desenharLotacoes() {
+  const termo = normalizarBusca(document.getElementById('lotacaoBusca').value);
+  const bate = n => normalizarBusca(n).indexOf(termo) !== -1;
+  const lista = lotacoesTela.filter(l => !termo || bate(l.nome) || l.setores.some(s => bate(s.nome)));
+  // a escolhida saiu da lista (busca ou exclusão): vai para a primeira
+  if (!lista.some(l => l.id === lotacaoEscolhida)) lotacaoEscolhida = lista.length ? lista[0].id : null;
+
+  document.getElementById('lotacoesBody').innerHTML = lista.length ? lista.map(l => `
+    <tr data-id="${l.id}" class="${l.desativado ? 'linha-desativada ' : ''}${l.id === lotacaoEscolhida ? 'lot-escolhida' : ''}" onclick="escolherLotacao(${l.id})">
+      <td>${escapeHtml(l.nome)}${l.desativado ? ' <span class="status-desativado">(Desativada)</span>' : ''}</td>
+      <td>${l.setores.filter(s => !s.desativado).length}</td>
+      <td class="lot-acoes">${acoesLotacao('Lotacao', l)}</td>
+    </tr>`).join('') : '<tr class="empty-row"><td colspan="3">Nenhuma lotação encontrada.</td></tr>';
+
+  const atual = lotacaoAtualTela();
+  document.getElementById('setoresTitulo').textContent = atual ? 'Setores — ' + atual.nome : 'Setores';
+  document.getElementById('setorBtnNovo').disabled = !atual || atual.desativado;
+  document.getElementById('setoresBody').innerHTML = !atual ? '<tr class="empty-row"><td colspan="2">Escolha uma lotação.</td></tr>'
+    : !atual.setores.length ? '<tr class="empty-row"><td colspan="2">Nenhum setor nesta lotação.</td></tr>'
+    : atual.setores.map(s => `
+      <tr${s.desativado ? ' class="linha-desativada"' : ''}>
+        <td>${escapeHtml(s.nome)}${s.desativado ? ' <span class="status-desativado">(Desativado)</span>' : ''}</td>
+        <td class="lot-acoes">${atual.desativado ? '' : acoesLotacao('Setor', s)}</td>
+      </tr>`).join('');
+}
+
+function escolherLotacao(id) {
+  lotacaoEscolhida = id;
+  desenharLotacoes();
+}
+
+// Pede o nome e grava. Devolve a resposta do servidor (com id e nome) ou null.
+async function pedirLotacao(id, nomeAtual) {
+  const nome = await pedirTextoModal(id ? 'O nome também muda nos usuários e nas peças / produtos desta lotação.' : '',
+    { titulo: id ? 'Editar lotação' : 'Nova lotação', rotulo: 'Nome da lotação *', valor: nomeAtual || '', confirmar: 'Salvar', obrigatorio: true });
+  return nome ? gravarLotacaoUI('salvarLotacao', id || '', nome) : null;
+}
+
+async function pedirSetor(id, lotacao, nomeAtual) {
+  const nome = await pedirTextoModal('Lotação: ' + lotacao.nome + (id ? '\nO nome também muda nos usuários deste setor.' : ''),
+    { titulo: id ? 'Editar setor' : 'Novo setor', rotulo: 'Nome do setor *', valor: nomeAtual || '', confirmar: 'Salvar', obrigatorio: true });
+  return nome ? gravarLotacaoUI('salvarSetor', id || '', lotacao.id, nome) : null;
+}
+
+async function gravarLotacaoUI(funcao, ...args) {
+  let r = null;
+  try { r = await runServerFunction(funcao, ...args); } catch (e) { console.error('Erro em ' + funcao + ':', e); }
+  if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao conectar com o servidor.', 'erro'); return null; }
+  return r;
+}
+
+async function editarLotacaoUI(id) {
+  const atual = id ? lotacoesTela.find(l => l.id === id) : null;
+  const r = await pedirLotacao(id, atual && atual.nome);
+  if (!r) return;
+  document.getElementById('lotacaoBusca').value = '';
+  lotacaoEscolhida = r.id;
+  await consultarLotacoes();
+}
+
+async function editarSetorUI(id) {
+  const lotacao = lotacaoAtualTela();
+  if (!lotacao) return;
+  const atual = id ? lotacao.setores.find(s => s.id === id) : null;
+  if (await pedirSetor(id, lotacao, atual && atual.nome)) await consultarLotacoes();
+}
+
+async function mudarSituacaoLotacaoUI(evento, tipo, id, desativar) {
+  evento.stopPropagation();   // não troca a lotação escolhida
+  const oQue = tipo === 'Lotacao' ? 'esta lotação' : 'este setor';
+  const verbo = desativar ? 'Desativar' : 'Reativar';
+  if (!(await confirmarModal(verbo + ' ' + oQue + '?', { titulo: verbo, confirmar: verbo }))) return;
+  if (await gravarLotacaoUI((desativar ? 'desativar' : 'reativar') + tipo, id)) await consultarLotacoes();
+}
+
+// ---------- listas Lotação -> Setor dos formulários ----------
+// Dois <select data-busca> (o campo de busca vem de apps/Helper/SelectBuscaJS).
+// O setor só lista os da lotação. Peças e produtos: só a lotação.
+const LISTAS_LOTACAO = {
+  usuario: { lotacao: 'usuarioLotacaoInput', setor: 'usuarioSetorInput' },
+  perfil: { lotacao: 'perfilLotacao', setor: 'perfilSetor' },
+  cadastro: { lotacao: 'cadLotacao', setor: 'cadSetor' },
+  peca: { lotacao: 'lotacaoPecaSelect' }
+};
+let lotacoesLista = [];
+
+async function carregarLotacoesLista() {
+  try {
+    const r = await runServerFunction('buscarLotacoesSetores');
+    if (Array.isArray(r)) lotacoesLista = r;
+  } catch (e) { console.error('Erro ao buscar lotações:', e); }
+}
+
+const mesmoNome_ = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+// valor antigo que não está (mais) na lista entra como opção, para não se perder
+function preencherListaLotacao_(id, nomes, valor, vazio) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const v = String(valor || '').trim();
+  const naLista = nomes.find(n => mesmoNome_(n, v));
+  const todos = v && !naLista ? nomes.concat(v) : nomes;
+  sel.innerHTML = '<option value="">' + vazio + '</option>' + todos.map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>').join('');
+  sel.value = naLista || v;
+}
+
+// Preenche as listas com a lotação e o setor escolhidos
+function preencherLotacaoSetor(form, lotacao, setor) {
+  const ids = LISTAS_LOTACAO[form];
+  preencherListaLotacao_(ids.lotacao, lotacoesLista.map(l => l.nome), lotacao, 'Selecione a lotação...');
+  if (!ids.setor) return;
+  const reg = lotacoesLista.find(l => mesmoNome_(l.nome, lotacao));
+  const sel = document.getElementById(ids.setor);
+  if (sel) sel.disabled = !lotacao && !setor;
+  preencherListaLotacao_(ids.setor, reg ? reg.setores : [], setor,
+    !lotacao ? 'Escolha a lotação antes...' : (reg && reg.setores.length ? 'Selecione o setor...' : 'Nenhum setor nesta lotação'));
+}
+
+// onchange da lotação: o setor recomeça com os da nova lotação
+function trocouLotacao(form) {
+  preencherLotacaoSetor(form, document.getElementById(LISTAS_LOTACAO[form].lotacao).value, '');
+}
+
+// Busca as listas no servidor sem perder o que já está escolhido
+async function atualizarLotacaoSetor(form) {
+  await carregarLotacoesLista();
+  const ids = LISTAS_LOTACAO[form];
+  const valor = id => (document.getElementById(id) || {}).value || '';
+  preencherLotacaoSetor(form, valor(ids.lotacao), valor(ids.setor));
+}
+
+// (+) ao lado das listas
+async function novaLotacaoRapida(form) {
+  const r = await pedirLotacao();
+  if (!r) return;
+  await carregarLotacoesLista();
+  preencherLotacaoSetor(form, r.nome, '');
+}
+
+async function novoSetorRapido(form) {
+  const ids = LISTAS_LOTACAO[form];
+  const reg = lotacoesLista.find(l => mesmoNome_(l.nome, document.getElementById(ids.lotacao).value));
+  if (!reg) { mostrarMensagem('Escolha antes uma lotação cadastrada.', 'aviso'); return; }
+  const r = await pedirSetor(null, reg);
+  if (!r) return;
+  await carregarLotacoesLista();
+  preencherLotacaoSetor(form, reg.nome, r.nome);
+}
+</script>

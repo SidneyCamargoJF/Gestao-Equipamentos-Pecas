@@ -19,6 +19,7 @@ function FiltrarPecas(criterios) {
   let cNomeFiltro        = String(criterios.nome || '').trim().toLowerCase();
   let cMarcaFiltro       = String(criterios.marca || '').trim().toLowerCase();
   let cLocalizacaoFiltro = String(criterios.localizacao || '').trim().toLowerCase();
+  let cLotacaoFiltro     = String(criterios.lotacao || '').trim().toLowerCase();
   let cFornecedorFiltro  = String(criterios.fornecedor || '').trim().toLowerCase();
   let cGarantiaFiltro    = String(criterios.garantia || '').trim().toLowerCase();
   let cTipoFiltro        = String(criterios.tipo || '').trim().toLowerCase();
@@ -66,7 +67,9 @@ function FiltrarPecas(criterios) {
     let colCategoria = String(dados[l][partsCategoriaCol] || '').trim().toLowerCase();
     let cCategoria   = (cCategoriaFiltro === ""   || colCategoria === cCategoriaFiltro);
 
-    if (cNome && cMarca && cLocalizacao && cFornecedor && cGarantia && cTipo && cCategoria) {
+    let cLotacao     = (cLotacaoFiltro === ""     || String(dados[l][partsLotacaoCol] || '').trim().toLowerCase().includes(cLotacaoFiltro));
+
+    if (cNome && cMarca && cLotacao && cLocalizacao && cFornecedor && cGarantia && cTipo && cCategoria) {
       let dtGarantiaTexto = '';
       if (dtGarantiaValida && typeof dateToString === 'function') {
         dtGarantiaTexto = dateToString(dtGarantiaData);
@@ -85,6 +88,7 @@ function FiltrarPecas(criterios) {
         modelo: String(dados[l][partsModelCol] || ''),
         numero_serie: String(dados[l][partsNSCol] || ''),
         fornecedor: String(dados[l][partsSuplierCol] || ''),
+        lotacao: String(dados[l][partsLotacaoCol] || ''),
         localizacao: String(dados[l][partsLocalCol] || ''),
         garantia: garantiaStatus,
         dt_garantia: dtGarantiaTexto,
@@ -138,6 +142,7 @@ function buscarPecaDetalhada(idInput) {
       capacidade: txt(l[partsCapacityCol]),
       numeroSerie: txt(l[partsNSCol]),
       codigoBarras: txt(l[partsCodigoBarrasCol]),
+      lotacao: txt(l[partsLotacaoCol]),
       localizacao: txt(l[partsLocalCol]),
       fornecedor: txt(l[partsSuplierCol]),
       notaFiscal: txt(l[partsNumNFCol]),

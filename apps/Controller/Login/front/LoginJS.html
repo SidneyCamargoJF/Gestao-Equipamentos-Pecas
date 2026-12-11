@@ -17,6 +17,7 @@
     'agenda': 'nav-agenda', 'equipments-view': 'nav-equipamentos', 'equipments-form': 'nav-equipamentos', 'equipamentos': 'nav-equipamentos',
     'pecas-view': 'nav-pecas', 'pecas-form': 'nav-pecas', 'contratos-view': 'nav-contratos-form', 'contratos-form': 'nav-contratos-form',
     'fornecedor-view': 'nav-fornecedores', 'fornecedor-form': 'nav-fornecedores',
+    'lotacoes-view': 'nav-lotacoes-view',
     'estoque-rapido-baixa': 'nav-estoque-rapido-baixa', 'estoque-rapido-inventario': 'nav-estoque-rapido-inventario'
   };
   const MENU_COM_PARAMETRO = { 'relatorios': ['nav-relatorios-', 'checklist'], 'marcas-view': ['nav-marcas-view-', 'marcas'], 'configuracoes': ['nav-configuracoes-', 'usuarios'] };
@@ -58,6 +59,7 @@
     const sub = document.getElementById('loginSubtitulo');
     if (sub) sub.textContent = SUBTITULOS_LOGIN[nome] || '';
     if (!manterMensagem) loginMensagem('');
+    if (nome === 'cadastro') atualizarLotacaoSetor('cadastro');   // listas de lotação e setor
     // leva o usuário já digitado de uma vista para a outra
     const usuario = (document.getElementById('loginUsuario') || {}).value || (document.getElementById('esqUsuario') || {}).value || '';
     ['esqUsuario', 'redUsuario'].forEach(id => { const el = document.getElementById(id); if (el && !el.value) el.value = usuario; });
@@ -125,7 +127,7 @@
     preencherPerfilTrabalho();
   }
 
-  // Seletor "trabalhar como" na barra do usuário: só para administrador
+  // Seletor "trabalhar como" no menu do usuário: só para administrador
   function preencherPerfilTrabalho() {
     const sel = document.getElementById('menuPerfilTrabalho');
     if (!sel) return;
@@ -140,6 +142,7 @@
     const sel = document.getElementById('menuPerfilTrabalho');
     const atual = sessaoUsuario ? sessaoUsuario.grupo : '';
     if (sel) sel.value = atual;   // só muda depois de gravar
+    if (typeof fecharMenuUsuario === 'function') fecharMenuUsuario();
     if (!grupo || grupo === atual) return;
     const executar = async () => {
       let r = null;
@@ -188,6 +191,8 @@
     limparOpcoesAdmin();
     document.body.classList.remove('perfil-admin', 'perfil-reduzido');
     if (typeof fecharMenuMobile === 'function') fecharMenuMobile();
+    if (typeof fecharMenuUsuario === 'function') fecharMenuUsuario();
+    avatarUsuarioMenu = '';   // a foto é de quem saiu
     const sel = document.getElementById('menuPerfilTrabalho');
     if (sel) { sel.hidden = true; sel.innerHTML = ''; }
     document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));
@@ -265,6 +270,7 @@
       ['cadUsuario', 'cadNome', 'cadEmail', 'cadMatricula', 'cadLotacao', 'cadSetor', 'cadTelefone', 'cadSenha', 'cadConfirmacao'].forEach(id => {
         const el = document.getElementById(id); if (el) { el.value = ''; el.dataset.copiado = ''; }
       });
+      preencherLotacaoSetor('cadastro', '', '');
       loginVista('entrar', true);
       loginMensagem(r.mensagem, 'sucesso');
     } catch (e) { loginMensagem('Erro ao conectar com o servidor.'); }
