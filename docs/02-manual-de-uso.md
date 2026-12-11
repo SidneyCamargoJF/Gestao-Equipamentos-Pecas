@@ -25,8 +25,7 @@ Padrões das consultas:
 
 **Regras:**
 - O **patrimônio** identifica o equipamento na abertura de chamados.
-- A situação da garantia (vigente ou vencida) é calculada pela data de garantia.
-- Na consulta, a **sequência** vem logo depois do patrimônio.
+- Na consulta, a **sequência** (coluna "Seq.") vem logo depois do patrimônio, e a **lotação** antes da localização. A data de garantia aparece nos detalhes (👁️).
 - O **estado** aparece numa coluna da consulta, que pode ser ordenada na sequência Novo → Velho, e nos detalhes do equipamento. Aparece também na lista de equipamentos do chamado.
 
 ## Peças e produtos

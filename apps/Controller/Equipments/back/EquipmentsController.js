@@ -31,30 +31,6 @@ function formatarDataExibicaoEquip_(valorCelula) {
   return texto;
 }
 
-// Status da garantia ("vencida"/"vencendo"/"ativa") pro badge da Consulta --
-// mesma lógica/helpers já usados em Peças (statusGarantia/calculaDias,
-// apps/Helper/back/HelperDate.js). Devolve '' se não tiver data de garantia.
-function calcularStatusGarantiaEquip_(valorCelula) {
-  if (!valorCelula) return '';
-
-  let data = null;
-  if (valorCelula instanceof Date) {
-    data = valorCelula;
-  } else {
-    const texto = String(valorCelula).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
-      data = new Date(texto + 'T00:00:00');
-    } else if (/^\d{2}\/\d{2}\/\d{4}$/.test(texto)) {
-      data = stringToDate(texto);
-    }
-  }
-
-  if (!data || isNaN(data)) return '';
-
-  const dias = calculaDias(data, new Date());
-  return statusGarantia(dias);
-}
-
 function filtrarEquipamentos(criterios) {
   criterios = criterios || {};
   const model = new EquipmentsModel();
@@ -77,10 +53,10 @@ function filtrarEquipamentos(criterios) {
       capacidade: String(l[model.colCapacidade] || '').trim(),
       modelo: String(l[model.colModelo] || '').trim(),
       sequencia: String(l[model.colSequencia] || '').trim(),
+      lotacao: String(l[model.colLotacao] || '').trim(),
       localizacao: String(l[model.colLocalizacao] || '').trim(),
       fornecedor: String(l[model.colFornecedor] || '').trim(),
       sei: String(l[model.colSei] || '').trim(),
-      garantia: calcularStatusGarantiaEquip_(l[model.colDataGarantia]),
       estado: String(l[model.colEstado] || '').trim(),
       patrimonioAnterior: String(l[model.colPatrimonioAnterior] || '').trim(),
       desativada: !!(l[model.colDtExclusao] && String(l[model.colDtExclusao]).trim() !== ''),

@@ -11,7 +11,7 @@
      css/tableCSS.html. */
   #tabelaEquipamentos {
     /* Patrimônio anterior saiu daqui -- só aparece no "Ver detalhes" agora. */
-    grid-template-columns: 6rem 0.7fr 1.5fr 0.8fr 0.9fr 1fr 1.1fr 0.8fr 0.9fr 10rem;
+    grid-template-columns: 6rem 4rem 1.5fr 0.8fr 0.9fr 1fr 1fr 1.1fr 0.8fr 10rem;
     min-width: 74rem;
   }
 
@@ -19,9 +19,8 @@
     gap: 0.5rem;
   }
 
-  /* Estado/Garantia são badges -- centraliza pra ficar alinhado com o
-     cabeçalho em vez de grudado na esquerda da coluna estreita. */
-  #tabelaEquipamentos .gtable-row > .gtable-cell:nth-child(8),
+  /* Estado: centraliza pra ficar alinhado com o cabeçalho em vez de
+     grudado na esquerda da coluna estreita. */
   #tabelaEquipamentos .gtable-row > .gtable-cell:nth-child(9) {
     justify-content: center;
     text-align: center;

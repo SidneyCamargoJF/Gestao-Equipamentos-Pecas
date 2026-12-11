@@ -1,12 +1,4 @@
 <script>
-  // Mesmo padrão do badge de Garantia já usado em Peças (.garantia-badge +
-  // .ativa/.vencida/.vencendo, definidos em ConsultaPecasFormCSS.html --
-  // classes genéricas, sem escopo de página, reaproveitadas aqui).
-  function formatarGarantiaEquip(g) {
-    const map = { ativa: 'Ativa', vencida: 'Vencida', vencendo: 'Vencendo' };
-    return map[String(g || '').toLowerCase()] || '--';
-  }
-
   let listaEquipamentosConsulta = [];
   let sortStateEquipamento = { coluna: null, direcao: 'asc' };
 
@@ -141,7 +133,7 @@
       if (span) span.textContent = '';
     });
 
-    const indices = { patrimonio: 0, sequencia: 1, nome: 2, capacidade: 3, marca: 4, modelo: 5, localizacao: 6, estado: 7, garantia: 8 };
+    const indices = { patrimonio: 0, sequencia: 1, nome: 2, capacidade: 3, marca: 4, modelo: 5, lotacao: 6, localizacao: 7, estado: 8 };
     const idx = indices[sortStateEquipamento.coluna];
     if (idx !== undefined && ths[idx]) {
       ths[idx].classList.add('sorted');
@@ -237,10 +229,6 @@
         ? `<span class="status-desativado" title="${escapeHtml(eq.motivoDesfazimento)} em ${escapeHtml(eq.dataDesfazimento)}">(Desfeito)</span>`
         : (eq.desativada ? '<span class="status-desativado">(Desativado)</span>' : '');
 
-      const garantiaHtml = eq.garantia
-        ? `<span class="garantia-badge ${escapeHtml(eq.garantia)}">${formatarGarantiaEquip(eq.garantia)}</span>`
-        : '--';
-
       tr.innerHTML = `
         <div class="gtable-cell" role="cell">${escapeHtml(eq.patrimonio)} ${etiquetaSituacao}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.sequencia) || '--'}</div>
@@ -248,9 +236,9 @@
         <div class="gtable-cell" role="cell">${escapeHtml(eq.capacidade)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.marca)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.modelo)}</div>
+        <div class="gtable-cell" role="cell">${escapeHtml(eq.lotacao) || '--'}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.localizacao)}</div>
         <div class="gtable-cell" role="cell">${eq.estado ? escapeHtml(eq.estado) : '--'}</div>
-        <div class="gtable-cell" role="cell">${garantiaHtml}</div>
         <div class="gtable-cell gtable-cell-end" role="cell">
           ${btnVer}
           ${btnEditar}
