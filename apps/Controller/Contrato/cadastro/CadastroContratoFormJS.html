@@ -20,9 +20,6 @@
     const emailFieldInicial = document.getElementById('email');
     if (emailFieldInicial) emailFieldInicial.classList.remove('campo-contrato-auto-preenchido');
 
-    const seiField = document.getElementById('sei');
-    if (seiField) mascaraSEI(seiField);
-
     // Data base das preventivas acompanha a Data Inicial enquanto a pessoa
     // não escolher outra (padrão = data inicial). Atribuição direta (e não
     // addEventListener) pra não empilhar handlers a cada abertura do form.

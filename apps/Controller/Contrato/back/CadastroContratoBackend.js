@@ -356,7 +356,7 @@ function salvarContratoBackend_ (dados) {
 
     const camposObrigatorios = [
       { campo: 'numero', rotulo: 'Número' }, { campo: 'contrato', rotulo: 'Nome do Contrato' },
-      { campo: 'empresa', rotulo: 'Empresa' }, { campo: 'sei', rotulo:'Documento SEI'},
+      { campo: 'empresa', rotulo: 'Empresa' }, { campo: 'sei', rotulo:'SEI'},
       { campo: 'dataFechamento', rotulo:'Data do fechamento do contrato'},
       { campo: 'objeto', rotulo: 'Objeto do Contrato'}, { campo: 'dataInicial', rotulo: 'Data Inicial'},
       { campo: 'dataFinal', rotulo: 'Data Final'}, { campo: 'telefone', rotulo: 'Telefone'},

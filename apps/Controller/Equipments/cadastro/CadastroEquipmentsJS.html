@@ -43,11 +43,6 @@
     const tituloForm = document.getElementById('equipFormTitulo');
     const inputId = document.getElementById('cadEquipId');
 
-    // Máscara "00000.000000/0000-00" -- mesma função já usada no campo SEI
-    // de Contrato (apps/Helper/HelperJS.html/mascaraSEI).
-    const seiField = document.getElementById('cadEquipSei');
-    if (seiField) mascaraSEI(seiField);
-
     if (typeof exibirModal === 'function') exibirModal('processando');
 
     try {
