@@ -18,11 +18,65 @@
   async function renderEquipamentos() {
     const inputBusca = document.getElementById('equipmentSearch');
     if (inputBusca) inputBusca.focus();
+    carregarFiltrosListaEquip();
     if (equipamentosJaVisualizado) {
       consultarEquipamentos();
     } else {
       equipamentosJaVisualizado = true;
     }
+  }
+
+  // ===== Filtros Marca e Localização: texto com a lista de busca =====
+  // A lista abre ao clicar e filtra ao digitar; escolher consulta na hora.
+  // Digitar só um pedaço também vale (o servidor procura por "contém").
+  const filtrosListaEquip = {};   // id do campo -> opções
+
+  async function carregarFiltrosListaEquip() {
+    const nomes = async (funcao) => {
+      try { const r = await runServerFunction(funcao); return Array.isArray(r) ? r.map(l => l[1]).filter(Boolean) : []; }
+      catch (e) { return []; }
+    };
+    const [marcas, locais] = await Promise.all([nomes('ReadBrands'), nomes('ReadLocations')]);
+    iniciarFiltroListaEquip('filtroEquipMarca', marcas);
+    iniciarFiltroListaEquip('filtroEquipLocalizacao', locais);
+  }
+
+  function iniciarFiltroListaEquip(id, opcoes) {
+    const input = document.getElementById(id);
+    const dropdown = document.getElementById(id + 'Dropdown');
+    const wrapper = document.getElementById(id + 'Wrapper');
+    if (!input || !dropdown || !wrapper) return;
+    const primeiraVez = !(id in filtrosListaEquip);
+    filtrosListaEquip[id] = opcoes;          // atualiza a lista a cada visita
+    if (!primeiraVez) return;                 // os eventos só uma vez
+
+    const fechar = () => dropdown.classList.remove('visible', 'active');
+    const abrir = () => {
+      const termo = normalizarBusca(input.value);
+      const itens = filtrosListaEquip[id].filter(o => !termo || normalizarBusca(o).indexOf(termo) !== -1);
+      dropdown.innerHTML = itens.length ? '' : '<div class="search-no-result">Nenhum resultado</div>';
+      itens.forEach(o => {
+        const div = document.createElement('div');
+        div.className = 'search-option';
+        div.textContent = o;
+        div.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          input.value = o;
+          fechar();
+          consultarEquipamentos();
+        });
+        dropdown.appendChild(div);
+      });
+      dropdown.classList.add('visible', 'active');
+    };
+    input.addEventListener('focus', abrir);
+    input.addEventListener('click', abrir);
+    input.addEventListener('input', abrir);
+    input.addEventListener('blur', fechar);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); fechar(); consultarEquipamentos(); }
+      if (e.key === 'Escape') fechar();
+    });
   }
 
   function consultarEquipamentos() {
