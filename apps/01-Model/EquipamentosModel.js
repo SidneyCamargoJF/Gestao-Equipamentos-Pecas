@@ -39,7 +39,7 @@ class EquipmentsModel extends SheetModel {
     this.setDtAlteracaoColumn(17)  // R - dt_alteracao
     this.setDtExclusaoColumn(18)   // S - dt_exclusao
 
-    this.setNumColumns(25)
+    this.setNumColumns(26)
 
     this.colNome           = 1;  // B - Nome
     this.colMarca          = 2;  // C - Marca
@@ -66,6 +66,8 @@ class EquipmentsModel extends SheetModel {
     this.colMotivoDesfazimento = 22; // W - chave de MOTIVOS_DESFAZIMENTO_EQUIPAMENTO
     this.colSeiDesfazimento    = 23; // X - nº do processo SEI da baixa
     this.colObsDesfazimento    = 24; // Y - observação
+
+    this.colLotacao = 25; // Z - Lotação (nome, de tbl_lotacoes; opcional)
 
 
   }

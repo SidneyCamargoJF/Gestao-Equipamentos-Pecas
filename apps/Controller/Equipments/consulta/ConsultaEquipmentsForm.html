@@ -2,7 +2,7 @@
 
         <div class="page-header">
           <div class="actions-bar">
-            <h1>⚙️ Equipmentos</h1>
+            <h1>⚙️ Equipamentos</h1>
           </div>
 
           <!-- Botoes de limpar e adicionar -->
@@ -73,10 +73,6 @@
                 </div>
               </div>
 
-              <div class="field">
-                <label class="field__label" for="filtroEquipSei">SEI</label>
-                <input class="field__input" type="text" id="filtroEquipSei" placeholder="Digite o número do SEI...">
-              </div>
             </div>
             <label class="filtro-excluidos" title="Equipamentos com desfazimento (baixa patrimonial) registrado"><input type="checkbox" id="filtro-equipamento-desfeitos" data-ignorar-alteracao onchange="consultarEquipamentos()"> Mostrar desfeitos</label>
             <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-equipamento-excluidos" data-ignorar-alteracao onchange="consultarEquipamentos()"> Mostrar excluídos</label>
@@ -89,13 +85,13 @@
           <div class="gtable-wrapper">
             <div class="gtable" id="tabelaEquipamentos" role="table">
               <div class="gtable-row gtable-head" role="row">
-                <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('patrimonio')">PATRIMONIO <span class="sort-arrow"></span></div>
+                <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('patrimonio')">PATRIMÔNIO <span class="sort-arrow"></span></div>
+                <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('sequencia')">SEQUÊNCIA <span class="sort-arrow"></span></div>
                 <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('nome')">EQUIPAMENTO <span class="sort-arrow"></span></div>
                 <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('capacidade')">CAPACIDADE <span class="sort-arrow"></span></div>
                 <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('marca')">MARCA <span class="sort-arrow"></span></div>
                 <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('modelo')">MODELO <span class="sort-arrow"></span></div>
                 <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('localizacao')">LOCALIZAÇÃO <span class="sort-arrow"></span></div>
-                <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('sei')">SEI <span class="sort-arrow"></span></div>
                 <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('estado')">ESTADO <span class="sort-arrow"></span></div>
                 <div class="gtable-cell" role="columnheader" onclick="ordenarEquipamento('garantia')">GARANTIA <span class="sort-arrow"></span></div>
                 <div class="gtable-cell gtable-cell-end" role="columnheader">AÇÕES</div>

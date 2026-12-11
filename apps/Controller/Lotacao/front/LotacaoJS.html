@@ -63,7 +63,7 @@ function escolherLotacao(id) {
 
 // Pede o nome e grava. Devolve a resposta do servidor (com id e nome) ou null.
 async function pedirLotacao(id, nomeAtual) {
-  const nome = await pedirTextoModal(id ? 'O nome também muda nos usuários e nas peças / produtos desta lotação.' : '',
+  const nome = await pedirTextoModal(id ? 'O nome também muda nos usuários, nas peças / produtos e nos equipamentos desta lotação.' : '',
     { titulo: id ? 'Editar lotação' : 'Nova lotação', rotulo: 'Nome da lotação *', valor: nomeAtual || '', confirmar: 'Salvar', obrigatorio: true });
   return nome ? gravarLotacaoUI('salvarLotacao', id || '', nome) : null;
 }
@@ -107,12 +107,13 @@ async function mudarSituacaoLotacaoUI(evento, tipo, id, desativar) {
 
 // ---------- listas Lotação -> Setor dos formulários ----------
 // Dois <select data-busca> (o campo de busca vem de apps/Helper/SelectBuscaJS).
-// O setor só lista os da lotação. Peças e produtos: só a lotação.
+// O setor só lista os da lotação. Peças / produtos e equipamentos: só a lotação.
 const LISTAS_LOTACAO = {
   usuario: { lotacao: 'usuarioLotacaoInput', setor: 'usuarioSetorInput' },
   perfil: { lotacao: 'perfilLotacao', setor: 'perfilSetor' },
   cadastro: { lotacao: 'cadLotacao', setor: 'cadSetor' },
-  peca: { lotacao: 'lotacaoPecaSelect' }
+  peca: { lotacao: 'lotacaoPecaSelect' },
+  equipamento: { lotacao: 'cadEquipLotacao' }
 };
 let lotacoesLista = [];
 

@@ -34,7 +34,7 @@ function filtrarMarcas(criterios) {
 }
 
 function cadastrarMarca(nomeMarcaInput) {
-  const semAcesso = semPermissao_(['nav-marcas-view-marcas', 'nav-pecas', 'nav-notas-view']); if (semAcesso) return semAcesso;
+  const semAcesso = semPermissao_(['nav-marcas-view-marcas', 'nav-pecas', 'nav-equipamentos', 'nav-notas-view']); if (semAcesso) return semAcesso;
   // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
   return executarComLock(function () { return cadastrarMarca_(nomeMarcaInput); });
 }

@@ -86,8 +86,7 @@
       nome: document.getElementById('equipmentSearch')?.value.trim() || '',
       capacidade: document.getElementById('filtroEquipCapacidade')?.value.trim() || '',
       marca: document.getElementById('filtroEquipMarca')?.value.trim() || '',
-      localizacao: document.getElementById('filtroEquipLocalizacao')?.value.trim() || '',
-      sei: document.getElementById('filtroEquipSei')?.value.trim() || ''
+      localizacao: document.getElementById('filtroEquipLocalizacao')?.value.trim() || ''
     };
 
 
@@ -142,7 +141,7 @@
       if (span) span.textContent = '';
     });
 
-    const indices = { patrimonio: 0, nome: 1, capacidade: 2, marca: 3, modelo: 4, localizacao: 5, sei: 6, estado: 7, garantia: 8 };
+    const indices = { patrimonio: 0, sequencia: 1, nome: 2, capacidade: 3, marca: 4, modelo: 5, localizacao: 6, estado: 7, garantia: 8 };
     const idx = indices[sortStateEquipamento.coluna];
     if (idx !== undefined && ths[idx]) {
       ths[idx].classList.add('sorted');
@@ -161,7 +160,7 @@
     // formatados, ex: "12.000") -- comparar como texto faz "10" vir antes de
     // "9". Pra essas colunas, compara pelo valor numérico; as demais seguem
     // ordenação alfabética normal.
-    const colunasNumericas = ['patrimonio', 'capacidade'];
+    const colunasNumericas = ['patrimonio', 'sequencia', 'capacidade'];
 
     // Estado segue a ordem da lista (Novo, Bom, Ruim, Péssimo, Velho); vazio por último.
     const ordemEstado = ['novo', 'bom', 'ruim', 'péssimo', 'velho'];
@@ -244,12 +243,12 @@
 
       tr.innerHTML = `
         <div class="gtable-cell" role="cell">${escapeHtml(eq.patrimonio)} ${etiquetaSituacao}</div>
+        <div class="gtable-cell" role="cell">${escapeHtml(eq.sequencia) || '--'}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.nome)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.capacidade)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.marca)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.modelo)}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(eq.localizacao)}</div>
-        <div class="gtable-cell" role="cell">${escapeHtml(eq.sei)}</div>
         <div class="gtable-cell" role="cell">${eq.estado ? escapeHtml(eq.estado) : '--'}</div>
         <div class="gtable-cell" role="cell">${garantiaHtml}</div>
         <div class="gtable-cell gtable-cell-end" role="cell">
@@ -303,6 +302,7 @@
         ${linha('Capacidade', eq.capacidade)}
         ${linha('Modelo', eq.modelo)}
         ${linha('Sequência', eq.sequencia)}
+        ${linha('Lotação', eq.lotacao)}
         ${linha('Localização', eq.localizacao)}
         ${linha('Fornecedor', eq.fornecedor)}
         ${linha('Estado', eq.estado)}
@@ -337,7 +337,7 @@
   function limparFiltrosEquipamento() {
     const inputBusca = document.getElementById('equipmentSearch');
     if (inputBusca) inputBusca.value = '';
-    ['filtroEquipCapacidade', 'filtroEquipMarca', 'filtroEquipLocalizacao', 'filtroEquipSei'].forEach(id => {
+    ['filtroEquipCapacidade', 'filtroEquipMarca', 'filtroEquipLocalizacao'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });

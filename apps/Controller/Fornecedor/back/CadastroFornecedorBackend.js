@@ -151,7 +151,7 @@ function salvarFornecedorBackend_(dados) {
  * Chamado pelo botão "+" ao lado do campo Fornecedor no Cadastro de Peças.
  */
 function cadastrarFornecedorRapido(dados) {
-  const semAcesso = semPermissao_(['nav-fornecedores', 'nav-pecas']); if (semAcesso) return semAcesso;
+  const semAcesso = semPermissao_(['nav-fornecedores', 'nav-pecas', 'nav-equipamentos']); if (semAcesso) return semAcesso;
   return executarComLock(function () { return cadastrarFornecedorRapido_(dados); });
 }
 

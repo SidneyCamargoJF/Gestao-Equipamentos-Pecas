@@ -66,7 +66,6 @@ function filtrarEquipamentos(criterios) {
   const capacidadeBusca = String(criterios.capacidade || '').replace(/\D/g, '');
   const marcaBusca = String(criterios.marca || '').trim().toLowerCase();
   const localizacaoBusca = String(criterios.localizacao || '').trim().toLowerCase();
-  const seiBusca = String(criterios.sei || '').trim().toLowerCase();
   const estadoBusca = String(criterios.estado || '').trim().toLowerCase();
 
   const res = linhas
@@ -97,7 +96,6 @@ function filtrarEquipamentos(criterios) {
     .filter(eq => capacidadeBusca === '' || eq.capacidade.replace(/\D/g, '').includes(capacidadeBusca))
     .filter(eq => marcaBusca === '' || eq.marca.toLowerCase().includes(marcaBusca))
     .filter(eq => localizacaoBusca === '' || eq.localizacao.toLowerCase().includes(localizacaoBusca))
-    .filter(eq => seiBusca === '' || eq.sei.toLowerCase().includes(seiBusca))
     .filter(eq => estadoBusca === '' || eq.estado.toLowerCase() === estadoBusca);
 
   res.sort((a, b) => (a.desativada ? 1 : 0) - (b.desativada ? 1 : 0));
@@ -133,6 +131,7 @@ function buscarEquipamentoParaEdicao(idInput) {
             capacidade: String(l[model.colCapacidade] || ''),
             modelo: String(l[model.colModelo] || ''),
             sequencia: String(l[model.colSequencia] || ''),
+            lotacao: String(l[model.colLotacao] || ''),
             localizacao: String(l[model.colLocalizacao] || ''),
             fornecedor: String(l[model.colFornecedor] || ''),
             dataEntrada: converterParaInputDateEquip_(l[model.colDataEntrada]),
@@ -174,6 +173,7 @@ function buscarEquipamentoDetalhado(idInput) {
             capacidade: String(l[model.colCapacidade] || ''),
             modelo: String(l[model.colModelo] || ''),
             sequencia: String(l[model.colSequencia] || ''),
+            lotacao: String(l[model.colLotacao] || ''),
             localizacao: String(l[model.colLocalizacao] || ''),
             fornecedor: String(l[model.colFornecedor] || ''),
             dataEntrada: formatarDataExibicaoEquip_(l[model.colDataEntrada]),
@@ -237,6 +237,9 @@ function salvarEquipamento_(dados) {
 
     const linhas = ReadSheet('tbl_equipamentos', 3, model.numColumns);
     const idEdicao = Number(dados.id) || 0;
+    const lotacao = String(dados.lotacao || '').trim();
+    // coluna LOTACAO (Z) é nova: antes da migração criá-la, não grava
+    const temColunaLotacao = aba.getMaxColumns() > model.colLotacao;
     const dataHoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
     for (let i = 0; i < linhas.length; i++) {
@@ -269,6 +272,7 @@ function salvarEquipamento_(dados) {
           aba.getRange(linhaReal, model.colObservacoes + 1).setValue(dados.observacoes || '');
           aba.getRange(linhaReal, model.colEstado + 1).setValue(estado);
           aba.getRange(linhaReal, model.colPatrimonioAnterior + 1).setValue(patrimonioAnteriorBruto);
+          if (temColunaLotacao) aba.getRange(linhaReal, model.colLotacao + 1).setValue(lotacao);
           aba.getRange(linhaReal, model.colDtAlteracao + 1).setValue(dataHoje);
           return { sucesso: true, mensagem: "Equipamento atualizado com sucesso!", id: idEdicao };
         }
@@ -305,10 +309,11 @@ function salvarEquipamento_(dados) {
     novaLinha[model.colDtExclusao] = '';
     novaLinha[model.colEstado] = estado;
     novaLinha[model.colPatrimonioAnterior] = patrimonioAnteriorBruto;
+    if (temColunaLotacao) novaLinha[model.colLotacao] = lotacao;
 
     aba.appendRow(novaLinha);
     const novaUltimaLinha = aba.getLastRow();
-    aba.getRange(novaUltimaLinha, 1, 1, model.numColumns).setBackground('#FFFFFF');
+    aba.getRange(novaUltimaLinha, 1, 1, Math.min(model.numColumns, aba.getMaxColumns())).setBackground('#FFFFFF');
 
     return { sucesso: true, mensagem: "Equipamento cadastrado com sucesso!", id: novoId };
   } catch (e) {
@@ -333,7 +338,7 @@ function desativarEquipamento(idInput) {
         const dataHoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
         aba.getRange(linhaReal, model.colDtExclusao + 1).setValue(dataHoje);
         aba.getRange(linhaReal, model.colActive + 1).setValue('N');
-        aba.getRange(linhaReal, 1, 1, model.numColumns).setBackground('#F4CCCC');
+        aba.getRange(linhaReal, 1, 1, Math.min(model.numColumns, aba.getMaxColumns())).setBackground('#F4CCCC');
         return { sucesso: true, mensagem: "Equipamento desativado com sucesso!" };
       }
     }
@@ -372,7 +377,7 @@ function desfazerEquipamento_(idInput, dados) {
     const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('tbl_equipamentos');
     if (!aba) return { sucesso: false, mensagem: "Aba 'tbl_equipamentos' não foi encontrada." };
     // cabeçalho na linha 2 (padrão) ou 1 (abas antigas)
-    const semColunasDesfazimento = aba.getMaxColumns() < model.numColumns ||
+    const semColunasDesfazimento = aba.getMaxColumns() < model.colObsDesfazimento + 1 ||
       aba.getRange(1, model.colDataDesfazimento + 1, 2, 1).getValues().every(function (v) { return String(v[0] || '').trim() === ''; });
     if (semColunasDesfazimento) {
       return { sucesso: false, mensagem: "A planilha ainda não tem as colunas do desfazimento. Peça a um administrador para rodar Configuração > Migrações da planilha." };
@@ -392,7 +397,7 @@ function desfazerEquipamento_(idInput, dados) {
       aba.getRange(linhaReal, model.colDtExclusao + 1).setValue(hoje);
       aba.getRange(linhaReal, model.colDtAlteracao + 1).setValue(hoje);
       aba.getRange(linhaReal, model.colActive + 1).setValue('N');
-      aba.getRange(linhaReal, 1, 1, model.numColumns).setBackground('#E5E7EB'); // cinza: desfeito (vermelho = excluído)
+      aba.getRange(linhaReal, 1, 1, Math.min(model.numColumns, aba.getMaxColumns())).setBackground('#E5E7EB'); // cinza: desfeito (vermelho = excluído)
       const patrimonio = String(linhas[i][model.colPatrimonio] || '').trim();
       return { sucesso: true, mensagem: "Desfazimento registrado" + (patrimonio ? " (patrimônio " + patrimonio + ")" : "") + "." };
     }
@@ -428,7 +433,7 @@ function reativarEquipamento(idInput) {
         // reativar um desfeito = desfazer a baixa (limpa as 4 colunas)
         if (eraDesfeito) aba.getRange(linhaReal, model.colDataDesfazimento + 1, 1, 4).clearContent();
         aba.getRange(linhaReal, model.colDtAlteracao + 1).setValue(Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy'));
-        aba.getRange(linhaReal, 1, 1, model.numColumns).setBackground('#FFFFFF');
+        aba.getRange(linhaReal, 1, 1, Math.min(model.numColumns, aba.getMaxColumns())).setBackground('#FFFFFF');
         return { sucesso: true, mensagem: eraDesfeito ? "Desfazimento revertido: equipamento ativo de novo." : "Equipamento reativado com sucesso!" };
       }
     }

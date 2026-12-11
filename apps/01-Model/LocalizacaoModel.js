@@ -24,12 +24,14 @@ function ReadLocations() {
 
 /**
  * Cadastra uma nova localização (só o nome). Chamado pelo botão "+" ao lado
- * do campo Localização no Cadastro de Peças.
+ * do campo Localização nos cadastros de Peças e de Equipamentos.
  */
 function cadastrarLocalizacao(nomeLocalizacaoInput) {
-  const semAcesso = semPermissao_(['nav-marcas-view-localizacoes', 'nav-pecas']); if (semAcesso) return semAcesso;
+  const semAcesso = semPermissao_(['nav-marcas-view-localizacoes', 'nav-pecas', 'nav-equipamentos']); if (semAcesso) return semAcesso;
   // trava: dois cadastros ao mesmo tempo não geram o mesmo ID
-  return executarComLock(function () { return cadastrarLocalizacao_(nomeLocalizacaoInput); });
+  // mesmo cadastro da tela de Localizações: data na coluna certa e reativa
+  // uma excluída com o mesmo nome (que não aparece na lista)
+  return executarComLock(function () { return cadastrarLocalizacaoCompleta_(nomeLocalizacaoInput, ''); });
 }
 
 function cadastrarLocalizacao_(nomeLocalizacaoInput) {

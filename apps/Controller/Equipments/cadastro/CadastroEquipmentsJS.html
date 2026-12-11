@@ -50,11 +50,13 @@
         carregarNomesEquipamento(),
         loadBrands(),
         loadLocations(),
-        loadSuppliers()
+        loadSuppliers(),
+        carregarLotacoesLista()
       ]);
 
       initSearchChamado('cadEquipNome', 'cadEquipNomeDropdown', 'cadEquipNomeWrapper', nomes);
       preencherSelect('cadEquipMarca', opcoesMarca, 'Selecione a Marca');
+      preencherLotacaoSetor('equipamento', '');
       preencherSelect('cadEquipLocalizacao', opcoesLocal, 'Selecione a Localização');
       preencherSelect('cadEquipFornecedor', opcoesFornecedor.map(linha => linha[3]).filter(Boolean), 'Selecione o Fornecedor');
 
@@ -91,6 +93,7 @@
     document.getElementById('cadEquipCapacidade').value = aplicarMascaraMilharEquip(eq.capacidade || '');
     document.getElementById('cadEquipModelo').value = eq.modelo || '';
     document.getElementById('cadEquipSequencia').value = eq.sequencia || '';
+    preencherLotacaoSetor('equipamento', eq.lotacao);
     selecionarOuAdicionarOpcao('cadEquipLocalizacao', eq.localizacao);
     selecionarOuAdicionarOpcao('cadEquipFornecedor', eq.fornecedor);
     document.getElementById('cadEquipDataEntrada').value = eq.dataEntrada || '';
@@ -106,7 +109,7 @@
 
   function limparFormularioEquipamento() {
     document.getElementById('cadEquipId').value = '0';
-    ['cadEquipPatrimonio', 'cadEquipPatrimonioAnterior', 'cadEquipNome', 'cadEquipMarca', 'cadEquipCapacidade', 'cadEquipModelo', 'cadEquipSequencia', 'cadEquipLocalizacao', 'cadEquipFornecedor', 'cadEquipDataEntrada', 'cadEquipNotaFiscal', 'cadEquipSei', 'cadEquipDataGarantia', 'cadEquipValorAquisicao', 'cadEquipObservacoes', 'cadEquipEstado'].forEach(id => {
+    ['cadEquipPatrimonio', 'cadEquipPatrimonioAnterior', 'cadEquipNome', 'cadEquipMarca', 'cadEquipCapacidade', 'cadEquipModelo', 'cadEquipSequencia', 'cadEquipLotacao', 'cadEquipLocalizacao', 'cadEquipFornecedor', 'cadEquipDataEntrada', 'cadEquipNotaFiscal', 'cadEquipSei', 'cadEquipDataGarantia', 'cadEquipValorAquisicao', 'cadEquipObservacoes', 'cadEquipEstado'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.value = '';
@@ -153,6 +156,7 @@
       capacidade: (document.getElementById('cadEquipCapacidade')?.value || '').replace(/\D/g, ''),
       modelo: document.getElementById('cadEquipModelo')?.value.trim() || '',
       sequencia: document.getElementById('cadEquipSequencia')?.value.trim() || '',
+      lotacao: document.getElementById('cadEquipLotacao')?.value || '',
       localizacao: document.getElementById('cadEquipLocalizacao')?.value.trim() || '',
       fornecedor: document.getElementById('cadEquipFornecedor')?.value.trim() || '',
       dataEntrada: document.getElementById('cadEquipDataEntrada')?.value || '',
