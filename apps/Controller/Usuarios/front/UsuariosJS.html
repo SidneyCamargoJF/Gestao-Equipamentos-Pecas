@@ -69,7 +69,7 @@ function renderTabelaUsuarios(lista) {
             <td>${escapeHtml(u.lotacao)}</td>
             <td>${escapeHtml(u.setor)}</td>
             <td>${escapeHtml(u.email || '')}</td>
-            <td>${escapeHtml(u.telefone || '')}</td>
+            <td>${escapeHtml(formatarTelefoneRamal(u.telefone))}</td>
             <td><span class="usu-grupo usu-grupo--${escapeHtml(u.grupo || 'usuario')}">${escapeHtml((GRUPOS_TELA[u.grupo] || GRUPOS_TELA.usuario).nome)}</span></td>
             <td>${u.desativado ? 'Desativado'
                 : (!u.ativo ? '<span class="usu-situacao--pendente">Aguardando liberação</span>'
@@ -152,7 +152,7 @@ function editarUsuarioUI(id) {
     if (!u) return;
     Object.keys(CAMPOS_USUARIO_FORM).forEach(k => {
         const el = document.getElementById(CAMPOS_USUARIO_FORM[k]);
-        if (el) el.value = u[k] || (k === 'grupo' ? 'usuario' : '');
+        if (el) el.value = k === 'telefone' ? formatarTelefoneRamal(u[k]) : (u[k] || (k === 'grupo' ? 'usuario' : ''));
     });
     usuarioEditandoId = u.id;
     const btn = document.getElementById('usuarioBtnSalvar');

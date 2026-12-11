@@ -84,6 +84,37 @@
   }
 
   //
+  // MÁSCARA DE TELEFONE / RAMAL (usuários)
+  // Aceita telefone, só ramal ou os dois separados por "/":
+  // "(41) 3210-0000", "1234", "(41) 3210-0000 / 1234".
+  //
+  function formatarNumeroTelefone_(digitos) {
+    const d = digitos;
+    if (d.length <= 5) return d;   // ramal
+    if (d.length <= 9) return d.slice(0, d.length === 9 ? 5 : 4) + '-' + d.slice(d.length === 9 ? 5 : 4);   // sem DDD
+    const meio = d.length === 11 ? 7 : 6;
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, meio) + '-' + d.slice(meio);
+  }
+
+  // Para exibir: o que não dá para formatar (texto, número longo) fica como está
+  function formatarTelefoneRamal(valor) {
+    const texto = String(valor == null ? '' : valor).trim();
+    if (!texto || /[^\d\s().\/-]/.test(texto)) return texto;
+    const partes = texto.split('/').map(p => p.replace(/\D/g, '')).filter(Boolean);
+    if (!partes.length || partes.some(p => p.length > 11)) return texto;
+    return partes.map(formatarNumeroTelefone_).join(' / ');
+  }
+
+  // Para digitar (oninput): letras viram separador ("3210-0000 ramal 12")
+  function aplicarMascaraTelefoneRamal(input) {
+    const partes = input.value.replace(/[A-Za-zÀ-ÿ]+/g, '/').split('/').map(p => p.replace(/\D/g, '').slice(0, 11));
+    const barraNoFim = partes.length > 1 && !partes[partes.length - 1];
+    const cheias = partes.filter(Boolean);
+    const novo = cheias.map(formatarNumeroTelefone_).join(' / ') + (barraNoFim && cheias.length ? ' /' : '');
+    if (input.value !== novo) input.value = novo;
+  }
+
+  //
   // MÁSCARA DE SEI
   //
   function mascaraSEI(input) {

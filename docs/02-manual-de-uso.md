@@ -402,7 +402,7 @@ Só administradores e diretores. Para cada grupo, os menus liberados, com caixas
 
 ### Configuração → Usuários
 
-Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser o e-mail), nome, lotação, setor, **e-mail** e **telefone / ramal** (os dois opcionais, para contato; aparecem nos e-mails pelos campos do remetente) e **grupo** (até o nível de quem está cadastrando).
+Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser o e-mail), nome, lotação, setor, **e-mail** e **telefone / ramal** (os dois opcionais, para contato; aparecem nos e-mails pelos campos do remetente) e **grupo** (até o nível de quem está cadastrando). O telefone ganha a máscara ao digitar; aceita só o ramal (`1234`) ou telefone e ramal separados por barra (`(41) 3210-0000 / 1234`).
 
 - A lista mostra o **grupo** e a **situação** (Aguardando liberação, que vem primeiro; Ativo, com "sem senha definida" quando for o caso; Desativado). **✅ Liberar acesso** pede o grupo numa lista e envia o e-mail de liberação; **⛔ Bloquear acesso** impede o login sem apagar o cadastro. Usuário cadastrado por aqui entra ativo e define a senha em "Esqueci minha senha".
 
