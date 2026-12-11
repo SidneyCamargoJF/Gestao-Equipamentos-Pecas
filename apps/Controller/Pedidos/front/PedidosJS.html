@@ -413,6 +413,7 @@ function iniciarBuscaItemPedido() {
   dropdown.addEventListener('click', function (e) {
     const op = e.target.closest('.search-option');
     if (!op) return;
+    if (op.dataset.novo) { cadastrarProdutoPedidoUI(); return; }
     const item = (pedidoOpcoesItem || []).find(function (it) { return Number(it.id) === Number(op.dataset.id); });
     if (item) escolherProdutoPedido(item);
   });
@@ -442,7 +443,10 @@ function renderizarOpcoesItemPedido() {
   if (pedidoOpcoesItem === null) return aviso('Carregando produtos...');
   if (pedidoOpcoesErro) return aviso(pedidoOpcoesErro);
   const lista = opcoesFiltradasItemPedido();
-  if (!lista.length) return aviso('Nenhum resultado');
+  // não achou: oferece cadastrar com o que foi digitado
+  const digitado = pedidoItemEscolhido ? '' : document.getElementById('pedidoItemBusca').value.trim();
+  const novo = digitado ? '<div class="search-option pedido-opcao-novo" data-novo="1">+ Cadastrar "' + escapeHtml(digitado) + '" como produto novo</div>' : '';
+  if (!lista.length) { dropdown.innerHTML = '<div class="search-no-result">Nenhum resultado</div>' + novo; return; }
   const situacoes = { zerado: ['critico', 'Zerado'], abaixo: ['critico', 'Abaixo do mínimo'], alerta: ['alerta', 'Vai acabar'] };
   dropdown.innerHTML = lista.map(function (it) {
     const s = situacoes[it.situacao];
@@ -511,6 +515,27 @@ async function escolherProdutoPedido(opcao) {
     console.error('Erro ao preencher produto do pedido:', e);
     preencherCamposItemPedido(null);
   }
+}
+
+// (+) ou "Cadastrar" na lista: cria o produto (só o nome) e já o escolhe
+async function cadastrarProdutoPedidoUI() {
+  const busca = document.getElementById('pedidoItemBusca');
+  if (busca.disabled) return;   // editando um item da tabela
+  document.getElementById('pedidoItemBuscaDropdown').classList.remove('visible');
+  const nome = await pedirTextoModal('O produto entra no cadastro de Peças e produtos só com o nome; marca, localização e o resto você completa lá depois.',
+    { titulo: 'Cadastrar produto novo', rotulo: 'Nome do produto *', valor: pedidoItemEscolhido ? '' : busca.value.trim(), confirmar: 'Cadastrar', obrigatorio: true });
+  if (!nome) return;
+  exibirModal('processando');
+  let r = null;
+  try { r = await runServerFunction('cadastrarProdutoDoPedido', { nome: nome, tipo: 'produto' }); }
+  catch (e) { console.error('Erro ao cadastrar produto do pedido:', e); }
+  finally { fecharModal('processando'); }
+  if (!r || r.sucesso === false) { mostrarMensagem((r && r.mensagem) || 'Erro ao conectar com o servidor.', 'erro'); return; }
+  await carregarOpcoesItemPedido();
+  const item = (pedidoOpcoesItem || []).find(function (it) { return Number(it.id) === Number(r.item.id); }) || { id: r.item.id, nome: r.item.nome };
+  if (pedidoItens.some(function (i) { return Number(i.pecaId) === Number(item.id); })) { mostrarMensagem('Esse produto já está no pedido.', 'aviso'); return; }
+  mostrarMensagem(r.mensagem, r.existente ? 'aviso' : 'sucesso');
+  escolherProdutoPedido(item);
 }
 
 function mostrarCarregandoItemPedido(sim) {
