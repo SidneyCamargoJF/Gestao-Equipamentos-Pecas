@@ -125,7 +125,7 @@
     preencherPerfilTrabalho();
   }
 
-  // Seletor "trabalhar como" na barra do usuário: só para administrador
+  // Seletor "trabalhar como" no menu do usuário: só para administrador
   function preencherPerfilTrabalho() {
     const sel = document.getElementById('menuPerfilTrabalho');
     if (!sel) return;
@@ -140,6 +140,7 @@
     const sel = document.getElementById('menuPerfilTrabalho');
     const atual = sessaoUsuario ? sessaoUsuario.grupo : '';
     if (sel) sel.value = atual;   // só muda depois de gravar
+    if (typeof fecharMenuUsuario === 'function') fecharMenuUsuario();
     if (!grupo || grupo === atual) return;
     const executar = async () => {
       let r = null;
@@ -188,6 +189,7 @@
     limparOpcoesAdmin();
     document.body.classList.remove('perfil-admin', 'perfil-reduzido');
     if (typeof fecharMenuMobile === 'function') fecharMenuMobile();
+    if (typeof fecharMenuUsuario === 'function') fecharMenuUsuario();
     const sel = document.getElementById('menuPerfilTrabalho');
     if (sel) { sel.hidden = true; sel.innerHTML = ''; }
     document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));

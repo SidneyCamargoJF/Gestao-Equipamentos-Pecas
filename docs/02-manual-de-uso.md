@@ -371,7 +371,7 @@ Lista os modelos usados no [e-mail para a empresa](#e-mail-para-a-empresa) e no 
 
 ### Login e grupos de usuários
 
-O sistema abre na **tela de login** (usuário e senha); o resto só aparece depois de entrar. O botão **Sair** fica ao lado do nome, na barra de menu. A sessão vale por 6 horas; usuário bloqueado ou desativado sai na hora.
+O sistema abre na **tela de login** (usuário e senha); o resto só aparece depois de entrar. O botão **Sair** fica ao lado do avatar do usuário, na barra de menu. A sessão vale por 6 horas; usuário bloqueado ou desativado sai na hora.
 
 - **Senha incorreta:** a mensagem é sempre "Senha incorreta.", exista ou não o usuário. Depois de 5 tentativas erradas, o login daquele usuário fica bloqueado por 15 minutos.
 - **Senha:** pelo menos 8 caracteres, com letras e números. Fica guardada só como código criptografado (hash), nunca a senha.
@@ -389,7 +389,7 @@ O sistema abre na **tela de login** (usuário e senha); o resto só aparece depo
 
 - Quem libera um usuário (administrador ou diretor) escolhe o grupo, **nunca acima do próprio**, e não mexe em quem está acima nem no próprio acesso.
 - Gerar preventivas: administrador e diretor.
-- **Perfil de trabalho (administrador):** na barra do usuário, ao lado do nome, o administrador escolhe com que nível vai trabalhar: **Administrador**, **Como Diretor** (gestor) ou **Como Usuário**. Valem os menus e as permissões daquele grupo (por exemplo, como Diretor não vê Migrações nem "Mostrar excluídos"), e o seletor fica em amarelo para lembrar. Para voltar, escolha **Administrador** no mesmo seletor; ao sair do sistema, volta sozinho. Diretores e usuários não têm o seletor.
+- **Perfil de trabalho (administrador):** no menu do avatar, o administrador escolhe em **Trabalhar como** com que nível vai trabalhar: **Administrador**, **Como Diretor** (gestor) ou **Como Usuário**. Valem os menus e as permissões daquele grupo (por exemplo, como Diretor não vê Migrações nem "Mostrar excluídos"), e o avatar e o seletor ficam em amarelo para lembrar. Para voltar, escolha **Administrador** no mesmo seletor; ao sair do sistema, volta sozinho. Diretores e usuários não têm o seletor.
 - Usuários que já existiam: quem está na propriedade `ADMINS` é **Administrador**; os demais, **Usuário** (todos ativos). Veja o documento [07](07-implantacao-e-operacao.md).
 
 ### Configuração → Permissões dos grupos
@@ -411,4 +411,4 @@ Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser 
 - O login não pode se repetir.
 - O sistema identifica quem está usando pelo **login**. O **nome** cadastrado é o que aparece em "Aberto por" e no registro do checklist.
 - Quem não está cadastrado aparece como "Desconhecido".
-- O **nome** e o **setor** do usuário aparecem no canto direito da barra de menu, com as iniciais. Passando o mouse, aparecem a lotação e o e-mail. Sem cadastro, aparecem o e-mail e o aviso "Não cadastrado em Usuários".
+- O **avatar** (iniciais do usuário), no canto direito da barra de menu, abre um menu com o **nome**, o **setor** e a **lotação**. Clicar fora ou Esc fecha o menu. Sem cadastro, aparecem o e-mail e o aviso "Não cadastrado em Usuários".

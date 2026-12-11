@@ -9,28 +9,49 @@
       carregarUsuarioMenu();
     });
 
-    // Nome e setor do usuário logado na barra de menu (cadastro em
+    // Dados do usuário logado no menu do avatar (cadastro em
     // Configuração > Usuários; sem cadastro, mostra o e-mail e avisa).
     async function carregarUsuarioMenu() {
       const nomeEl = document.getElementById('menuUsuarioNome');
       const setorEl = document.getElementById('menuUsuarioSetor');
       const avatarEl = document.getElementById('menuUsuarioAvatar');
-      const boxEl = document.getElementById('menuUsuario');
+      const lotacaoEl = document.getElementById('menuUsuarioLotacao');
       let u = null;
       try { u = await runServerFunction('buscarUsuarioLogado'); } catch (e) { u = null; }
       if (!u || !(u.nome || u.email)) {
         if (nomeEl) nomeEl.textContent = 'Usuário não identificado';
         if (setorEl) setorEl.textContent = '';
+        if (lotacaoEl) lotacaoEl.textContent = '';
         if (avatarEl) avatarEl.textContent = '?';
         return;
       }
       const nome = u.nome || u.email;
-      const setor = u.encontrado ? [u.setor || '', u.grupoTexto || ''].filter(Boolean).join(' · ') : 'Não cadastrado em Usuários';
+      const setor = u.encontrado ? (u.setor ? 'Setor: ' + u.setor : '') : 'Não cadastrado em Usuários';
       if (nomeEl) nomeEl.textContent = nome;
       if (setorEl) setorEl.textContent = setor;
-      if (avatarEl) avatarEl.textContent = iniciaisUsuarioMenu(u.encontrado ? nome : String(u.email || '').split('@')[0]);
-      if (boxEl) boxEl.title = [nome, u.lotacao && u.setor ? u.lotacao + ' / ' + u.setor : setor, u.email].filter(Boolean).join('\n');
+      if (lotacaoEl) lotacaoEl.textContent = u.encontrado && u.lotacao ? 'Lotação: ' + u.lotacao : '';
+      if (!avatarEl) return;
+      avatarEl.dataset.nome = u.encontrado ? nome : String(u.email || '').split('@')[0];
+      avatarEl.textContent = iniciaisUsuarioMenu(avatarEl.dataset.nome);
     }
+
+    // ===== Menu do usuário (avatar, ao lado do Sair) =====
+    function alternarMenuUsuario(abrir) {
+      const painel = document.getElementById('menuUsuarioPainel');
+      if (!painel) return;
+      const aberto = typeof abrir === 'boolean' ? abrir : painel.hidden;
+      painel.hidden = !aberto;
+      const avatar = document.getElementById('menuUsuarioAvatar');
+      if (avatar) avatar.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    }
+
+    function fecharMenuUsuario() { alternarMenuUsuario(false); }
+
+    // Clique/toque fora ou Esc fecha (pointerdown chega ao document também no iPhone)
+    document.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest || !e.target.closest('#menuUsuarioPainel, #menuUsuarioAvatar')) fecharMenuUsuario();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenuUsuario(); });
 
     // ===== Menu no celular (até 48rem ou tela de toque): vertical, aberto/recolhido pelo ☰ =====
     // CSS em css/IndexCSS ("MENU NO CELULAR"). Submenus abrem com toque;
