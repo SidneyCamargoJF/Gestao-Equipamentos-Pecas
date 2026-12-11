@@ -82,7 +82,7 @@ function esquemaTabelas_() {
       'INSCRICAO_ESTADUAL', 'INSCRICAO_MUNICIPAL', 'EMAIL', 'TELEFONE', 'CELULAR', 'WHATSAPP', 'CEP', 'LOGRADOURO', 'NUMERO', 'BAIRRO',
       'CIDADE', 'ESTADO', 'COMPLEMENTO', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'STATUS'] },
     { aba: brandTableName, colunas: ['ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
-    { aba: LocalTableName, colunas: ['ID', 'NOME', 'OBSERVACAO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
+    { aba: LocalTableName, colunas: ['ID', 'LOTACAO', 'LOCALIZADOR', 'OBSERVACAO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
     { aba: lotacoesTableName, colunas: CABECALHO_LOTACOES },
     { aba: setoresTableName, colunas: CABECALHO_SETORES },
     { aba: userTableName, colunas: ['ID', 'MATRICULA', 'USUARIO', 'NOME', 'LOTACAO', 'SETOR', 'DATA_CADASTRO', 'DATA_EXCLUSAO',

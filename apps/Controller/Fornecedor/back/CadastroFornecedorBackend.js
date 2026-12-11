@@ -72,7 +72,7 @@ function salvarFornecedorBackend_(dados) {
 
   // Validação de campos obrigatórios (repetida no servidor por segurança,
   // mesmo já validando no cliente antes de chamar essa função)
-  if (!razaoSocial || !nomeFantasia || !cnpj || !inscricaoEstadual || !inscricaoMunicipal ||
+  if (!razaoSocial || !nomeFantasia || !cnpj ||
     !cep || !ruaAvenida || !numero || !bairro || !cidade || !estado) {
     return { sucesso: false, mensagem: 'ERRO: Faltam dados obrigatórios.' };
   }

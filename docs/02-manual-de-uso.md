@@ -161,7 +161,7 @@ Fica em **Cadastros → Lotações e Setores** (só administradores e diretores)
 
 **Campos:**
 - tipo: prestador de serviço e/ou distribuidor de produtos;
-- razão social, nome fantasia, CNPJ e inscrições estadual e municipal;
+- razão social, nome fantasia, CNPJ e inscrições estadual e municipal (as inscrições são opcionais);
 - e-mail, telefone, celular e WhatsApp;
 - endereço completo.
 

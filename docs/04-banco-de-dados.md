@@ -227,8 +227,11 @@ Ao salvar um contrato, as linhas filhas anteriores (equipamentos, serviços, pro
 | R | Data de alteração |
 | S | Data de exclusão |
 | T | Estado: `Novo`, `Bom`, `Ruim`, `Péssimo` ou `Velho`. O cabeçalho precisa ser **ESTADO**, porque a leitura pela classe `EquipmentsModel` usa o nome do cabeçalho |
-| U | Patrimônio anterior (substituto) |
-| V a Y | Desfazimento: data, motivo, processo SEI e observação |
+| U | Patrimônio anterior (substituto do equipamento; só números, opcional) |
+| V | Data do desfazimento |
+| W | Motivo do desfazimento |
+| X | SEI do desfazimento |
+| Y | Observação do desfazimento |
 | Z | Lotação (nome, de `tbl_lotacoes`; opcional) |
 
 As constantes de `EquipamentosModel.js` são 0-based (A = 0), e o model liga `colunasBaseZero` para a classe base `SheetModel` converter. A leitura `ReadEquipments()` usa os nomes do cabeçalho da linha 2 e descarta as linhas com data de exclusão (S).
@@ -478,15 +481,17 @@ Um registro por e-mail enviado pelo sistema; o mais recente do chamado é o que 
 
 ## Tabelas auxiliares (1-based)
 
-**tbl_localizacao**
+**tbl_localizacao** — [LocalizacaoModel.js](../apps/01-Model/LocalizacaoModel.js) (1-based)
 
 | Col | Conteúdo |
 |---|---|
 | A | ID |
-| B | Nome |
-| C | Data de cadastro |
-| D | Data de exclusão |
-| E | Data de alteração |
+| B | Lotação (nome, de `tbl_lotacoes`; opcional) |
+| C | Nome da localização (LOCALIZADOR) |
+| D | Observação |
+| E | Data de cadastro |
+| F | Data de exclusão |
+| G | Data de alteração |
 
 **tbl_funcionarios**
 

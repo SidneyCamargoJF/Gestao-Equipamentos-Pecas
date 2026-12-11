@@ -126,10 +126,10 @@ function renomearLotacaoNasPecas_(antes, nome) {
 
 function renomearLotacaoNosEquipamentos_(antes, nome) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('tbl_equipamentos');
+  if (!aba) return;
   const model = new EquipmentsModel();
-  if (!aba || aba.getMaxColumns() <= model.colLotacao) return;
-  ReadSheet('tbl_equipamentos', 3, model.numColumns).forEach(function (l, i) {
-    if (Number(l[model.colId]) && chaveLotacao_(l[model.colLotacao]) === chaveLotacao_(antes)) {
+  ReadSheet('tbl_equipamentos', 3, model.numColumns).forEach(function (e, i) {
+    if (Number(e[model.colId]) && chaveLotacao_(e[model.colLotacao]) === chaveLotacao_(antes)) {
       aba.getRange(i + 3, model.colLotacao + 1).setValue(nome);
     }
   });

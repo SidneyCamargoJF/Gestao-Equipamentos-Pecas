@@ -68,7 +68,7 @@ function cadastrarLocalizacaoCompleta_(nomeInput, observacaoInput) {
     // maior ID + 1 (não o da última linha, que muda se a aba for ordenada)
     const novoId = proximoIdColuna(aba, firstLineLocal, localIdCol);
 
-    const novaLinha = [];
+    const novaLinha = new Array(numColumnsLocal).fill('');
     novaLinha[localIdCol - 1] = novoId;
     novaLinha[localNameCol - 1] = nome;
     novaLinha[localDtCadastroCol - 1] = dataHoje;

@@ -67,7 +67,8 @@ class EquipmentsModel extends SheetModel {
     this.colSeiDesfazimento    = 23; // X - nº do processo SEI da baixa
     this.colObsDesfazimento    = 24; // Y - observação
 
-    this.colLotacao = 25; // Z - Lotação (nome, de tbl_lotacoes; opcional)
+    // Lotação (nome, de tbl_lotacoes; opcional) -- coluna nova, no fim da aba.
+    this.colLotacao            = 25; // Z
 
 
   }
