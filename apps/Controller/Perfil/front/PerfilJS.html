@@ -15,6 +15,7 @@ let perfilAvatarMudou = false;
 
 async function renderPerfil() {
   Object.keys(CAMPOS_PERFIL).forEach(k => { document.getElementById(CAMPOS_PERFIL[k]).value = ''; });
+  preencherLotacaoSetor('perfil', '', '');
   perfilAvatar = '';
   perfilAvatarMudou = false;
   desenharAvatarPerfil();
@@ -22,12 +23,13 @@ async function renderPerfil() {
   salvar.disabled = true;              // não deixa salvar antes de carregar
   exibirModal('processando');
   let r = null;
-  try { r = await runServerFunction('buscarMeuPerfil'); } catch (e) { console.error('Erro ao carregar o profile:', e); }
+  try { [r] = await Promise.all([runServerFunction('buscarMeuPerfil'), carregarLotacoesLista()]); } catch (e) { console.error('Erro ao carregar o profile:', e); }
   finally { fecharModal('processando'); }
   if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao carregar o profile.', 'erro'); return; }
   Object.keys(CAMPOS_PERFIL).forEach(k => {
     document.getElementById(CAMPOS_PERFIL[k]).value = k === 'telefone' ? formatarTelefoneRamal(r.perfil[k]) : (r.perfil[k] || '');
   });
+  preencherLotacaoSetor('perfil', r.perfil.lotacao, r.perfil.setor);
   perfilAvatar = r.perfil.avatar || '';
   desenharAvatarPerfil();
   salvar.disabled = false;

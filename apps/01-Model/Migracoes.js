@@ -83,6 +83,8 @@ function esquemaTabelas_() {
       'CIDADE', 'ESTADO', 'COMPLEMENTO', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'STATUS'] },
     { aba: brandTableName, colunas: ['ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
     { aba: LocalTableName, colunas: ['ID', 'NOME', 'OBSERVACAO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
+    { aba: lotacoesTableName, colunas: CABECALHO_LOTACOES },
+    { aba: setoresTableName, colunas: CABECALHO_SETORES },
     { aba: userTableName, colunas: ['ID', 'MATRICULA', 'USUARIO', 'NOME', 'LOTACAO', 'SETOR', 'DATA_CADASTRO', 'DATA_EXCLUSAO',
       'EMAIL', 'TELEFONE_RAMAL', 'SENHA_HASH', 'SENHA_SAL', 'GRUPO', 'ATIVO', 'CODIGO_SENHA', 'CODIGO_EXPIRA', 'ULTIMO_ACESSO', 'AVATAR'] },
     // modelos de e-mail: criada por garantirAbaModelosEmail_ (vem com os modelos iniciais)
@@ -100,7 +102,9 @@ function migracoesDados_() {
     { id: '2026-11-modelos-email-contexto', descricao: 'Coluna CONTEXTO e modelos iniciais de garantia em tbl_modelos_email',
       executar: function () { return garantirAbaModelosEmail_(); } },
     { id: '2026-11-estoque-entradas-notas', descricao: 'Entradas de estoque das notas fiscais lançadas antes do estoque',
-      executar: function () { return sincronizarEntradasTodasNotas_(); } }
+      executar: function () { return sincronizarEntradasTodasNotas_(); } },
+    { id: '2026-12-lotacoes-setores-usuarios', descricao: 'Cria em tbl_lotacoes e tbl_setores as lotações e os setores que já estão nos usuários',
+      executar: function () { return migrarLotacoesDosUsuarios_(); } }
   ];
 }
 

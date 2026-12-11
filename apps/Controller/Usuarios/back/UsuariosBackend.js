@@ -83,8 +83,8 @@ function validarCamposUsuario_(matriculaInput, usuarioInput, nomeInput, lotacaoI
   if (d.matricula === "") return { mensagem: "Digite a matrícula." };
   if (d.usuario === "") return { mensagem: "Digite o usuário." };
   if (d.nome === "") return { mensagem: "Digite o nome do usuário." };
-  if (d.lotacao === "") return { mensagem: "Digite a lotação." };
-  if (d.setor === "") return { mensagem: "Digite o setor." };
+  if (d.lotacao === "") return { mensagem: "Escolha a lotação." };
+  if (d.setor === "") return { mensagem: "Escolha o setor." };
   if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return { mensagem: "E-mail inválido." };
   return { dados: d };
 }
@@ -114,6 +114,9 @@ function alterarUsuario(idInput, dadosInput) {
       if (String(lista[idx][userDtExclusaoCol] || "").trim()) return { sucesso: false, mensagem: "Usuário desativado: reative antes de alterar." };
       if (alvoAcimaDoGestor_(lista[idx], gestor)) return { sucesso: false, mensagem: "Você não pode alterar um usuário de nível acima do seu." };
 
+      const pl = problemaLotacaoSetor_(d.lotacao, d.setor, { lotacao: lista[idx][userLotacao], setor: lista[idx][userSetorCol] });
+      if (pl) return { sucesso: false, mensagem: pl };
+
       const repetido = lista.some(function (l) {
         return Number(l[userIdCol]) !== id && !String(l[userDtExclusaoCol] || "").trim() &&
           chaveUsuarioLogin_(l[userUsuarioCol]) === chaveUsuarioLogin_(d.usuario);
@@ -136,6 +139,9 @@ function cadastrarUsuario_(matriculaInput, usuarioInput, nomeInput, lotacaoInput
     if (v.mensagem) return { sucesso: false, mensagem: v.mensagem };
     const matricula = v.dados.matricula, usuario = v.dados.usuario, nome = v.dados.nome,
       lotacao = v.dados.lotacao, setor = v.dados.setor, email = v.dados.email, telefone = v.dados.telefone;
+
+    const pl = problemaLotacaoSetor_(lotacao, setor);
+    if (pl) return { sucesso: false, mensagem: pl };
 
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const aba = planilha.getSheetByName(userTableName);

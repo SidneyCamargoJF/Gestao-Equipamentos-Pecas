@@ -64,6 +64,9 @@ function salvarMeuPerfil(dados) {
       if (!nome) return { sucesso: false, mensagem: 'Digite o nome.' };
       if (email && !emailValidoLogin_(email)) return { sucesso: false, mensagem: 'E-mail inválido.' };
 
+      const pl = problemaLotacaoSetor_(lotacao, setor, { lotacao: u.dados[userLotacao], setor: u.dados[userSetorCol] });
+      if (pl) return { sucesso: false, mensagem: pl };
+
       // O e-mail também serve para entrar e para o grupo (propriedade ADMINS):
       // não pode ser o de outra pessoa
       if (email && email !== txt(u.dados[userEmailCol]).toLowerCase()) {

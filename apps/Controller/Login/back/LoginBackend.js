@@ -54,6 +54,7 @@ const MENUS_SISTEMA = [
   { id: 'nav-pecas', rotulo: 'Peças e produtos', secao: 'Cadastros' },
   { id: 'nav-contratos-form', rotulo: 'Contratos', secao: 'Cadastros' },
   { id: 'nav-fornecedores', rotulo: 'Fornecedores', secao: 'Cadastros' },
+  { id: 'nav-lotacoes-view', rotulo: 'Lotações e setores', secao: 'Cadastros', gestao: true },
   { id: 'nav-configuracoes-usuarios', rotulo: 'Usuários', secao: 'Configuração', gestao: true },
   { id: 'nav-configuracoes-permissoes', rotulo: 'Permissões dos grupos', secao: 'Configuração', gestao: true },
   { id: 'nav-configuracoes-modelos-email', rotulo: 'Modelos de e-mail', secao: 'Configuração' },
@@ -303,6 +304,8 @@ function validarCadastroLogin_(d0, lista) {
       (String(l[userUsuarioCol] || '').trim().toLowerCase() === d.usuario || chaveUsuarioLogin_(l[userUsuarioCol]) === chaveUsuarioLogin_(d.usuario));
   });
   if (repetido) return { erro: 'Já existe um cadastro com esse usuário.' };
+  const pl = problemaLotacaoSetor_(d.lotacao, d.setor);
+  if (pl) return { erro: pl };
   return { dados: d };
 }
 

@@ -391,6 +391,27 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 | D | Data de exclusão |
 | E | Data de alteração |
 
+## tbl_lotacoes — [LotacoesModel.js](../apps/01-Model/LotacoesModel.js) (0-based)
+
+| Col | Conteúdo |
+|---|---|
+| A | ID |
+| B | Nome |
+| C | Data de cadastro |
+| D | Data de exclusão |
+| E | Data de alteração |
+
+## tbl_setores — [LotacoesModel.js](../apps/01-Model/LotacoesModel.js) (0-based)
+
+| Col | Conteúdo |
+|---|---|
+| A | ID |
+| B | ID da lotação (`tbl_lotacoes`) |
+| C | Nome |
+| D | Data de cadastro |
+| E | Data de exclusão |
+| F | Data de alteração |
+
 ## tbl_usuarios — [UsuariosModel.js](../apps/01-Model/UsuariosModel.js) (0-based)
 
 | Col | Conteúdo |
@@ -399,8 +420,8 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 | B | Matrícula |
 | C | Usuário: login Google, comparado sem o `@domínio` e sem diferenciar maiúsculas |
 | D | Nome |
-| E | Lotação |
-| F | Setor |
+| E | Lotação (nome, de `tbl_lotacoes`) |
+| F | Setor (nome, de `tbl_setores`) |
 | G | Data de cadastro |
 | H | Data de exclusão |
 | I | E-mail de contato (opcional; coluna incluída depois, no fim da aba) |

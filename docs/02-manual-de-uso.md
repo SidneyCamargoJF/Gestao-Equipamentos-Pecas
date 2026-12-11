@@ -149,6 +149,14 @@ Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida
 
 Ficam em **Cadastros → Marcas** e **Cadastros → Localizações** (cada item abre só a sua lista). Cadastro simples (nome), usado nos cadastros de equipamentos e peças.
 
+## Lotações e Setores
+
+Fica em **Cadastros → Lotações e Setores** (só administradores e diretores). À esquerda, as lotações; ao clicar numa, à direita aparecem os **setores dela**. A busca acha pelo nome da lotação ou do setor.
+
+- **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários.
+- 🗑️ desativa. Não dá para desativar uma lotação ou um setor com usuários ativos.
+- São as listas de lotação e setor do cadastro de **Usuários**, do **Profile** e do pedido de acesso no login.
+
 ## Fornecedores
 
 **Campos:**
@@ -402,7 +410,7 @@ Só administradores e diretores. Para cada grupo, os menus liberados, com caixas
 
 ### Configuração → Usuários
 
-Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser o e-mail), nome, lotação, setor, **e-mail** e **telefone / ramal** (os dois opcionais, para contato; aparecem nos e-mails pelos campos do remetente) e **grupo** (até o nível de quem está cadastrando). O telefone ganha a máscara ao digitar; aceita só o ramal (`1234`) ou telefone e ramal separados por barra (`(41) 3210-0000 / 1234`).
+Só administradores e diretores. **Campos:** matrícula, **usuário** (pode ser o e-mail), nome, lotação, setor, **e-mail** e **telefone / ramal** (os dois opcionais, para contato; aparecem nos e-mails pelos campos do remetente) e **grupo** (até o nível de quem está cadastrando). O telefone ganha a máscara ao digitar; aceita só o ramal (`1234`) ou telefone e ramal separados por barra (`(41) 3210-0000 / 1234`). **Lotação** e **setor** são listas com busca, vindas de **Lotações e Setores**: escolha a lotação, e o setor lista só os dela. O botão **+** ao lado cadastra na hora.
 
 - A lista mostra o **grupo** e a **situação** (Aguardando liberação, que vem primeiro; Ativo, com "sem senha definida" quando for o caso; Desativado). **✅ Liberar acesso** pede o grupo numa lista e envia o e-mail de liberação; **⛔ Bloquear acesso** impede o login sem apagar o cadastro. Usuário cadastrado por aqui entra ativo e define a senha em "Esqueci minha senha".
 
