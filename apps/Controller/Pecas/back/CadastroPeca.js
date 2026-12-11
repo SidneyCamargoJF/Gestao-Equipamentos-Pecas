@@ -70,6 +70,7 @@ function salvarPeca_(dadosPeca) {
             abaRegistroPecas.getRange(linhaReal, partsTipoCol + 1).setValue(tipoItemEstoque_(dadosPeca.tipo));
             abaRegistroPecas.getRange(linhaReal, partsCategoriaCol + 1).setValue(dadosPeca.categoria || '');
             abaRegistroPecas.getRange(linhaReal, partsCodigoBarrasCol + 1).setValue(codigoBarras);
+            if (dadosPeca.lotacao !== undefined) abaRegistroPecas.getRange(linhaReal, partsLotacaoCol + 1).setValue(dadosPeca.lotacao);
 
             return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Produto atualizado" : "Peça atualizada") + " com sucesso!", id: idBuscado};
           }
@@ -104,7 +105,8 @@ function salvarPeca_(dadosPeca) {
       '',                                  // data de exclusão
       tipoItemEstoque_(dadosPeca.tipo),    // S: peça | produto
       dadosPeca.categoria || '',           // T: categoria (elétrica, hidráulica...)
-      codigoBarras                         // U: código de barras / QR
+      codigoBarras,                        // U: código de barras / QR
+      dadosPeca.lotacao || ''              // V: lotação
     ];
 
     abaRegistroPecas.appendRow(linhaNova);
@@ -146,7 +148,8 @@ function buscarPecaPorId(id) {
           seiNum: String(linha[partsSEINumCol] || ''),
           tipo: tipoItemEstoque_(linha[partsTipoCol]),
           categoria: String(linha[partsCategoriaCol] || ''),
-          codigoBarras: String(linha[partsCodigoBarrasCol] || '')
+          codigoBarras: String(linha[partsCodigoBarrasCol] || ''),
+          lotacao: String(linha[partsLotacaoCol] || '')
         };
       }
     }

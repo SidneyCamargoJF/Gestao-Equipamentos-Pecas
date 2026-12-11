@@ -138,6 +138,7 @@ function buscarPecaDetalhada(idInput) {
       capacidade: txt(l[partsCapacityCol]),
       numeroSerie: txt(l[partsNSCol]),
       codigoBarras: txt(l[partsCodigoBarrasCol]),
+      lotacao: txt(l[partsLotacaoCol]),
       localizacao: txt(l[partsLocalCol]),
       fornecedor: txt(l[partsSuplierCol]),
       notaFiscal: txt(l[partsNumNFCol]),

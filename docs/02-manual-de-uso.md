@@ -35,7 +35,7 @@ O cadastro **Cadastros → Peças e Produtos** guarda peças e produtos adquirid
 **Campos:**
 - tipo, nome, marca, modelo, capacidade e número de série;
 - **código de barras / QR**: o código da embalagem (EAN) ou de uma etiqueta colada no item. É o que a câmera lê na Baixa rápida e no Inventário rápido. Não pode repetir em outro item ativo;
-- local e fornecedor;
+- **lotação** (opcional, da lista de [Lotações e Setores](#lotações-e-setores)), localização e fornecedor;
 - nota fiscal (número e data) e garantia (prazo e data final);
 - modalidade, valor e processo SEI.
 
@@ -153,9 +153,9 @@ Ficam em **Cadastros → Marcas** e **Cadastros → Localizações** (cada item 
 
 Fica em **Cadastros → Lotações e Setores** (só administradores e diretores). À esquerda, as lotações; ao clicar numa, à direita aparecem os **setores dela**. A busca acha pelo nome da lotação ou do setor.
 
-- **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários.
+- **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários e as peças.
 - 🗑️ desativa. Não dá para desativar uma lotação ou um setor com usuários ativos.
-- São as listas de lotação e setor do cadastro de **Usuários**, do **Profile** e do pedido de acesso no login.
+- São as listas de lotação e setor do cadastro de **Usuários**, do **Profile** e do pedido de acesso no login, e a lotação de **Peças e produtos**.
 
 ## Fornecedores
 

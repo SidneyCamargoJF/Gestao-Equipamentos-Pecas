@@ -255,6 +255,7 @@ As constantes de `EquipamentosModel.js` são 0-based (A = 0), e o model liga `co
 | S | Tipo: `peca` ou `produto` (produto adquirido do estoque); vazio = peça |
 | T | Categoria (lista em `tbl_categoria_peca`) |
 | U | Código de barras / QR Code (EAN da embalagem ou etiqueta); único entre os itens ativos. Lido pela câmera nas telas rápidas de estoque |
+| V | Lotação (nome, de `tbl_lotacoes`; opcional) |
 
 ## tbl_garantias — [GarantiasModel.js](../apps/01-Model/GarantiasModel.js) (0-based)
 

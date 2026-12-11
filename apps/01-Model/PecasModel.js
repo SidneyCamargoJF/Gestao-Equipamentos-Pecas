@@ -1,6 +1,6 @@
 let PartsTableName = 'tbl_pecas'
 let firstLineParts  = 3
-let numColumnsParts = 21
+let numColumnsParts = 22
 
 let partsIdCol = 0
 let partsNameCol  = 1
@@ -30,6 +30,8 @@ let partsCategoriaCol = 19
 // U -- código de barras / QR Code do item (EAN da embalagem ou etiqueta),
 // lido nas telas rápidas de estoque (Baixa e Inventário). Coluna nova, no fim da aba.
 let partsCodigoBarrasCol = 20
+// V -- lotação (nome, de tbl_lotacoes) onde o item está. Coluna nova, no fim da aba.
+let partsLotacaoCol = 21
 
 // 'produto' ou 'peca' (padrão)
 function tipoItemEstoque_(valor) {

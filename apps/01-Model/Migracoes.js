@@ -62,7 +62,7 @@ function esquemaTabelas_() {
     // ----- peças e produtos, aquisições, garantias
     { aba: PartsTableName, colunas: ['ID', 'NOME', 'MARCA', 'MODELO', 'CAPACIDADE', 'NUMERO_SERIE', 'LOCAL', 'FORNECEDOR', 'NUMERO_NF',
       'DATA_NF', 'GARANTIA', 'DATA_GARANTIA', 'MODALIDADE', 'VALOR', 'SEI', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'DATA_EXCLUSAO', 'TIPO', 'CATEGORIA',
-      'CODIGO_BARRAS'] },
+      'CODIGO_BARRAS', 'LOTACAO'] },
     { aba: categoriaPecaTableName, colunas: ['ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
     { aba: pecasAquisicoesTableName, colunas: CABECALHO_PECAS_AQUISICOES },
     { aba: garantiasTableName, colunas: CABECALHO_GARANTIAS },

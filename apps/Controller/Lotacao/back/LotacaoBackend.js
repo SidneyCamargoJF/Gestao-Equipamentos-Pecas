@@ -103,7 +103,7 @@ function renomearNosUsuarios_(linhas, coluna, nome) {
 
 /**
  * Permissão + trava + try, iguais em todas as gravações abaixo. Incluir pode
- * também quem usa o botão (+) do cadastro de usuários.
+ * também quem usa o botão (+) dos cadastros de peças e de usuários.
  */
 function gravarLotacao_(fn, menus) {
   try {
@@ -112,6 +112,16 @@ function gravarLotacao_(fn, menus) {
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }
+}
+
+function renomearLotacaoNasPecas_(antes, nome) {
+  const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PartsTableName);
+  if (!aba) return;
+  ReadParts().forEach(function (p, i) {
+    if (Number(p[partsIdCol]) && chaveLotacao_(p[partsLotacaoCol]) === chaveLotacao_(antes)) {
+      aba.getRange(i + firstLineParts, partsLotacaoCol + 1).setValue(nome);
+    }
+  });
 }
 
 // ----- lotações
@@ -144,8 +154,9 @@ function salvarLotacao(idInput, nomeInput) {
     aba.getRange(linha, lotacaoNomeCol + 1).setValue(nome);
     aba.getRange(linha, lotacaoDtAlteracaoCol + 1).setValue(hojeLotacao_());
     renomearNosUsuarios_(usuarios, userLotacao, nome);
+    renomearLotacaoNasPecas_(lista[idx][lotacaoNomeCol], nome);
     return { sucesso: true, mensagem: 'Lotação alterada com sucesso!', id: id, nome: nome };
-  }, Number(idInput) ? null : [MENU_LOTACOES, 'nav-configuracoes-usuarios']);
+  }, Number(idInput) ? null : [MENU_LOTACOES, 'nav-pecas', 'nav-configuracoes-usuarios']);
 }
 
 function mudarSituacaoLotacao_(id, desativar) {
