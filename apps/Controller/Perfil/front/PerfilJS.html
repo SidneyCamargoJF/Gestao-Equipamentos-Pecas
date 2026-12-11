@@ -1,5 +1,5 @@
 <script>
-// ===== PROFILE: dados e foto do próprio usuário (menu do avatar > Profile) =====
+// ===== PERFIL: dados e foto do próprio usuário (menu do avatar > Perfil) =====
 // Servidor: apps/Controller/Perfil/back/PerfilBackend.js
 
 const AVATAR_LADO = 160;               // px: a foto é gravada quadrada, já reduzida
@@ -22,10 +22,12 @@ async function renderPerfil() {
   const salvar = document.getElementById('perfilBtnSalvar');
   salvar.disabled = true;              // não deixa salvar antes de carregar
   exibirModal('processando');
-  let r = null;
-  try { [r] = await Promise.all([runServerFunction('buscarMeuPerfil'), carregarLotacoesLista()]); } catch (e) { console.error('Erro ao carregar o profile:', e); }
+  let r = null, erro = '';
+  try { [r] = await Promise.all([runServerFunction('buscarMeuPerfil'), carregarLotacoesLista()]); }
+  catch (e) { console.error('Erro ao carregar o perfil:', e); erro = (e && e.message) || String(e || ''); }
   finally { fecharModal('processando'); }
-  if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao carregar o profile.', 'erro'); return; }
+  // mostra o erro que veio do Apps Script (ex.: função não encontrada na versão publicada)
+  if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || ('Erro ao carregar o perfil' + (erro ? ': ' + erro : '.')), 'erro'); return; }
   Object.keys(CAMPOS_PERFIL).forEach(k => {
     document.getElementById(CAMPOS_PERFIL[k]).value = k === 'telefone' ? formatarTelefoneRamal(r.perfil[k]) : (r.perfil[k] || '');
   });
@@ -108,14 +110,14 @@ async function salvarPerfilUI() {
   salvar.disabled = true;
   try {
     const r = await runServerFunction('salvarMeuPerfil', dados);
-    if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao salvar o profile.', 'erro'); return; }
+    if (!r || !r.sucesso) { mostrarMensagem((r && r.mensagem) || 'Erro ao salvar o perfil.', 'erro'); return; }
     perfilAvatarMudou = false;
     marcarFormularioSalvo();
     desenharAvatarPerfil();
     carregarUsuarioMenu();
     mostrarMensagem(r.mensagem, 'sucesso');
   } catch (e) {
-    console.error('Erro ao salvar o profile:', e);
+    console.error('Erro ao salvar o perfil:', e);
     mostrarMensagem('Erro ao conectar com o servidor.', 'erro');
   } finally {
     salvar.disabled = false;

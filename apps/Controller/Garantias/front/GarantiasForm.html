@@ -49,7 +49,7 @@
           </div>
           <div class="field">
             <label class="field__label" for="garantiaFiltroFornecedor">Fornecedor</label>
-            <input class="field__input" type="text" id="garantiaFiltroFornecedor" placeholder="Nome do fornecedor...">
+            <select class="field__select" id="garantiaFiltroFornecedor" data-busca onchange="consultarGarantias()"><option value="">Todos</option></select>
           </div>
           <button type="submit" style="display:none;"></button>
         </form>

@@ -38,7 +38,22 @@
   async function renderGarantias(situacao) {
     const sel = document.getElementById('garantiaFiltroSituacao');
     if (sel && situacao) sel.value = situacao;
-    await consultarGarantias();
+    await Promise.all([consultarGarantias(), carregarFornecedoresFiltroGarantia()]);
+  }
+
+  // Filtro Fornecedor: lista com busca, do cadastro de fornecedores
+  async function carregarFornecedoresFiltroGarantia() {
+    const sel = document.getElementById('garantiaFiltroFornecedor');
+    if (!sel) return;
+    let nomes = [];
+    try {
+      const r = await runServerFunction('ReadSuppliers');
+      nomes = Array.isArray(r) ? [...new Set(r.map(l => String(l[3] || '').trim()).filter(Boolean))] : [];
+    } catch (e) { console.error('Erro ao buscar fornecedores:', e); }
+    nomes.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const atual = sel.value;
+    sel.innerHTML = '<option value="">Todos</option>' + nomes.map(n => `<option value="${escGarantia(n)}">${escGarantia(n)}</option>`).join('');
+    sel.value = atual;
   }
 
   function filtrosGarantia() {

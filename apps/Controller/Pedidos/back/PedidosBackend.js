@@ -147,6 +147,33 @@ function buscarItensParaPedido() {
   }
 }
 
+/**
+ * Botão (+) ao lado do produto no pedido: cadastra o item que ainda não
+ * existe (só o nome; o resto completa depois em Peças e produtos).
+ * dados: { nome, tipo }. Mesmo nome de um item ativo: devolve o existente.
+ */
+function cadastrarProdutoDoPedido(dados) {
+  const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
+  try {
+    const d = dados || {};
+    const nome = String(d.nome || '').replace(/\s+/g, ' ').trim();
+    if (!nome) return { sucesso: false, mensagem: 'Informe o nome do produto.' };
+    const igual = ReadParts().find(function (l) {
+      return Number(l[partsIdCol]) && !String(l[partsDtExclusaoCol] || '').trim() && String(l[partsNameCol] || '').trim().toLowerCase() === nome.toLowerCase();
+    });
+    if (igual) return { sucesso: true, existente: true, mensagem: 'Já existe um item com esse nome: ele foi escolhido.', item: { id: Number(igual[partsIdCol]), nome: String(igual[partsNameCol]).trim() } };
+    const tipo = tipoItemEstoque_(d.tipo || 'produto');
+    const r = salvarPecaComTrava_({
+      nome: nome, tipo: tipo, modelo: '', marca: '', capacidade: '', numero_serie: '', local: '', fornecedor: '',
+      notaFiscal: '', dataNotaFiscal: '', garantia: '', dtGarantia: '', modalidade: 'compra', valor: '', seiNum: ''
+    });
+    if (!r || !r.sucesso) return r || { sucesso: false, mensagem: 'Não foi possível cadastrar o produto.' };
+    return { sucesso: true, mensagem: (tipo === 'produto' ? 'Produto' : 'Peça') + ' cadastrado no estoque. Complete os dados depois em Cadastros → Peças e produtos.', item: { id: Number(r.id), nome: nome } };
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
 // ===== CONSULTA =====
 
 function itensAtivosPedido_(pedidoId, todos) {

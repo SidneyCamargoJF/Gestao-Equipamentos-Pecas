@@ -232,11 +232,11 @@
         <form autocomplete="off" onsubmit="return false;" class="nf-pf-form">
           <div class="field">
             <label class="field__label" for="pfPeca">Peça/produto do cadastro *</label>
-            <select class="field__select" id="pfPeca"></select>
+            <select class="field__select" id="pfPeca" data-busca></select>
           </div>
           <div class="field">
             <label class="field__label" for="pfFornecedor">Fornecedor *</label>
-            <input class="field__input" type="text" id="pfFornecedor" list="nfFornecedoresLista" onchange="pfFornecedorEscolhido()">
+            <select class="field__select" id="pfFornecedor" data-busca onchange="pfFornecedorEscolhido()"></select>
           </div>
           <div class="field">
             <label class="field__label" for="pfCnpj">CNPJ</label>
