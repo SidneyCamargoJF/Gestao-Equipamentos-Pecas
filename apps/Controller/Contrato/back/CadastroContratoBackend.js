@@ -34,7 +34,8 @@ function buscarFornecedoresParaEmpresa() {
       return {
         nome: l[3] || l[4] || '',
         telefone: l[9] || l[10] || '',
-        email: l[8] || ''
+        email: l[8] || '',
+        contato: l[22] || ''
       };
     })
     .filter(function (f) { return f.nome; });

@@ -60,6 +60,7 @@ function salvarFornecedorBackend_(dados) {
   const cidade = dados.cidade;
   const estado = dados.estado;
   const complemento = dados.complemento;
+  const contato = String(dados.contato || '').trim();
   const prestadorServico = dados.prestadorServico ? "Sim" : "";
   const distribuidorProdutos = dados.distribuidorProdutos ? "Sim" : "";
 
@@ -81,6 +82,7 @@ function salvarFornecedorBackend_(dados) {
   cep = cep.toString().replace(/\D/g, '');
   cnpj = cnpj.toString().trim();
 
+  garantirColunasFornecedor_(abaTabelaFornecedor);
   const dadosTabela = abaTabelaFornecedor.getDataRange().getValues();
   const idEdicao = Number(dados.id) || 0;
 
@@ -115,7 +117,7 @@ function salvarFornecedorBackend_(dados) {
       idExistente, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
       cnpj, inscricaoEstadual, inscricaoMunicipal, email, telefoneFixo, telefoneCelular,
       whatsapp, cep, ruaAvenida, numero, bairro, cidade, estado, complemento,
-      dataCadastroOriginal, dataAtual, statusAtual
+      dataCadastroOriginal, dataAtual, statusAtual, contato
     ];
 
     abaTabelaFornecedor.getRange(linhaDestino, 1, 1, numColumnsupplier).setValues([dadosAtualizados]);
@@ -136,7 +138,7 @@ function salvarFornecedorBackend_(dados) {
       novoId, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
       cnpj, inscricaoEstadual, inscricaoMunicipal, email, telefoneFixo, telefoneCelular,
       whatsapp, cep, ruaAvenida, numero, bairro, cidade, estado, complemento,
-      dataAtual, "", status
+      dataAtual, "", status, contato
     ];
 
     abaTabelaFornecedor.getRange(ultimaLinha + 1, 1, 1, numColumnsupplier).setValues([novosDados]);
@@ -162,7 +164,13 @@ function cadastrarFornecedorRapido_(dados) {
     const cnpj = ((dados && dados.cnpj) || '').toString().trim();
     const cidade = ((dados && dados.cidade) || '').toString().trim();
     const estado = ((dados && dados.estado) || '').toString().trim().toUpperCase();
-    const cep = ((dados && dados.cep) || '').toString().trim();
+    const cep = ((dados && dados.cep) || '').toString().replace(/\D/g, '');
+    const t = function (v) { return String(v === undefined || v === null ? '' : v).trim(); };
+    const contato = t(dados && dados.contato);
+    const logradouro = t(dados && dados.logradouro);
+    const numero = t(dados && dados.numero);
+    const complemento = t(dados && dados.complemento);
+    const bairro = t(dados && dados.bairro);
     const email = (dados && dados.email) ? dados.email.toString().trim() : '';
     const telefoneFixo = (dados && dados.telefoneFixo) ? dados.telefoneFixo.toString().trim() : '';
 
@@ -177,6 +185,7 @@ function cadastrarFornecedorRapido_(dados) {
       return { sucesso: false, mensagem: "Aba 'tbl_fornecedor' não foi encontrada na planilha." };
     }
 
+    garantirColunasFornecedor_(abaTabelaFornecedor);
     const dadosTabela = abaTabelaFornecedor.getDataRange().getValues();
 
     if (indiceFornecedorPorCnpj_(dadosTabela, cnpj) !== -1) {
@@ -207,15 +216,16 @@ function cadastrarFornecedorRapido_(dados) {
       "",
       "",
       cep,
-      "",
-      "",
-      "",
+      logradouro,
+      numero,
+      bairro,
       cidade,
       estado,
-      "",
+      complemento,
       dataAtual,
       "",
-      "Ativo"
+      "Ativo",
+      contato
     ];
 
     abaTabelaFornecedor.getRange(ultimaLinha + 1, 1, 1, numColumnsupplier).setValues([novosDados]);
@@ -289,6 +299,7 @@ function mapLinhaParaFornecedorCompleto(linha) {
     cidade: linha[16],
     estado: linha[17],
     complemento: linha[18],
+    contato: linha[22] || '',
     dataCadastro: (dataCadastroValor instanceof Date) ? dateToString(dataCadastroValor) : dataCadastroValor,
     dataAtualizacao: (dataAtualizacaoValor instanceof Date) ? dateToString(dataAtualizacaoValor) : dataAtualizacaoValor,
     status: linha[21]

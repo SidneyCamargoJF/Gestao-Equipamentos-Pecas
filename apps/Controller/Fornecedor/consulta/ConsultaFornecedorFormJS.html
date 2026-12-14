@@ -287,6 +287,7 @@
     const principaisHtml = `
         ${linha('Razão Social', f.razaoSocial)}
         ${linha('Nome Fantasia', f.nomeFantasia)}
+        ${f.contato ? linha('Contato', f.contato) : ''}
         ${linha('CNPJ', f.cnpj)}
         ${linha('Tipo', tipo)}
         <div class="detalhe-contrato-linha">

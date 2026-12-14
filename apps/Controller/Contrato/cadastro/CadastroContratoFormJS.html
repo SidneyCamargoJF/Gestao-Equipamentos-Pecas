@@ -13,9 +13,12 @@
     const telField = document.getElementById('telefone');
     if (telField) mascaraTelefone(telField);
 
-    contatoEmpresaAutoValor = { telefone: '', email: '' };
+    contatoEmpresaAutoValor = { telefone: '', email: '', contatoEmpresa: '' };
     registrarRemocaoMarcaAutoPreenchido('telefone');
     registrarRemocaoMarcaAutoPreenchido('email');
+    registrarRemocaoMarcaAutoPreenchido('contatoEmpresa');
+    const contatoFieldInicial = document.getElementById('contatoEmpresa');
+    if (contatoFieldInicial) contatoFieldInicial.classList.remove('campo-contrato-auto-preenchido');
     if (telField) telField.classList.remove('campo-contrato-auto-preenchido');
     const emailFieldInicial = document.getElementById('email');
     if (emailFieldInicial) emailFieldInicial.classList.remove('campo-contrato-auto-preenchido');
@@ -109,7 +112,7 @@
         const fornecedores = await runServerFunction('buscarFornecedoresParaEmpresa');
         fornecedoresPorNome = {};
         nomes = (fornecedores || []).map(function (f) {
-          fornecedoresPorNome[f.nome] = { telefone: f.telefone, email: f.email };
+          fornecedoresPorNome[f.nome] = { telefone: f.telefone, email: f.email, contato: f.contato };
           return f.nome;
         });
       } catch (error) {
@@ -154,7 +157,7 @@
   }
 
   // Preenche Telefone/E-mail com os dados da Empresa escolhida
-  let contatoEmpresaAutoValor = { telefone: '', email: '' };
+  let contatoEmpresaAutoValor = { telefone: '', email: '', contatoEmpresa: '' };
 
   function preencherContatoEmpresa(nomeEmpresa) {
     empresaContratoAtual = String(nomeEmpresa || '').trim();
@@ -169,6 +172,16 @@
         telField.dispatchEvent(new Event('input'));
         contatoEmpresaAutoValor.telefone = telField.value;
         telField.classList.add('campo-contrato-auto-preenchido');
+      }
+    }
+
+    const contatoField = document.getElementById('contatoEmpresa');
+    if (contatoField && dados.contato) {
+      const intocado = !contatoField.value.trim() || contatoField.value === contatoEmpresaAutoValor.contatoEmpresa;
+      if (intocado) {
+        contatoField.value = dados.contato;
+        contatoEmpresaAutoValor.contatoEmpresa = dados.contato;
+        contatoField.classList.add('campo-contrato-auto-preenchido');
       }
     }
 
@@ -243,7 +256,7 @@
         const el = document.getElementById(campoId);
         if (el) el.value = dados[campoId] || '';
       });
-      contatoEmpresaAutoValor = { telefone: dados.telefone || '', email: dados.email || '' };
+      contatoEmpresaAutoValor = { telefone: dados.telefone || '', email: dados.email || '', contatoEmpresa: dados.contatoEmpresa || '' };
       const prazoEl = document.getElementById('prazoPreventiva');
       if (prazoEl) prazoEl.value = dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes';
       const valorField = document.getElementById('valorContrato');

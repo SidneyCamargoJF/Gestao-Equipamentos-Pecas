@@ -126,6 +126,7 @@ function criarFornecedorDaNota(dados) {
 
       const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(supplierTableName);
       if (!aba) return { sucesso: false, mensagem: "Aba '" + supplierTableName + "' não foi encontrada." };
+      garantirColunasFornecedor_(aba);
       const pos = proximoIdTabela(aba, firstLineSupplier);
       const t = function (v) { return String(v === undefined || v === null ? '' : v).trim(); };
       // [id, prestador, distribuidor, razão social, fantasia, cnpj, IE, IM, e-mail,
@@ -134,7 +135,7 @@ function criarFornecedorDaNota(dados) {
       aba.getRange(pos.proximaLinha, 1, 1, numColumnsupplier).setValues([[
         pos.novoId, '', 'Sim', razao, t(d.nomeFantasia) || razao, formatarCnpjNF_(cnpj), t(d.inscricaoEstadual), '', t(d.email),
         t(d.telefone), '', '', soDigitosNF_(d.cep), t(d.logradouro), t(d.numero), t(d.bairro), t(d.cidade), t(d.uf),
-        t(d.complemento), hojeNF_(), '', 'Ativo'
+        t(d.complemento), hojeNF_(), '', 'Ativo', ''
       ]]);
       return {
         sucesso: true, mensagem: 'Fornecedor ' + razao + ' incluído no cadastro.',

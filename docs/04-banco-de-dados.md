@@ -389,6 +389,7 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 | T | Data de cadastro |
 | U | Data de alteração |
 | V | Status |
+| W | Contato (nome da pessoa; coluna nova, criada pela migração ou ao gravar) |
 
 ## tbl_marca — [MarcasModel.js](../apps/01-Model/MarcasModel.js) (0-based)
 

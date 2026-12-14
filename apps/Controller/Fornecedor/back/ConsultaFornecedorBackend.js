@@ -105,6 +105,7 @@ function buscarFornecedorDetalhado(idInput) {
             cidade: linha[16],
             estado: linha[17],
             complemento: linha[18],
+            contato: linha[22] || '',
             dtCadastro: linha[19],
             dtAlteracao: linha[20],
             desativado: String(linha[21] || '').trim().toLowerCase() === 'inativo'
@@ -147,6 +148,7 @@ function desativarFornecedor(idInput) {
         const dataAtual = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
 
         abaTabelaFornecedor.getRange(linhaReal, supplierDtAlteracaoCol).setValue(dataAtual);
+        garantirColunasFornecedor_(abaTabelaFornecedor);
         abaTabelaFornecedor.getRange(linhaReal, supplierStatusCol).setValue("Inativo");
         abaTabelaFornecedor.getRange(linhaReal, 1, 1, numColumnsupplier).setBackground("#F4CCCC");
 
@@ -187,6 +189,7 @@ function reativarFornecedor(idInput) {
         const dataAtual = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
 
         abaTabelaFornecedor.getRange(linhaReal, supplierDtAlteracaoCol).setValue(dataAtual);
+        garantirColunasFornecedor_(abaTabelaFornecedor);
         abaTabelaFornecedor.getRange(linhaReal, supplierStatusCol).setValue("Ativo");
         abaTabelaFornecedor.getRange(linhaReal, 1, 1, numColumnsupplier).setBackground("#FFFFFF");
 

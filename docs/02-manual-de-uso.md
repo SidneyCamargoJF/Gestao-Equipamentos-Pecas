@@ -162,12 +162,12 @@ Fica em **Cadastros → Lotações e Setores** (só administradores e diretores)
 **Campos:**
 - tipo: prestador de serviço e/ou distribuidor de produtos;
 - razão social, nome fantasia, CNPJ e inscrições estadual e municipal (as inscrições são opcionais);
-- e-mail, telefone, celular e WhatsApp;
+- nome do contato, e-mail, telefone, celular e WhatsApp;
 - endereço completo.
 
 O CNPJ não pode se repetir.
 
-O campo **Empresa** do contrato é uma caixa de seleção com busca que lista os fornecedores ativos. O botão **+** ao lado cadastra um novo fornecedor, que já fica escolhido. O cadastro rápido de fornecedor (o mesmo de peças, equipamentos e notas) pede CNPJ, razão social, nome fantasia, cidade, **estado**, **CEP** (opcional, com botão **Buscar**, que preenche cidade e estado pelos Correios/ViaCEP), e-mail e telefone. CNPJ, CEP e telefone têm máscara. Ao sair do campo CNPJ, o sistema confere o número e avisa em modal se já existe fornecedor com esse CNPJ. Por isso o sistema reconhece o fornecedor de um chamado comparando esse campo com a razão social ou com o nome fantasia.
+O campo **Empresa** do contrato é uma caixa de seleção com busca que lista os fornecedores ativos. O botão **+** ao lado cadastra um novo fornecedor, que já fica escolhido. O cadastro rápido de fornecedor (o mesmo de peças, equipamentos e notas), em duas colunas, pede CNPJ, razão social, nome fantasia, **contato**, **CEP** (opcional) seguido do endereço (**endereço, número, complemento, bairro**), cidade, **estado**, e-mail e telefone. O botão **Buscar** do CEP (Correios/ViaCEP) preenche endereço, bairro, cidade e estado e leva o cursor para o número. Ao escolher a empresa no contrato, o **Contato da Empresa** também é preenchido com o contato do fornecedor, como o telefone e o e-mail. CNPJ, CEP e telefone têm máscara. Ao sair do campo CNPJ, o sistema confere o número e avisa em modal se já existe fornecedor com esse CNPJ. Por isso o sistema reconhece o fornecedor de um chamado comparando esse campo com a razão social ou com o nome fantasia.
 
 ## Contratos
 

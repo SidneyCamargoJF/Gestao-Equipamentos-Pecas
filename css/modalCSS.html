@@ -330,6 +330,23 @@
 
 .modal-email-anexo-item { font-size: 0.75rem; color: var(--color-slate-500, #64748b); }
 
+/* Novo Fornecedor (cadastro rápido): mais largo, campos em 2 colunas */
+.modal.modal-fornecedor-rapido {
+  max-width: 46rem;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-fornecedor-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .modal-fornecedor-grid { grid-template-columns: 1fr 1fr; }
+}
+
 .modal-acoes-topo {
   margin-bottom: 1rem;
   padding-bottom: 0.875rem;

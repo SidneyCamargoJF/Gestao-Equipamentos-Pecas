@@ -193,7 +193,9 @@
 
   function abrirModalCadastroFornecedor(contexto) {
     contextoCadastroRapido = contexto || 'pecas';
-    ['novoFornecedorCnpj', 'novoFornecedorRazaoSocial', 'novoFornecedorNomeFantasia', 'novoFornecedorCidade', 'novoFornecedorEstado', 'novoFornecedorCep', 'novoFornecedorEmail', 'novoFornecedorTelefoneFixo'].forEach(id => {
+    ['novoFornecedorCnpj', 'novoFornecedorRazaoSocial', 'novoFornecedorNomeFantasia', 'novoFornecedorContato', 'novoFornecedorCep',
+      'novoFornecedorEndereco', 'novoFornecedorNumero', 'novoFornecedorComplemento', 'novoFornecedorBairro',
+      'novoFornecedorCidade', 'novoFornecedorEstado', 'novoFornecedorEmail', 'novoFornecedorTelefoneFixo'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.value = '';
@@ -232,13 +234,19 @@
 
     if (!valido) return;
 
+    const valorOpcional = id => (document.getElementById(id)?.value || '').trim();
     const dados = {
       cnpj: campos.cnpj.value.trim(),
       razaoSocial: campos.razaoSocial.value.trim(),
       nomeFantasia: campos.nomeFantasia.value.trim(),
       cidade: campos.cidade.value.trim(),
       estado: campos.estado.value.trim(),
-      cep: (document.getElementById('novoFornecedorCep')?.value || '').trim(),
+      cep: valorOpcional('novoFornecedorCep'),
+      contato: valorOpcional('novoFornecedorContato'),
+      logradouro: valorOpcional('novoFornecedorEndereco'),
+      numero: valorOpcional('novoFornecedorNumero'),
+      complemento: valorOpcional('novoFornecedorComplemento'),
+      bairro: valorOpcional('novoFornecedorBairro'),
       email: campos.email.value.trim(),
       telefoneFixo: campos.telefoneFixo.value.trim()
     };
@@ -308,7 +316,8 @@
     }
   }
 
-  // Busca do CEP (ViaCEP, o mesmo da tela de Fornecedor): preenche cidade e estado
+  // Busca do CEP (ViaCEP, o mesmo da tela de Fornecedor): preenche endereço,
+  // bairro, cidade e estado e leva o cursor para o Número
   async function buscarCepNovoFornecedorRapido() {
     const campo = document.getElementById('novoFornecedorCep');
     const cep = campo ? campo.value.replace(/\D/g, '') : '';
@@ -326,10 +335,16 @@
         mostrarMensagem('CEP não encontrado.', 'aviso');
         return;
       }
-      const cidade = document.getElementById('novoFornecedorCidade');
-      const estado = document.getElementById('novoFornecedorEstado');
-      if (cidade) { cidade.value = dados.localidade || ''; cidade.classList.remove('is-invalid'); }
-      if (estado) { estado.value = dados.uf || ''; estado.classList.remove('is-invalid'); }
+      const preencher = (id, valor) => {
+        const el = document.getElementById(id);
+        if (el) { el.value = valor || ''; el.classList.remove('is-invalid'); }
+      };
+      preencher('novoFornecedorEndereco', dados.logradouro);
+      preencher('novoFornecedorBairro', dados.bairro);
+      preencher('novoFornecedorCidade', dados.localidade);
+      preencher('novoFornecedorEstado', dados.uf);
+      if (dados.complemento && !document.getElementById('novoFornecedorComplemento')?.value) preencher('novoFornecedorComplemento', dados.complemento);
+      document.getElementById('novoFornecedorNumero')?.focus();
     } catch (e) {
       mostrarMensagem('Não foi possível buscar o CEP. Verifique sua conexão.', 'aviso');
     } finally {
