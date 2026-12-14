@@ -648,6 +648,8 @@ function executarRemocaoItemContrato() {
 function renderizarEquipamentos() {
   // a quantidade de equipamentos muda o valor de cada serviço
   renderizarServicos();
+  const qtdEl = document.getElementById('equipContratoQtd');
+  if (qtdEl) qtdEl.textContent = equipamentos.length;
   const tbody = document.getElementById('bodyEquipamentos');
   if (equipamentos.length === 0) {
     tbody.innerHTML = '<div class="gtable-row gtable-empty-row" role="row">' +
@@ -1038,7 +1040,9 @@ function atualizarValorTotalContrato(calculoPronto) {
   const totalTexto = formatarValorExibicaoContrato(calculo.total);
 
   const resumo = document.getElementById('servicosValorTotal');
-  if (resumo) resumo.textContent = servicos.length ? 'Valor total dos serviços: R$ ' + totalTexto : '';
+  // quantidade de equipamentos do contrato (cada um conta uma vez, qualquer que seja a periodicidade)
+  if (resumo) resumo.textContent = servicos.length
+    ? 'Valor total dos serviços: R$ ' + totalTexto + '  ·  Equipamentos no contrato: ' + equipamentos.length : '';
 
   const campo = document.getElementById('valorContrato');
   if (!campo) return;
