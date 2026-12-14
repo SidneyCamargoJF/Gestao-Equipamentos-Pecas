@@ -349,7 +349,7 @@ O menu **Relatórios** abre um submenu com um item por relatório: **Checklist**
 **Manutenção das preventivas (conferência da NF):** escolha o contrato, a competência ou os dois. Sem contrato ("Todos os contratos"), saem todos os contratos daquela competência; sem competência, todas as competências do contrato.
 
 - **Uma seção por contrato e competência**, com a empresa e os chamados considerados (com o status de cada um).
-- **Tabela principal:** uma linha por serviço (categoria, tipo e capacidade), com quantidade de equipamentos atendidos, valor unitário e valor total, e uma linha de **Total** no fim.
+- **Tabela principal:** uma linha por serviço (categoria, tipo e capacidade), com quantidade de equipamentos atendidos, valor unitário e valor total, e uma linha de **Total** no fim. O valor usa a mesma regra do contrato: entram só as periodicidades que vencem na competência (pela data base) e, quando vencem mais de uma (ex.: trimestral e anual), elas somam ou vale só a de maior valor, conforme a opção do contrato; a linha mostra as periodicidades consideradas.
 - **Equipamento atendido:** tem item do checklist marcado como OK ou Não conforme, ou está num chamado **concluído** (mesmo que o checklist não tenha sido marcado). Só fica de fora do chamado concluído o equipamento com todos os itens marcados como N/A.
 - **Equipamentos sem preventiva executada:** ficam numa tabela separada, com o chamado e o motivo, e não entram no valor.
 - **Observações por equipamento:** os equipamentos que receberam observação no chamado: a observação digitada para o patrimônio ao resolver (sem rótulo) e as dos itens do checklist (com a descrição do item). Quem não teve a preventiva executada aparece marcado.

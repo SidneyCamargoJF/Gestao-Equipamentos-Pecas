@@ -93,9 +93,15 @@ function montarSecaoManutencao(s) {
             '<thead><tr><th>Serviço (categoria / tipo / capacidade)</th><th class="num">Quantidade</th><th class="num">Valor unitário</th><th class="num">Valor total</th></tr></thead><tbody>' +
             s.grupos.map(function (g) {
                 const descricao = [g.categoria, g.tipo, formatarCapacidadeRelatorio(g.capacidade)].filter(Boolean).join(' ');
+                const nomesPer = { unica: 'Única', quinzenal: 'Quinzenal', mensal: 'Mensal', bimestral: 'Bimestral', trimestral: 'Trimestral',
+                    quadrimestral: 'Quadrimestral', semestral: 'Semestral', anual: 'Anual' };
+                const pers = (g.periodicidades || []).map(function (p) { return nomesPer[p] || p; });
+                const textoPer = pers.length ? ' <span class="rel-manutencao-per">(' + escapeHtml(pers.join(pers.length > 1 && s.cobranca === 'maior' ? ' ou ' : ' + ')) +
+                    (pers.length > 1 && s.cobranca === 'maior' ? ': só a de maior valor' : '') + ')</span>' : '';
                 const aviso = g.semServico ? ' <span class="rel-manutencao-tag">sem serviço no contrato</span>'
+                    : g.semServicoNoMes ? ' <span class="rel-manutencao-tag">nenhuma periodicidade vence no mês</span>'
                     : (g.valorUnitario === '' ? ' <span class="rel-manutencao-tag">sem valor unitário</span>' : '');
-                return '<tr><td>' + escapeHtml(descricao) + aviso + '</td>' +
+                return '<tr><td>' + escapeHtml(descricao) + textoPer + aviso + '</td>' +
                     '<td class="num">' + Number(g.quantidade) + '</td>' +
                     '<td class="num">' + formatarMoedaRelatorio(g.valorUnitario) + '</td>' +
                     '<td class="num">' + formatarMoedaRelatorio(g.valorTotal) + '</td></tr>';

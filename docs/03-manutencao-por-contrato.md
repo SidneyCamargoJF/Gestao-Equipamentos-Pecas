@@ -153,7 +153,10 @@ Os demais vão para a tabela "sem preventiva executada", com a OS e a situação
 
 **Agrupamento e valor:**
 - O equipamento é ligado ao serviço **Preventiva** do contrato com a mesma especificação. A comparação usa NOME = categoria, MODELO = tipo e CAPACIDADE = capacidade, sem diferenciar maiúsculas. É a mesma regra da aba Serviços do contrato.
-- O valor unitário vem da coluna K de `tbl_contratos_servicos`.
+- O valor segue a mesma regra do contrato (aba Serviços): valor unitário (coluna K de `tbl_contratos_servicos`) × quantidade de equipamentos.
+- Na competência entram só os serviços cuja **periodicidade vence no mês**, contando da data base do contrato como na geração das preventivas (mensal e quinzenal: todo mês; trimestral: a cada 3 meses; anual: a cada 12...; única: só no mês da data base; sob demanda: não entra).
+- Se vence mais de um serviço para a mesma especificação (ex.: trimestral e anual), a opção do contrato (`tbl_contratos`, coluna W) decide: `soma` (padrão) soma os valores unitários; `maior` cobra só o de maior valor. A linha mostra as periodicidades consideradas.
+- Sem nenhum serviço vencendo no mês, a linha sai com o aviso "nenhuma periodicidade vence no mês" e sem valor.
 - O valor total da linha é a quantidade vezes o valor unitário. O total geral soma só as linhas com valor.
 
 **Ordem:** por categoria, tipo e capacidade (numérica).

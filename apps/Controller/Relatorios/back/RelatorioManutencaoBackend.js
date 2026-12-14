@@ -16,11 +16,38 @@
 //   - a OS está Concluída, a não ser que todos os itens dele estejam
 //     "nao_aplicavel" (marcado como não se aplica). Isso cobre a OS
 //     fechada sem marcar o checklist e a preventiva manual sem checklist.
-// O valor unitário vem de tbl_contratos_servicos (coluna K) do serviço
-// Preventiva com mesma categoria/tipo/capacidade do equipamento
-// (equipamento: NOME / MODELO / CAPACIDADE -- mesma regra da aba Serviços).
+// Valor: mesma regra do contrato (aba Serviços) -- valor unitário (coluna K
+// de tbl_contratos_servicos) do serviço Preventiva com mesma categoria/tipo/
+// capacidade do equipamento (NOME / MODELO / CAPACIDADE) x quantidade.
+// Na competência entram só os serviços cuja periodicidade vence no mês
+// (data base do contrato, como na geração das preventivas). Se vencem
+// mais de um (ex.: trimestral e anual), a opção do contrato (coluna W)
+// decide: 'soma' (padrão) soma os valores; 'maior' cobra só o de maior valor.
 // =====================================================
 const RESULTADOS_EXECUTADOS_MANUTENCAO = ['ok', 'nao_conforme'];
+
+// Serviço vence no mês m do ciclo (m = meses desde a data base; null =
+// sem competência/data base: considera todos). Única: só no mês da data
+// base; sob demanda: não entra na preventiva; quinzenal: todo mês.
+function servicoDevidoNoMes_(periodicidade, m) {
+  const p = String(periodicidade || '').trim().toLowerCase();
+  if (p === 'sob-demanda') return false;
+  if (m === null) return true;
+  if (m < 0) return false;
+  if (p === 'unica') return m === 0;
+  if (p === 'quinzenal' || p === 'mensal' || !p) return true;
+  const intervalo = PERIODICIDADES[p];
+  return intervalo ? m % intervalo === 0 : true;
+}
+
+// Valor unitário cobrado com os serviços devidos: soma ou só o maior
+// (opção do contrato). '' quando nenhum devido tem valor.
+function valorUnitarioCobradoManutencao_(devidos, cobranca) {
+  const valores = devidos.map(function (s) { return s.valorUnitario; }).filter(function (v) { return v !== ''; });
+  if (!valores.length) return '';
+  const v = cobranca === 'maior' ? Math.max.apply(null, valores) : valores.reduce(function (a, b) { return a + b; }, 0);
+  return Math.round(v * 100) / 100;
+}
 
 function chaveEspecificacaoManutencao_(categoria, tipo, capacidade) {
   const n = function (v) { return String(v || '').trim().toLowerCase(); };
@@ -119,9 +146,13 @@ function buscarRelatorioManutencaoPreventiva(contratoId, competencia) {
           categoria: String(l[contractsServicosCategoriaCol] || '').trim(),
           tipo: String(l[contractsServicosTipoCol] || '').trim(),
           capacidade: String(l[contractsServicosCapacidadeCol] || '').trim(),
-          valorUnitario: lerValorUnitarioServico(l)
+          periodicidades: []
         };
       }
+      servicos[chave].periodicidades.push({
+        periodicidade: String(l[contractsServicosPeriodicidadeCol] || '').trim().toLowerCase(),
+        valorUnitario: lerValorUnitarioServico(l)
+      });
     });
 
     // seções: contrato + competência. Em cada seção o equipamento conta uma
@@ -169,6 +200,11 @@ function buscarRelatorioManutencaoPreventiva(contratoId, competencia) {
       const c = contratos[secao.idContrato];
       const servicos = servicosPorContrato[secao.idContrato] || {};
       const grupos = {};
+      // mês do ciclo do contrato (null: sem competência ou sem data base)
+      const compSecao = parseCompetencia_(secao.competencia);
+      const dataBaseSecao = c ? (parseDataFlex(c[contractDataBasePreventivaCol]) || parseDataFlex(c[contractDataInicialCol])) : null;
+      const mSecao = compSecao && dataBaseSecao ? mesesDesdeBase(dataBaseSecao, compSecao.ano, compSecao.mes) : null;
+      const cobranca = c && String(c[contractCobrancaPeriodicidadeCol] || '').trim() === 'maior' ? 'maior' : 'soma';
       const naoExecutados = [];
 
       Object.keys(secao.equip).forEach(function (id) {
@@ -190,12 +226,15 @@ function buscarRelatorioManutencaoPreventiva(contratoId, competencia) {
         const capacidade = e ? String(e[3] || '').trim() : '';
         const chave = chaveEspecificacaoManutencao_(categoria, tipo, capacidade);
         const servico = servicos[chave];
+        const devidos = servico ? servico.periodicidades.filter(function (s) { return servicoDevidoNoMes_(s.periodicidade, mSecao); }) : [];
         const g = grupos[chave] || (grupos[chave] = {
           categoria: servico ? servico.categoria : categoria,
           tipo: servico ? servico.tipo : tipo,
           capacidade: servico ? servico.capacidade : capacidade,
-          valorUnitario: servico ? servico.valorUnitario : '',
+          valorUnitario: valorUnitarioCobradoManutencao_(devidos, cobranca),
+          periodicidades: devidos.map(function (s) { return s.periodicidade; }),
           semServico: !servico,
+          semServicoNoMes: !!servico && !devidos.length,
           quantidade: 0,
           equipamentos: []
         });
@@ -242,6 +281,7 @@ function buscarRelatorioManutencaoPreventiva(contratoId, competencia) {
           empresa: String(c[contractEmpresaCol] || '')
         } : { id: secao.idContrato, numero: '', nome: secao.idContrato ? 'Contrato #' + secao.idContrato : 'Sem contrato vinculado', empresa: '' },
         competencia: secao.competencia,
+        cobranca: cobranca,
         os: secao.os.sort(function (a, b) { return a.id - b.id; }),
         grupos: listaGrupos,
         total: total,
