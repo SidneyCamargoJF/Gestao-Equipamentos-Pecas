@@ -78,7 +78,8 @@
         </div>
         <div class="form-group">
           <label for="novoFornecedorCnpj" class="field__label">CNPJ *</label>
-          <input type="text" id="novoFornecedorCnpj" class="search-input" placeholder="00.000.000/0000-00"/>
+          <input type="text" id="novoFornecedorCnpj" class="search-input" placeholder="00.000.000/0000-00"
+            oninput="aplicarMascaraCampo(this, 'cnpj')" onblur="verificarCnpjNovoFornecedorRapido()"/>
           <span class="field__error-msg">Informe o CNPJ.</span>
         </div>
         <div class="form-group">
@@ -97,13 +98,56 @@
           <span class="field__error-msg">Informe a cidade.</span>
         </div>
         <div class="form-group">
+          <label for="novoFornecedorEstado" class="field__label">Estado *</label>
+          <select id="novoFornecedorEstado" class="field__select">
+            <option value="">Selecione...</option>
+            <option value="AC">AC</option>
+            <option value="AL">AL</option>
+            <option value="AP">AP</option>
+            <option value="AM">AM</option>
+            <option value="BA">BA</option>
+            <option value="CE">CE</option>
+            <option value="DF">DF</option>
+            <option value="ES">ES</option>
+            <option value="GO">GO</option>
+            <option value="MA">MA</option>
+            <option value="MT">MT</option>
+            <option value="MS">MS</option>
+            <option value="MG">MG</option>
+            <option value="PA">PA</option>
+            <option value="PB">PB</option>
+            <option value="PR">PR</option>
+            <option value="PE">PE</option>
+            <option value="PI">PI</option>
+            <option value="RJ">RJ</option>
+            <option value="RN">RN</option>
+            <option value="RS">RS</option>
+            <option value="RO">RO</option>
+            <option value="RR">RR</option>
+            <option value="SC">SC</option>
+            <option value="SP">SP</option>
+            <option value="SE">SE</option>
+            <option value="TO">TO</option>
+          </select>
+          <span class="field__error-msg">Informe o estado.</span>
+        </div>
+        <div class="form-group">
+          <label for="novoFornecedorCep" class="field__label">CEP</label>
+          <div class="cep-wrapper">
+            <input type="text" id="novoFornecedorCep" class="search-input" placeholder="00000-000" inputmode="numeric" style="flex:1;min-width:0"
+              oninput="aplicarMascaraCampo(this, 'cep')" onkeydown="if (event.key === 'Enter') { event.preventDefault(); buscarCepNovoFornecedorRapido(); }"/>
+            <button type="button" class="btn-secondary btn-buscar-cep" id="novoFornecedorBtnCep" onclick="buscarCepNovoFornecedorRapido()">Buscar</button>
+          </div>
+        </div>
+        <div class="form-group">
           <label for="novoFornecedorEmail" class="field__label">Email *</label>
           <input type="text" id="novoFornecedorEmail" class="search-input" placeholder="Digite o email..."/>
           <span class="field__error-msg">Informe o email.</span>
         </div>
         <div class="form-group">
           <label for="novoFornecedorTelefoneFixo" class="field__label">Telefone Fixo *</label>
-          <input type="text" id="novoFornecedorTelefoneFixo" class="search-input" placeholder="(00) 0000-0000"/>
+          <input type="text" id="novoFornecedorTelefoneFixo" class="search-input" placeholder="(00) 0000-0000" inputmode="tel"
+            oninput="aplicarMascaraCampo(this, 'telefone')"/>
           <span class="field__error-msg">Informe o telefone fixo.</span>
         </div>
       </div>

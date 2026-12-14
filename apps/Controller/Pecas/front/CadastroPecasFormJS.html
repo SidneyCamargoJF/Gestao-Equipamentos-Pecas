@@ -193,7 +193,7 @@
 
   function abrirModalCadastroFornecedor(contexto) {
     contextoCadastroRapido = contexto || 'pecas';
-    ['novoFornecedorCnpj', 'novoFornecedorRazaoSocial', 'novoFornecedorNomeFantasia', 'novoFornecedorCidade', 'novoFornecedorEmail', 'novoFornecedorTelefoneFixo'].forEach(id => {
+    ['novoFornecedorCnpj', 'novoFornecedorRazaoSocial', 'novoFornecedorNomeFantasia', 'novoFornecedorCidade', 'novoFornecedorEstado', 'novoFornecedorCep', 'novoFornecedorEmail', 'novoFornecedorTelefoneFixo'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.value = '';
@@ -214,6 +214,7 @@
       razaoSocial: document.getElementById('novoFornecedorRazaoSocial'),
       nomeFantasia: document.getElementById('novoFornecedorNomeFantasia'),
       cidade: document.getElementById('novoFornecedorCidade'),
+      estado: document.getElementById('novoFornecedorEstado'),
       email: document.getElementById('novoFornecedorEmail'),
       telefoneFixo: document.getElementById('novoFornecedorTelefoneFixo')
     };
@@ -236,6 +237,8 @@
       razaoSocial: campos.razaoSocial.value.trim(),
       nomeFantasia: campos.nomeFantasia.value.trim(),
       cidade: campos.cidade.value.trim(),
+      estado: campos.estado.value.trim(),
+      cep: (document.getElementById('novoFornecedorCep')?.value || '').trim(),
       email: campos.email.value.trim(),
       telefoneFixo: campos.telefoneFixo.value.trim()
     };
@@ -271,6 +274,67 @@
         alert('Ocorreu um erro no script: ' + (err.message || err));
       })
       .cadastrarFornecedorRapido(dados);
+  }
+
+  // Ao sair do campo CNPJ do cadastro rápido: confere o tamanho/dígitos e se
+  // já existe fornecedor com esse CNPJ (avisa em modal, antes de preencher o resto)
+  async function verificarCnpjNovoFornecedorRapido() {
+    const campo = document.getElementById('novoFornecedorCnpj');
+    const cnpj = campo ? campo.value.trim() : '';
+    if (!cnpj) return;
+    const limpo = cnpj.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (limpo.length !== 14) {
+      campo.classList.add('is-invalid');
+      mostrarMensagem('O CNPJ digitado não possui 14 caracteres. Verifique o valor.', 'aviso');
+      return;
+    }
+    if (typeof validarCNPJAlfanumerico === 'function' && !validarCNPJAlfanumerico(limpo)) {
+      campo.classList.add('is-invalid');
+      mostrarMensagem('Esse CNPJ é inválido. Confira os números digitados.', 'aviso');
+      return;
+    }
+    try {
+      const r = await runServerFunction('verificarCnpjExistente', cnpj);
+      if (campo.value.trim() !== cnpj) return;   // mudou enquanto consultava
+      if (r && r.existe) {
+        campo.classList.add('is-invalid');
+        mostrarMensagem('Já existe um fornecedor cadastrado com este CNPJ' + (r.nome ? ': ' + r.nome : '') +
+          '. Selecione-o na lista em vez de cadastrar de novo.', 'aviso');
+      } else {
+        campo.classList.remove('is-invalid');
+      }
+    } catch (e) {
+      console.error('Erro ao verificar CNPJ:', e);
+    }
+  }
+
+  // Busca do CEP (ViaCEP, o mesmo da tela de Fornecedor): preenche cidade e estado
+  async function buscarCepNovoFornecedorRapido() {
+    const campo = document.getElementById('novoFornecedorCep');
+    const cep = campo ? campo.value.replace(/\D/g, '') : '';
+    if (cep.length !== 8) {
+      mostrarMensagem('Informe um CEP válido (8 dígitos).', 'aviso');
+      return;
+    }
+    const btn = document.getElementById('novoFornecedorBtnCep');
+    const texto = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Buscando...'; }
+    try {
+      const resp = await fetch('https://viacep.com.br/ws/' + cep + '/json/');
+      const dados = await resp.json();
+      if (!dados || dados.erro) {
+        mostrarMensagem('CEP não encontrado.', 'aviso');
+        return;
+      }
+      const cidade = document.getElementById('novoFornecedorCidade');
+      const estado = document.getElementById('novoFornecedorEstado');
+      if (cidade) { cidade.value = dados.localidade || ''; cidade.classList.remove('is-invalid'); }
+      if (estado) { estado.value = dados.uf || ''; estado.classList.remove('is-invalid'); }
+    } catch (e) {
+      mostrarMensagem('Não foi possível buscar o CEP. Verifique sua conexão.', 'aviso');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = texto; }
+    }
   }
 
   function abrirModalCadastroLocalizacao(contexto) {

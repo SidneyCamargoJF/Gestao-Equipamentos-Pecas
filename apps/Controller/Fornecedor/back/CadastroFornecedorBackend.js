@@ -151,7 +151,7 @@ function salvarFornecedorBackend_(dados) {
  * Chamado pelo botão "+" ao lado do campo Fornecedor no Cadastro de Peças.
  */
 function cadastrarFornecedorRapido(dados) {
-  const semAcesso = semPermissao_(['nav-fornecedores', 'nav-pecas', 'nav-equipamentos']); if (semAcesso) return semAcesso;
+  const semAcesso = semPermissao_(['nav-fornecedores', 'nav-pecas', 'nav-equipamentos', 'nav-contratos-form', 'nav-notas-view']); if (semAcesso) return semAcesso;
   return executarComLock(function () { return cadastrarFornecedorRapido_(dados); });
 }
 
@@ -161,10 +161,12 @@ function cadastrarFornecedorRapido_(dados) {
     const nomeFantasia = ((dados && dados.nomeFantasia) || '').toString().trim();
     const cnpj = ((dados && dados.cnpj) || '').toString().trim();
     const cidade = ((dados && dados.cidade) || '').toString().trim();
+    const estado = ((dados && dados.estado) || '').toString().trim().toUpperCase();
+    const cep = ((dados && dados.cep) || '').toString().trim();
     const email = (dados && dados.email) ? dados.email.toString().trim() : '';
     const telefoneFixo = (dados && dados.telefoneFixo) ? dados.telefoneFixo.toString().trim() : '';
 
-    if (!razaoSocial || !nomeFantasia || !cnpj || !cidade || !email || !telefoneFixo) {
+    if (!razaoSocial || !nomeFantasia || !cnpj || !cidade || !estado || !email || !telefoneFixo) {
       return { sucesso: false, mensagem: 'Preencha todos os campos obrigatórios.' };
     }
 
@@ -204,12 +206,12 @@ function cadastrarFornecedorRapido_(dados) {
       telefoneFixo,
       "",
       "",
-      "",
+      cep,
       "",
       "",
       "",
       cidade,
-      "",
+      estado,
       "",
       dataAtual,
       "",

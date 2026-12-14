@@ -114,7 +114,7 @@
               </div>
               <div class="field">
                 <label class="field__label" for="nfFornecedorCnpj">CNPJ do fornecedor</label>
-                <input class="field__input" type="text" id="nfFornecedorCnpj" placeholder="00.000.000/0000-00">
+                <input class="field__input" type="text" id="nfFornecedorCnpj" placeholder="00.000.000/0000-00" oninput="aplicarMascaraCampo(this, 'cpfcnpj')">
               </div>
               <div class="field nf-campo-largo">
                 <label class="field__label" for="nfChave">Chave de acesso</label>
@@ -240,7 +240,7 @@
           </div>
           <div class="field">
             <label class="field__label" for="pfCnpj">CNPJ</label>
-            <input class="field__input" type="text" id="pfCnpj">
+            <input class="field__input" type="text" id="pfCnpj" placeholder="00.000.000/0000-00" oninput="aplicarMascaraCampo(this, 'cpfcnpj')">
           </div>
           <div class="field">
             <label class="field__label" for="pfCodigo">Código no fornecedor *</label>

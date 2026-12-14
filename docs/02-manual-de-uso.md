@@ -167,7 +167,7 @@ Fica em **Cadastros → Lotações e Setores** (só administradores e diretores)
 
 O CNPJ não pode se repetir.
 
-O campo **Empresa** do contrato é uma caixa de seleção com busca que lista os fornecedores ativos. O botão **+** ao lado cadastra um novo fornecedor, que já fica escolhido. Por isso o sistema reconhece o fornecedor de um chamado comparando esse campo com a razão social ou com o nome fantasia.
+O campo **Empresa** do contrato é uma caixa de seleção com busca que lista os fornecedores ativos. O botão **+** ao lado cadastra um novo fornecedor, que já fica escolhido. O cadastro rápido de fornecedor (o mesmo de peças, equipamentos e notas) pede CNPJ, razão social, nome fantasia, cidade, **estado**, **CEP** (opcional, com botão **Buscar**, que preenche cidade e estado pelos Correios/ViaCEP), e-mail e telefone. CNPJ, CEP e telefone têm máscara. Ao sair do campo CNPJ, o sistema confere o número e avisa em modal se já existe fornecedor com esse CNPJ. Por isso o sistema reconhece o fornecedor de um chamado comparando esse campo com a razão social ou com o nome fantasia.
 
 ## Contratos
 
