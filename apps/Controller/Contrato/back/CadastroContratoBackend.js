@@ -148,6 +148,7 @@ function buscarContratoParaEdicao(idInput) {
       gestor: linha[contractGestorCol],
       dataBasePreventiva: converterParaInputDate(linha[contractDataBasePreventivaCol]),
       prazoPreventiva: prazoPreventivaContrato_(linha),
+      cobrancaPeriodicidade: String(linha[contractCobrancaPeriodicidadeCol] || '').trim() === 'maior' ? 'maior' : 'soma',
       equipamentos: equipamentos,
       servicos: servicos,
       produtos: produtos,
@@ -391,8 +392,10 @@ function salvarContratoBackend_ (dados) {
       return { sucesso: false, mensagem: "Aba 'tbl_contratos' não foi encontrada na planilha." };
     }
 
+    garantirColunasContratos_(abaContratos);
     const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
     const idEdicao = dados.id ? Number(dados.id) : null;
+    const cobrancaPeriodicidade = dados.cobrancaPeriodicidade === 'maior' ? 'maior' : 'soma';   // W
 
     // ===== MODO EDIÇÃO =====
     if (idEdicao) {
@@ -428,7 +431,8 @@ function salvarContratoBackend_ (dados) {
         dataAtual,
         linhaAtual[contractDataExclusaoCol],
         dados.dataBasePreventiva || dados.dataInicial,
-        dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes'   // V: prazo da preventiva
+        dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes',   // V: prazo da preventiva
+        cobrancaPeriodicidade
       ];
 
       abaContratos.getRange(linhaReal, 1, 1, numColumnsContracts).setValues([linhaAtualizada]);
@@ -488,7 +492,8 @@ function salvarContratoBackend_ (dados) {
       '',
       '',
       dados.dataBasePreventiva || dados.dataInicial,
-      dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes'   // V: prazo da preventiva
+      dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes',   // V: prazo da preventiva
+      cobrancaPeriodicidade
     ];
 
     abaContratos.getRange(ultimaLinha + 1, 1, 1, numColumnsContracts).setValues([novaLinha]);

@@ -128,6 +128,19 @@
               </div>
 
               <div class="field">
+                <label class="field__label" for="periodoContratoQtd">Período do contrato <em>(calcula a data final)</em></label>
+                <div class="periodo-contrato">
+                  <input class="field__input" type="number" id="periodoContratoQtd" min="1" step="1" placeholder="Ex: 12" inputmode="numeric"
+                    oninput="calcularDataFinalContrato()">
+                  <select class="field__select" id="periodoContratoUnidade" onchange="calcularDataFinalContrato()">
+                    <option value="dias">dia(s)</option>
+                    <option value="meses" selected>mês(es)</option>
+                    <option value="anos">ano(s)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
                 <label class="field__label" for="dataFinal">Data Final Prevista*</label>
                 <input class="field__input" type="date" id="dataFinal">
               </div>
@@ -170,7 +183,8 @@
 
               <div class="field">
                 <label class="field__label" for="valorContrato">Valor (R$)</label>
-                <input class="field__input" type="text" id="valorContrato" placeholder="0,00" inputmode="numeric" oninput="this.value = aplicarMascaraMoedaEquip(this.value)">
+                <input class="field__input" type="text" id="valorContrato" placeholder="0,00" inputmode="numeric" oninput="this.value = aplicarMascaraMoedaEquip(this.value)" onchange="atualizarValorTotalContrato()">
+                <span class="valor-contrato-calculado" id="valorContratoCalculado"></span>
               </div>
 
               <div class="field">
@@ -262,6 +276,11 @@
             <!-- Cards com os serviços confirmados (pode ter mais de 1) -->
             <div class="equip-list-section">
               <h4 class="sub-section-title">Serviços do Contrato</h4>
+              <label class="servicos-cobranca-opcao">
+                <input type="checkbox" id="cobrarSoMaiorPeriodicidade" onchange="atualizarValorTotalContrato(); renderizarServicos()">
+                Mesmo equipamento com mais de uma periodicidade (ex.: trimestral e anual): cobrar só a de maior valor
+              </label>
+              <div class="servicos-valor-total" id="servicosValorTotal"></div>
               <div id="servicoConfirmadoCard"></div>
             </div>
           </div>

@@ -129,6 +129,7 @@ Itens a executar numa OS: uma linha para cada combinação de equipamento e item
 | T | `contractDataExclusaoCol` | Data de exclusão |
 | U | `contractDataBasePreventivaCol` | Data base do ciclo das preventivas |
 | V | `contractPrazoPreventivaCol` | Prazo de cada preventiva: `fim_mes` (padrão) ou `data_base` |
+| W | `contractCobrancaPeriodicidadeCol` | Valor com várias periodicidades do mesmo equipamento: `soma` (padrão) ou `maior` (só a de maior valor). Coluna nova, criada pela migração ou ao gravar |
 
 ### Tabelas filhas do contrato (0-based, um model por arquivo)
 

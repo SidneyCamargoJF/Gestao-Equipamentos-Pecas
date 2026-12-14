@@ -36,6 +36,7 @@
           dataBaseField.value = dataInicialField.value;
         }
         dataInicialAnterior = dataInicialField.value;
+        calcularDataFinalContrato();
       };
     }
 
@@ -64,6 +65,14 @@
     });
     const valorField = document.getElementById('valorContrato');
     if (valorField) valorField.value = '';
+    const periodoQtdEl = document.getElementById('periodoContratoQtd');
+    if (periodoQtdEl) periodoQtdEl.value = '';
+    const periodoUnEl = document.getElementById('periodoContratoUnidade');
+    if (periodoUnEl) periodoUnEl.value = 'meses';
+    servicosMarcados.clear();
+    valorContratoAuto = '';
+    const cobrancaEl = document.getElementById('cobrarSoMaiorPeriodicidade');
+    if (cobrancaEl) cobrancaEl.checked = false;
     const prazoPrevEl = document.getElementById('prazoPreventiva');
     if (prazoPrevEl) prazoPrevEl.value = 'fim_mes';   // padrão: até o fim do mês
     const valorUnitField = document.getElementById('servicoValorUnitario');
@@ -261,9 +270,12 @@
       if (prazoEl) prazoEl.value = dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes';
       const valorField = document.getElementById('valorContrato');
       if (valorField) valorField.value = formatarValorExibicaoContrato(dados.valor);
+      const cobrancaEdEl = document.getElementById('cobrarSoMaiorPeriodicidade');
+      if (cobrancaEdEl) cobrancaEdEl.checked = dados.cobrancaPeriodicidade === 'maior';
       if (carregamentoEmpresas) await carregamentoEmpresas;
       definirEmpresaContrato(dados.empresa || '');
       atualizarOpacidadeDataEncerramento();
+      deduzirPeriodoContrato();
 
       equipamentos = dados.equipamentos || [];
       produtos = dados.produtos || [];
@@ -294,6 +306,60 @@
       console.error('Erro ao carregar contrato para edição:', error);
       alert('Erro ao carregar contrato para edição.');
     }
+  }
+
+  // PERÍODO DO CONTRATO -> DATA FINAL
+  // Data final = data inicial + período - 1 dia (último dia de vigência):
+  // 01/01/2026 + 12 meses = 31/12/2026. Meses/anos somados no calendário;
+  // dia que não existe no mês final vai para o último dia do mês
+  // (31/01 + 1 mês -> 28/02, menos 1 dia = 27/02).
+  function somarPeriodoData_(iso, qtd, unidade) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    const n = parseInt(qtd, 10);
+    if (!m || !(n > 0)) return '';
+    let ano = Number(m[1]), mes = Number(m[2]) - 1, dia = Number(m[3]);
+    let d;
+    if (unidade === 'dias') {
+      d = new Date(Date.UTC(ano, mes, dia + n));
+    } else {
+      const totalMeses = mes + (unidade === 'anos' ? n * 12 : n);
+      const anoFim = ano + Math.floor(totalMeses / 12);
+      const mesFim = totalMeses % 12;
+      const ultimoDia = new Date(Date.UTC(anoFim, mesFim + 1, 0)).getUTCDate();
+      d = new Date(Date.UTC(anoFim, mesFim, Math.min(dia, ultimoDia)));
+    }
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function calcularDataFinalContrato() {
+    const ini = document.getElementById('dataInicial').value;
+    const qtd = document.getElementById('periodoContratoQtd').value;
+    const un = document.getElementById('periodoContratoUnidade').value;
+    const fim = somarPeriodoData_(ini, qtd, un);
+    if (fim) document.getElementById('dataFinal').value = fim;
+  }
+
+  // Ao abrir um contrato: mostra o período que corresponde às datas
+  // (anos ou meses exatos; senão, em dias). O período não é gravado.
+  function deduzirPeriodoContrato() {
+    const ini = document.getElementById('dataInicial').value;
+    const fim = document.getElementById('dataFinal').value;
+    const qtdEl = document.getElementById('periodoContratoQtd');
+    const unEl = document.getElementById('periodoContratoUnidade');
+    qtdEl.value = '';
+    unEl.value = 'meses';
+    if (!ini || !fim || fim < ini) return;
+    for (let meses = 1; meses <= 240; meses++) {
+      if (somarPeriodoData_(ini, meses, 'meses') === fim) {
+        if (meses % 12 === 0) { qtdEl.value = meses / 12; unEl.value = 'anos'; }
+        else { qtdEl.value = meses; unEl.value = 'meses'; }
+        return;
+      }
+    }
+    const dias = Math.round((Date.parse(fim) - Date.parse(ini)) / 86400000) + 1;
+    qtdEl.value = dias;
+    unEl.value = 'dias';
   }
 
   // Limpa o formulário do checklist (etapa/periodicidade) -- chamado ao
@@ -580,6 +646,8 @@ function executarRemocaoItemContrato() {
 }
 
 function renderizarEquipamentos() {
+  // a quantidade de equipamentos muda o valor de cada serviço
+  renderizarServicos();
   const tbody = document.getElementById('bodyEquipamentos');
   if (equipamentos.length === 0) {
     tbody.innerHTML = '<div class="gtable-row gtable-empty-row" role="row">' +
@@ -861,18 +929,53 @@ function renderizarServicos() {
 
   if (servicos.length === 0) {
     container.innerHTML = '<p class="equip-result-empty">Nenhum serviço especificado ainda.</p>';
+    atualizarValorTotalContrato();
     return;
   }
 
-  container.innerHTML = servicos.map(function (s, i) {
-    return '<div class="equip-result-card">' +
+  const calculo = calcularValorServicosContrato_();
+  atualizarValorTotalContrato(calculo);
+
+  // tira da marcação o que não está mais na lista
+  Array.from(servicosMarcados).forEach(function (s) { if (servicos.indexOf(s) < 0) servicosMarcados.delete(s); });
+  const qtdMarcados = servicosMarcados.size;
+  const todos = qtdMarcados === servicos.length;
+  const desab = qtdMarcados ? '' : ' disabled';
+
+  const barra = '<div class="servicos-massa">' +
+    '<label class="servicos-massa-todos"><input type="checkbox" id="servicosMarcarTodos" data-ignorar-alteracao' + (todos ? ' checked' : '') +
+      ' onchange="marcarTodosServicosContrato(this.checked)"> ' +
+      (qtdMarcados ? qtdMarcados + ' de ' + servicos.length + ' marcado(s)' : 'Marcar todos') + '</label>' +
+    '<label class="servicos-massa-campo">Periodicidade' +
+      '<select class="field__select" id="massaServicoPeriodicidade" data-ignorar-alteracao' + desab + '><option value="">— manter —</option>' +
+      PERIODICIDADES_SERVICO.map(function (p) { return '<option value="' + p + '">' + formatarPeriodicidade(p) + '</option>'; }).join('') +
+      '</select></label>' +
+    '<label class="servicos-massa-campo">Tipo de manutenção' +
+      '<select class="field__select" id="massaServicoTipoManutencao" data-ignorar-alteracao' + desab + '><option value="">— manter —</option>' +
+      TIPOS_MANUTENCAO_SERVICO.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('') +
+      '</select></label>' +
+    '<label class="servicos-massa-campo">Valor unitário (R$)' +
+      '<input class="field__input" type="text" id="massaServicoValor" data-ignorar-alteracao inputmode="numeric" placeholder="— manter —"' + desab +
+      ' oninput="this.value = aplicarMascaraMoedaEquip(this.value)"></label>' +
+    '<div class="servicos-massa-botoes">' +
+      '<button type="button" class="btn-primary" onclick="alterarServicosMarcados()"' + desab + '>Alterar marcados</button>' +
+      '<button type="button" class="btn-secondary" onclick="excluirServicosMarcados()"' + desab + '>Excluir marcados</button>' +
+    '</div>' +
+  '</div>';
+
+  container.innerHTML = barra + servicos.map(function (s, i) {
+    const marcado = servicosMarcados.has(s);
+    return '<div class="equip-result-card' + (marcado ? ' servico-marcado' : '') + '">' +
+      '<input type="checkbox" class="servico-marcar" data-ignorar-alteracao title="Marcar para alterar ou excluir em massa"' + (marcado ? ' checked' : '') +
+        ' onchange="marcarServicoContrato(' + i + ', this.checked)">' +
       '<div class="equip-result-info">' +
         '<span class="equip-result-nome">' + escapeHtml(s.nomeCompleto) + '</span>' +
-        '<span class="equip-result-det">Periodicidade: ' + formatarPeriodicidade(s.periodicidade) + '</span>' +
+        '<span class="equip-result-det">Periodicidade: ' + formatarPeriodicidade(s.periodicidade) + ' · ' + textoValorServico_(calculo.porServico.get(s)) + '</span>' +
       '</div>' +
       '<label class="servico-valor-unit">Valor unitário (R$)' +
         '<input class="field__input" type="text" inputmode="numeric" placeholder="0,00" value="' + escapeHtml(formatarValorExibicaoContrato(s.valorUnitario)) + '"' +
-        ' oninput="this.value = aplicarMascaraMoedaEquip(this.value); servicos[' + i + '].valorUnitario = desmascararValorContrato(this.value)">' +
+        ' oninput="this.value = aplicarMascaraMoedaEquip(this.value); servicos[' + i + '].valorUnitario = desmascararValorContrato(this.value)"' +
+        ' onchange="renderizarServicos()">' +
       '</label>' +
       '<button class="btn-acao btn-excluir-linha" title="Remover serviço" onclick="confirmarRemocaoServicoContrato(' + i + ')">' +
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
@@ -881,6 +984,168 @@ function renderizarServicos() {
       '</button>' +
     '</div>';
   }).join('');
+}
+
+// VALOR DO CONTRATO PELOS SERVIÇOS
+// Cada serviço = valor unitário x nº de equipamentos do contrato com a mesma
+// especificação (categoria = nome, tipo = modelo, capacidade). Com a opção
+// "cobrar só a de maior valor", serviços do mesmo tipo de manutenção e da
+// mesma especificação em periodicidades diferentes (ex.: trimestral e anual)
+// contam uma vez só: o de maior valor. Sem a opção, todos somam.
+// O campo Valor (R$) acompanha o calculado enquanto não for alterado à mão.
+let valorContratoAuto = '';
+
+function normEspec_(v) { return String(v === undefined || v === null ? '' : v).trim().toLowerCase(); }
+
+function calcularValorServicosContrato_() {
+  const soMaior = !!document.getElementById('cobrarSoMaiorPeriodicidade')?.checked;
+  const porServico = new Map();
+  const grupos = {};
+  servicos.forEach(function (s) {
+    const qtd = equipamentos.filter(function (e) {
+      return normEspec_(e.equipamento) === normEspec_(s.categoriaEquip) &&
+        normEspec_(e.modelo) === normEspec_(s.tipoEquip) &&
+        normEspec_(e.capacidade) === normEspec_(s.capacidadeEquip);
+    }).length;
+    const unit = Number(s.valorUnitario) || 0;
+    const item = { qtd: qtd, unit: unit, subtotal: Math.round(unit * qtd * 100) / 100, cobrado: true };
+    porServico.set(s, item);
+    const chave = [s.tipoManutencao, s.categoriaEquip, s.tipoEquip, s.capacidadeEquip].map(normEspec_).join('|');
+    (grupos[chave] = grupos[chave] || []).push(item);
+  });
+  if (soMaior) {
+    Object.keys(grupos).forEach(function (k) {
+      const lista = grupos[k];
+      if (lista.length < 2) return;
+      let maior = lista[0];
+      lista.forEach(function (it) { if (it.subtotal > maior.subtotal) maior = it; });
+      lista.forEach(function (it) { it.cobrado = it === maior; });
+    });
+  }
+  let total = 0;
+  porServico.forEach(function (it) { if (it.cobrado) total += it.subtotal; });
+  return { total: Math.round(total * 100) / 100, porServico: porServico };
+}
+
+function textoValorServico_(it) {
+  if (!it) return '';
+  const txt = it.qtd + ' equip. × R$ ' + formatarValorExibicaoContrato(it.unit) + ' = R$ ' + formatarValorExibicaoContrato(it.subtotal);
+  return it.cobrado ? txt : '<span class="servico-nao-cobrado">' + txt + ' — não cobrado (vale o de maior valor)</span>';
+}
+
+function atualizarValorTotalContrato(calculoPronto) {
+  const calculo = calculoPronto || calcularValorServicosContrato_();
+  const totalTexto = formatarValorExibicaoContrato(calculo.total);
+
+  const resumo = document.getElementById('servicosValorTotal');
+  if (resumo) resumo.textContent = servicos.length ? 'Valor total dos serviços: R$ ' + totalTexto : '';
+
+  const campo = document.getElementById('valorContrato');
+  if (!campo) return;
+  const atual = campo.value.trim();
+  if (calculo.total > 0 && (!atual || atual === valorContratoAuto)) campo.value = totalTexto;
+  if (campo.value.trim() === totalTexto) valorContratoAuto = totalTexto;
+
+  const dica = document.getElementById('valorContratoCalculado');
+  if (dica) {
+    if (!servicos.length) dica.innerHTML = '';
+    else if (campo.value.trim() === totalTexto) dica.textContent = 'Calculado pelos serviços.';
+    else dica.innerHTML = 'Calculado pelos serviços: R$ ' + totalTexto +
+      '<button type="button" onclick="usarValorCalculadoContrato()">usar este valor</button>';
+  }
+}
+
+function usarValorCalculadoContrato() {
+  const calculo = calcularValorServicosContrato_();
+  const campo = document.getElementById('valorContrato');
+  campo.value = formatarValorExibicaoContrato(calculo.total);
+  valorContratoAuto = campo.value;
+  atualizarValorTotalContrato(calculo);
+}
+
+// ALTERAÇÃO / EXCLUSÃO EM MASSA dos serviços marcados (ex.: lançou
+// quinzenal por engano -- marca os serviços e troca para mensal de uma vez).
+// A marcação fica fora do objeto do serviço (não conta como alteração do form).
+const servicosMarcados = new Set();
+const PERIODICIDADES_SERVICO = ['unica', 'quinzenal', 'mensal', 'trimestral', 'semestral', 'anual', 'sob-demanda'];
+const TIPOS_MANUTENCAO_SERVICO = ['Preventiva', 'Corretiva', 'Instalação', 'Limpeza', 'Desinstalação'];
+
+function chaveServicoContrato_(s) {
+  return [s.tipoManutencao, s.categoriaEquip, s.tipoEquip, s.capacidadeEquip, s.periodicidade].join('|');
+}
+
+function nomeServicoContrato_(s) {
+  return [s.tipoManutencao, [s.categoriaEquip, s.tipoEquip, formatarCapacidadeComPonto(s.capacidadeEquip)].filter(Boolean).join(' ')]
+    .filter(Boolean).join(' — ');
+}
+
+function marcarServicoContrato(idx, marcado) {
+  const s = servicos[idx];
+  if (!s) return;
+  if (marcado) servicosMarcados.add(s); else servicosMarcados.delete(s);
+  renderizarServicos();
+}
+
+function marcarTodosServicosContrato(marcado) {
+  servicosMarcados.clear();
+  if (marcado) servicos.forEach(function (s) { servicosMarcados.add(s); });
+  renderizarServicos();
+}
+
+async function alterarServicosMarcados() {
+  const marcados = servicos.filter(function (s) { return servicosMarcados.has(s); });
+  if (!marcados.length) return;
+  const periodicidade = document.getElementById('massaServicoPeriodicidade').value;
+  const tipoManutencao = document.getElementById('massaServicoTipoManutencao').value;
+  const valorTexto = document.getElementById('massaServicoValor').value.trim();
+  if (!periodicidade && !tipoManutencao && !valorTexto) {
+    mostrarMensagem('Escolha o que alterar: periodicidade, tipo de manutenção e/ou valor unitário.', 'aviso');
+    return;
+  }
+  const mudancas = [
+    periodicidade ? 'periodicidade: ' + formatarPeriodicidade(periodicidade) : '',
+    tipoManutencao ? 'tipo de manutenção: ' + tipoManutencao : '',
+    valorTexto ? 'valor unitário: R$ ' + valorTexto : ''
+  ].filter(Boolean).join('; ');
+  const ok = await confirmarModal('Alterar ' + marcados.length + ' serviço(s) marcado(s)? (' + mudancas + ')',
+    { titulo: 'Alterar serviços', confirmar: 'Alterar', cancelar: 'Cancelar' });
+  if (!ok) return;
+
+  const valor = valorTexto ? desmascararValorContrato(valorTexto) : null;
+  marcados.forEach(function (s) {
+    if (periodicidade) s.periodicidade = periodicidade;
+    if (tipoManutencao) s.tipoManutencao = tipoManutencao;
+    if (valor !== null) s.valorUnitario = valor;
+    s.nomeCompleto = nomeServicoContrato_(s);
+  });
+
+  // a alteração pode deixar dois serviços iguais: fica só um
+  const vistos = new Set();
+  let unidos = 0;
+  for (let i = 0; i < servicos.length; i++) {
+    const chave = chaveServicoContrato_(servicos[i]);
+    if (vistos.has(chave)) { servicosMarcados.delete(servicos[i]); servicos.splice(i, 1); i--; unidos++; continue; }
+    vistos.add(chave);
+  }
+
+  renderizarServicos();
+  atualizarChecklistParaServico();
+  mostrarMensagem(marcados.length + ' serviço(s) alterado(s).' +
+    (unidos ? ' ' + unidos + ' ficou(aram) igual(is) a outro serviço e foi(ram) unido(s).' : '') +
+    ' Clique em Salvar para gravar o contrato.', 'sucesso');
+}
+
+async function excluirServicosMarcados() {
+  const qtd = servicos.filter(function (s) { return servicosMarcados.has(s); }).length;
+  if (!qtd) return;
+  const ok = await confirmarModal('Excluir ' + qtd + ' serviço(s) marcado(s) do contrato?',
+    { titulo: 'Excluir serviços', confirmar: 'Excluir', cancelar: 'Cancelar' });
+  if (!ok) return;
+  servicos = servicos.filter(function (s) { return !servicosMarcados.has(s); });
+  servicosMarcados.clear();
+  renderizarServicos();
+  atualizarChecklistParaServico();
+  mostrarMensagem(qtd + ' serviço(s) excluído(s). Clique em Salvar para gravar o contrato.', 'sucesso');
 }
 
 // Mostra/esconde o bloco de checklist conforme tem ou não serviço
@@ -1223,6 +1488,7 @@ async function salvarContrato() {
       telefone: document.getElementById('telefone').value.trim(),
       email: document.getElementById('email').value.trim(),
       valor: desmascararValorContrato(document.getElementById('valorContrato')?.value),
+      cobrancaPeriodicidade: document.getElementById('cobrarSoMaiorPeriodicidade')?.checked ? 'maior' : 'soma',
       gestor: document.getElementById('gestor').value.trim(),
       anexos: anexos,
       equipamentos: equipamentos,

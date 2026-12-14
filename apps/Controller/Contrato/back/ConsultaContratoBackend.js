@@ -227,7 +227,7 @@ function desativarContrato(idInput) {
         const dataAtual = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
         abaContratos.getRange(linhaReal, contractDataAletracaoCol + 1).setValue(dataAtual);
         abaContratos.getRange(linhaReal, contractActiveCol + 1).setValue("N");
-        abaContratos.getRange(linhaReal, 1, 1, numColumnsContracts).setBackground("#F4CCCC");
+        abaContratos.getRange(linhaReal, 1, 1, Math.min(numColumnsContracts, abaContratos.getMaxColumns())).setBackground("#F4CCCC");
         return { sucesso: true, mensagem: "Contrato desativado com sucesso." };
       }
     }
@@ -259,7 +259,7 @@ function reativarContrato(idInput) {
         const dataAtual = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
         abaContratos.getRange(linhaReal, contractDataAletracaoCol + 1).setValue(dataAtual);
         abaContratos.getRange(linhaReal, contractActiveCol + 1).setValue("Y");
-        abaContratos.getRange(linhaReal, 1, 1, numColumnsContracts).setBackground(null);
+        abaContratos.getRange(linhaReal, 1, 1, Math.min(numColumnsContracts, abaContratos.getMaxColumns())).setBackground(null);
         return { sucesso: true, mensagem: "Contrato reativado com sucesso." };
       }
     }

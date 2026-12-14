@@ -1,6 +1,6 @@
 let contractTableName = 'tbl_contratos'
 let firstLineContracts = 3
-let numColumnsContracts = 22
+let numColumnsContracts = 23
 
 let contractIdCol = 0
 let contractNumberCol = 1
@@ -24,6 +24,15 @@ let contractDataAletracaoCol = 18
 let contractDataExclusaoCol = 19
 let contractDataBasePreventivaCol = 20   // U -- início do ciclo das preventivas
 let contractPrazoPreventivaCol = 21      // V -- 'fim_mes' (padrão) | 'data_base': prazo de cada preventiva
+let contractCobrancaPeriodicidadeCol = 22 // W -- 'soma' (padrão) | 'maior': mesmo equipamento com várias periodicidades
+
+// Abas antigas ainda sem a coluna W: cria antes de gravar (a migração também cria)
+function garantirColunasContratos_(aba) {
+  if (!aba) return;
+  if (aba.getMaxColumns() < numColumnsContracts) aba.insertColumnsAfter(aba.getMaxColumns(), numColumnsContracts - aba.getMaxColumns());
+  const cab = aba.getRange(1, contractCobrancaPeriodicidadeCol + 1);
+  if (!String(cab.getValue() || '').trim()) cab.setValue('COBRANCA_PERIODICIDADE');
+}
 
 
 function ReadContracts() {
