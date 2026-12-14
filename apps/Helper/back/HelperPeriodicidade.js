@@ -37,7 +37,8 @@ function lerItemChecklistContrato(linha) {
     periodo: periodoColuna || periodoPrefixo || 'mensal',
     servicoId: linha[contractsChecklistServicoIdCol] || '',
     categoria: String(linha[contractsChecklistCategoriaCol] || '').trim(),
-    tipo: String(linha[contractsChecklistTipoCol] || '').trim()
+    tipo: String(linha[contractsChecklistTipoCol] || '').trim(),
+    observacao: String(linha[contractsChecklistObservacaoCol] || '').trim()
   };
 }
 

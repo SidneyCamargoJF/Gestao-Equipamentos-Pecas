@@ -123,7 +123,7 @@ function buscarContratoParaEdicao(idInput) {
         })
         .map(function (l) {
           const item = lerItemChecklistContrato(l);
-          return { descricao: item.descricao, periodo: item.periodo, categoria: item.categoria, tipo: item.tipo };
+          return { descricao: item.descricao, periodo: item.periodo, categoria: item.categoria, tipo: item.tipo, observacao: item.observacao };
         });
     });
 
@@ -150,6 +150,7 @@ function buscarContratoParaEdicao(idInput) {
       prazoPreventiva: prazoPreventivaContrato_(linha),
       cobrancaPeriodicidade: String(linha[contractCobrancaPeriodicidadeCol] || '').trim() === 'maior' ? 'maior' : 'soma',
       artigoItensIncluidos: String(linha[contractArtigoItensIncluidosCol] || ''),
+      artigoChecklist: String(linha[contractArtigoChecklistCol] || ''),
       equipamentos: equipamentos,
       servicos: servicos,
       produtos: produtos,
@@ -238,6 +239,7 @@ function salvarProdutosContrato_(contratoId, lista) {
 function salvarChecklistContrato_(contratoId, lista) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsChecklistTableName);
   if (!aba) return;
+  garantirColunasChecklistContrato_(aba);
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
 
   excluirAnterioresContrato_(aba, ReadContractsChecklist(), firstLineContractsChecklist,
@@ -263,9 +265,9 @@ function salvarChecklistContrato_(contratoId, lista) {
     // Periodicidade gravada na coluna PERIODICIDADE (G), sem prefixo no texto.
     const periodo = normalizarPeriodicidade(item.periodo) || 'mensal';
     // ordem das colunas: Id, IdContrato, Nome, DataCadastro, DataExclusao, DataAlteracao, Periodicidade,
-    // ContratoServicoId, Categoria, Tipo
+    // ContratoServicoId, Categoria, Tipo, Observacao
     const linha = [pos.novoId, contratoId, String(item.descricao || '').trim(), dataAtual, '', '', periodo, '',
-      String(item.categoria || '').trim(), String(item.tipo || '').trim()];
+      String(item.categoria || '').trim(), String(item.tipo || '').trim(), String(item.observacao || '').trim()];
     aba.getRange(pos.proximaLinha, 1, 1, numColumnsContractsChecklist).setValues([linha]);
   });
 }
@@ -399,6 +401,7 @@ function salvarContratoBackend_ (dados) {
     const idEdicao = dados.id ? Number(dados.id) : null;
     const cobrancaPeriodicidade = dados.cobrancaPeriodicidade === 'maior' ? 'maior' : 'soma';   // W
     const artigoItensIncluidos = String(dados.artigoItensIncluidos || '').trim();                // X
+    const artigoChecklist = String(dados.artigoChecklist || '').trim();                          // Y
 
     // ===== MODO EDIÇÃO =====
     if (idEdicao) {
@@ -436,7 +439,8 @@ function salvarContratoBackend_ (dados) {
         dados.dataBasePreventiva || dados.dataInicial,
         dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes',   // V: prazo da preventiva
         cobrancaPeriodicidade,
-        artigoItensIncluidos
+        artigoItensIncluidos,
+        artigoChecklist
       ];
 
       abaContratos.getRange(linhaReal, 1, 1, numColumnsContracts).setValues([linhaAtualizada]);
@@ -498,7 +502,8 @@ function salvarContratoBackend_ (dados) {
       dados.dataBasePreventiva || dados.dataInicial,
       dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes',   // V: prazo da preventiva
       cobrancaPeriodicidade,
-      artigoItensIncluidos
+      artigoItensIncluidos,
+      artigoChecklist
     ];
 
     abaContratos.getRange(ultimaLinha + 1, 1, 1, numColumnsContracts).setValues([novaLinha]);

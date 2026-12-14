@@ -44,7 +44,8 @@ function esquemaTabelas_() {
     // ----- contratos
     { aba: contractTableName, colunas: ['ID', 'NUMERO', 'NOME', 'DATA_ENCERRAMENTO', 'SEI', 'DATA_FECHAMENTO', 'EMPRESA', 'OBJETO',
       'OBSERVACOES', 'VALOR', 'DATA_INICIAL', 'DATA_FINAL', 'CONTATO_EMPRESA', 'TELEFONE', 'EMAIL', 'GESTOR', 'ATIVO', 'SITUACAO',
-      'DATA_ALTERACAO', 'DATA_EXCLUSAO', 'DATA_BASE_PREVENTIVA', 'PRAZO_PREVENTIVA', 'COBRANCA_PERIODICIDADE', 'ARTIGO_ITENS_INCLUIDOS'] },
+      'DATA_ALTERACAO', 'DATA_EXCLUSAO', 'DATA_BASE_PREVENTIVA', 'PRAZO_PREVENTIVA', 'COBRANCA_PERIODICIDADE', 'ARTIGO_ITENS_INCLUIDOS',
+      'ARTIGO_CHECKLIST'] },
     { aba: contractsEquipamentsTableName, colunas: ['ID', 'CONTRATO_ID', 'EQUIPAMENTO_ID', 'DATA_CADASTRO', 'DATA_EXCLUSAO'] },
     { aba: contractsServicosTableName, colunas: ['ID', 'CONTRATO_ID', 'TIPO_MANUTENCAO', 'CATEGORIA', 'TIPO', 'CAPACIDADE', 'PERIODICIDADE',
       'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO', 'VALOR_UNITARIO'] },
@@ -55,7 +56,7 @@ function esquemaTabelas_() {
         criarAbaSeNaoExistir_(contractsProdutosTableName, ['ID', 'CONTRATO_ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO']);
       } },
     { aba: contractsChecklistTableName, colunas: ['ID', 'CONTRATO_ID', 'DESCRICAO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO',
-      'PERIODICIDADE', 'SERVICO_ID', 'CATEGORIA', 'TIPO'] },
+      'PERIODICIDADE', 'SERVICO_ID', 'CATEGORIA', 'TIPO', 'OBSERVACAO'] },
     { aba: contractsSlaTableName, colunas: ['ID', 'CONTRATO_ID', 'PRIORIDADE', 'PRAZO_ATENDIMENTO_HORAS', 'PRAZO_SOLUCAO_HORAS',
       'HORAS_UTEIS', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'DATA_EXCLUSAO'] },
     { aba: contractsAnexosTableName, colunas: ['ID', 'CONTRATO_ID', 'TIPO', 'NOME_ARQUIVO', 'URL', 'HASH', 'DATA_UPLOAD', 'DATA_EXCLUSAO'] },

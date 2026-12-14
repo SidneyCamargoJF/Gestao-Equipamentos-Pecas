@@ -423,6 +423,11 @@
               <p class="servico-spec-ajuda" id="checklistSemServicoAviso">Especifique um serviço na aba Serviços para habilitar o checklist.</p>
 
               <div id="checklistConteudo" class="checklist-grupo-oculto">
+                <div class="field" style="margin-bottom: 1rem;">
+                  <label class="field__label" for="artigoChecklist">Artigo(s) do contrato referente(s) ao checklist</label>
+                  <input class="field__input" type="text" id="artigoChecklist" placeholder="Ex: Cláusula 7ª / Anexo I, item 3 do Termo de Referência">
+                </div>
+
                 <!-- Um formulário só: categoria + tipos do equipamento (cascata,
                      igual ao serviço), etapa + periodicidades + Adicionar
                      (uma etapa para cada tipo x periodicidade marcados). Os
@@ -462,6 +467,11 @@
                   </div>
                   <button type="button" class="btn-primary btn-servico-outro-add" onclick="adicionarEtapaChecklist()">Adicionar</button>
                 </div>
+                <div class="field">
+                  <label class="field__label" for="checklistObservacao">Observação (opcional)</label>
+                  <input class="field__input" type="text" id="checklistObservacao" placeholder="Observação da etapa (vai para cada item adicionado)"
+                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); adicionarEtapaChecklist(); }">
+                </div>
               </div>
             </div>
 
@@ -476,11 +486,12 @@
                       <th>TIPO</th>
                       <th>DESCRIÇÃO</th>
                       <th>PERÍODO</th>
+                      <th>OBSERVAÇÃO</th>
                       <th>AÇÕES</th>
                     </tr>
                   </thead>
                   <tbody id="bodyChecklist">
-                    <tr class="empty-row"><td colspan="5">Nenhum item vinculado ao contrato.</td></tr>
+                    <tr class="empty-row"><td colspan="6">Nenhum item vinculado ao contrato.</td></tr>
                   </tbody>
                 </table>
               </div>

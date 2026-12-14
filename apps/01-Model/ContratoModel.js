@@ -1,6 +1,6 @@
 let contractTableName = 'tbl_contratos'
 let firstLineContracts = 3
-let numColumnsContracts = 24
+let numColumnsContracts = 25
 
 let contractIdCol = 0
 let contractNumberCol = 1
@@ -26,13 +26,16 @@ let contractDataBasePreventivaCol = 20   // U -- início do ciclo das preventiva
 let contractPrazoPreventivaCol = 21      // V -- 'fim_mes' (padrão) | 'data_base': prazo de cada preventiva
 let contractCobrancaPeriodicidadeCol = 22 // W -- 'soma' (padrão) | 'maior': mesmo equipamento com várias periodicidades
 let contractArtigoItensIncluidosCol = 23  // X -- artigo/cláusula do contrato que lista os itens incluídos
+let contractArtigoChecklistCol = 24       // Y -- artigo(s) do contrato que tratam do checklist (vale para todos os itens)
 
 // Abas antigas ainda sem as colunas W/X: cria antes de gravar (a migração também cria)
 function garantirColunasContratos_(aba) {
   if (!aba) return;
   if (aba.getMaxColumns() < numColumnsContracts) aba.insertColumnsAfter(aba.getMaxColumns(), numColumnsContracts - aba.getMaxColumns());
-  [[contractCobrancaPeriodicidadeCol, 'COBRANCA_PERIODICIDADE'], [contractArtigoItensIncluidosCol, 'ARTIGO_ITENS_INCLUIDOS']].forEach(function (c) {
-    const cab = aba.getRange(1, c[0] + 1);
+  const linhaCab = linhaCabecalhoAba_(aba, numColumnsContracts);   // cabeçalho na linha 2 (padrão)
+  [[contractCobrancaPeriodicidadeCol, 'COBRANCA_PERIODICIDADE'], [contractArtigoItensIncluidosCol, 'ARTIGO_ITENS_INCLUIDOS'],
+    [contractArtigoChecklistCol, 'ARTIGO_CHECKLIST']].forEach(function (c) {
+    const cab = aba.getRange(linhaCab, c[0] + 1);
     if (!String(cab.getValue() || '').trim()) cab.setValue(c[1]);
   });
 }

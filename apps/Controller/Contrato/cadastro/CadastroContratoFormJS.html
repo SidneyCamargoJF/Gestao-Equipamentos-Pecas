@@ -59,7 +59,7 @@
 
     ['numero', 'contrato', 'sei', 'dataFechamento', 'objeto',
       'observacoes', 'dataEncerramento', 'dataInicial', 'dataFinal', 'dataBasePreventiva', 'contatoEmpresa',
-      'telefone', 'email', 'gestor', 'artigoItensIncluidos'].forEach(function (campoId) {
+      'telefone', 'email', 'gestor', 'artigoItensIncluidos', 'artigoChecklist'].forEach(function (campoId) {
       const el = document.getElementById(campoId);
       if (el) el.value = '';
     });
@@ -274,6 +274,8 @@
       if (cobrancaEdEl) cobrancaEdEl.checked = dados.cobrancaPeriodicidade === 'maior';
       const artigoEl = document.getElementById('artigoItensIncluidos');
       if (artigoEl) artigoEl.value = dados.artigoItensIncluidos || '';
+      const artigoChkEl = document.getElementById('artigoChecklist');
+      if (artigoChkEl) artigoChkEl.value = dados.artigoChecklist || '';
       if (carregamentoEmpresas) await carregamentoEmpresas;
       definirEmpresaContrato(dados.empresa || '');
       atualizarOpacidadeDataEncerramento();
@@ -371,6 +373,8 @@
   function limparChecklistUI() {
     const etapa = document.getElementById('checklistEtapa');
     if (etapa) etapa.value = '';
+    const obs = document.getElementById('checklistObservacao');
+    if (obs) obs.value = '';
     document.querySelectorAll('#checklistPeriodoGrupo input[type="checkbox"]').forEach(function (c) { c.checked = c.value === 'mensal'; });
     const categoria = document.getElementById('checklistCategoria');
     if (categoria) categoria.value = '';
@@ -1324,6 +1328,8 @@ function adicionarEtapaChecklist() {
   const input = document.getElementById('checklistEtapa');
   const categoria = document.getElementById('checklistCategoria').value.trim();
   const texto = input ? input.value.trim() : '';
+  const obsEl = document.getElementById('checklistObservacao');
+  const observacao = obsEl ? obsEl.value.trim() : '';
   let tipos = valoresMarcadosServico_('checklistTipoGrupo');
   if (!tipos.length) tipos = [''];   // nada marcado = todos os tipos
   const periodos = valoresMarcadosServico_('checklistPeriodoGrupo');
@@ -1333,7 +1339,7 @@ function adicionarEtapaChecklist() {
   let incluidos = 0, repetidos = 0;
   tipos.forEach(function (tipo) {
     periodos.forEach(function (periodo) {
-      const novo = { descricao: texto, periodo: periodo, categoria: categoria, tipo: tipo };
+      const novo = { descricao: texto, periodo: periodo, categoria: categoria, tipo: tipo, observacao: observacao };
       if (checklist.some(function (c) { return chaveItemChecklist_(c) === chaveItemChecklist_(novo); })) { repetidos++; return; }
       checklist.push(novo);
       incluidos++;
@@ -1348,6 +1354,7 @@ function adicionarEtapaChecklist() {
   renderizarChecklist();
   // categoria e tipo ficam: é comum lançar várias etapas para o mesmo equipamento
   input.value = '';
+  if (obsEl) obsEl.value = '';
   input.focus();
 }
 
@@ -1371,7 +1378,9 @@ function salvarEdicaoInline(idx) {
   const novaCategoria = selCat ? selCat.value : (checklist[idx].categoria || '');
   const novoTipo = selTipo ? selTipo.value : (checklist[idx].tipo || '');
   if (!novaCategoria) { alert('Selecione a categoria do equipamento.'); return; }
-  const novo = { descricao: desc, periodo: novoPeriodo, categoria: novaCategoria, tipo: novoTipo };
+  const obsInline = document.getElementById('inlineEditObs');
+  const novaObs = obsInline ? obsInline.value.trim() : (checklist[idx].observacao || '');
+  const novo = { descricao: desc, periodo: novoPeriodo, categoria: novaCategoria, tipo: novoTipo, observacao: novaObs };
   if (checklist.some(function (c, i) { return i !== idx && chaveItemChecklist_(c) === chaveItemChecklist_(novo); })) {
     alert('Essa etapa já está na lista com essa periodicidade, categoria e tipo.');
     return;
@@ -1430,7 +1439,7 @@ function atualizarTipoChecklistInline() {
 function renderizarChecklist() {
   const tbody = document.getElementById('bodyChecklist');
   if (checklist.length === 0) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Nenhum item vinculado ao contrato.</td></tr>';
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Nenhum item vinculado ao contrato.</td></tr>';
     return;
   }
   tbody.innerHTML = checklist.map((item, i) => {
@@ -1440,6 +1449,7 @@ function renderizarChecklist() {
         '<td>' + selectTipoChecklistInline(item.categoria, item.tipo) + '</td>' +
         '<td><input class="field__input inline-edit-input" type="text" id="inlineEditDesc" value="' + escapeHtml(item.descricao) + '"></td>' +
         '<td>' + selectPeriodoChecklist(item.periodo) + '</td>' +
+        '<td><input class="field__input inline-edit-input" type="text" id="inlineEditObs" placeholder="Opcional" value="' + escapeHtml(item.observacao || '') + '"></td>' +
         '<td class="acao-cell">' +
           '<button class="btn-acao" title="Salvar" style="color:#10b981" onclick="salvarEdicaoInline(' + i + ')">' +
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
@@ -1455,6 +1465,7 @@ function renderizarChecklist() {
       '<td>' + (item.tipo ? escapeHtml(item.tipo) : '<em class="checklist-todos">Todos</em>') + '</td>' +
       '<td>' + escapeHtml(item.descricao) + '</td>' +
       '<td>' + formatarPeriodoChecklist(item.periodo) + '</td>' +
+      '<td>' + escapeHtml(item.observacao || '') + '</td>' +
       '<td class="acao-cell">' +
         '<button class="btn-acao btn-editar-linha" title="Editar" onclick="editarItemChecklist(' + i + ')">' +
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
@@ -1530,6 +1541,7 @@ async function salvarContrato() {
       valor: desmascararValorContrato(document.getElementById('valorContrato')?.value),
       cobrancaPeriodicidade: document.getElementById('cobrarSoMaiorPeriodicidade')?.checked ? 'maior' : 'soma',
       artigoItensIncluidos: (document.getElementById('artigoItensIncluidos')?.value || '').trim(),
+      artigoChecklist: (document.getElementById('artigoChecklist')?.value || '').trim(),
       gestor: document.getElementById('gestor').value.trim(),
       anexos: anexos,
       equipamentos: equipamentos,

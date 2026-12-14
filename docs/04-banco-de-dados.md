@@ -131,6 +131,7 @@ Itens a executar numa OS: uma linha para cada combinação de equipamento e item
 | V | `contractPrazoPreventivaCol` | Prazo de cada preventiva: `fim_mes` (padrão) ou `data_base` |
 | W | `contractCobrancaPeriodicidadeCol` | Valor com várias periodicidades do mesmo equipamento: `soma` (padrão) ou `maior` (só a de maior valor). Coluna nova, criada pela migração ou ao gravar |
 | X | `contractArtigoItensIncluidosCol` | Artigo/cláusula do contrato onde estão os itens incluídos. Coluna nova, criada pela migração ou ao gravar |
+| Y | `contractArtigoChecklistCol` | Artigo(s) do contrato referente(s) ao checklist (um para todos os itens). Coluna nova, criada pela migração ou ao gravar |
 
 ### Tabelas filhas do contrato (0-based, um model por arquivo)
 
@@ -186,6 +187,7 @@ Itens incluídos na contratação (aba "Itens incluídos" do contrato): não pod
 | H | ID do serviço (`tbl_contratos_servicos`) |
 | I | Categoria do equipamento a que o item se aplica (compara com o NOME do equipamento). Vazia = todos os equipamentos do contrato |
 | J | Tipo do equipamento (compara com o MODELO). Vazio = todos os tipos da categoria |
+| K | Observação do item (opcional). Coluna nova, criada pela migração ou ao gravar |
 
 **tbl_contratos_sla** — [ContratoSlaModel.js](../apps/01-Model/ContratoSlaModel.js)
 

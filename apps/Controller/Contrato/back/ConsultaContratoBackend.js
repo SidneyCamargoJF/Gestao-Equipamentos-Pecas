@@ -110,6 +110,7 @@ function buscarDetalhesContrato(idInput) {
       email: String(linha[contractEmailCol] || ''),
       gestor: String(linha[contractGestorCol] || ''),
       artigoItensIncluidos: String(linha[contractArtigoItensIncluidosCol] || ''),
+      artigoChecklist: String(linha[contractArtigoChecklistCol] || ''),
       equipamentos: [],
       servicos: [],
       produtos: [],
@@ -170,7 +171,7 @@ function buscarDetalhesContrato(idInput) {
         .filter(function (l) { return Number(l[contractsChecklistIdContratoCol]) === idBuscado && !l[contractsChecklistDataExclusaoCol]; })
         .map(function (l) {
           const item = lerItemChecklistContrato(l);
-          return { descricao: String(item.descricao || ''), periodo: String(item.periodo || ''), categoria: item.categoria, tipo: item.tipo };
+          return { descricao: String(item.descricao || ''), periodo: String(item.periodo || ''), categoria: item.categoria, tipo: item.tipo, observacao: item.observacao };
         });
     } catch (e) {
       console.error('buscarDetalhesContrato: checklist (contrato ' + idBuscado + '): ' + e.message);

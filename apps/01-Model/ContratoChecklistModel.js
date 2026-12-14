@@ -7,7 +7,7 @@
 
 let contractsChecklistTableName = 'tbl_contratos_Checklist'
 let firstLineContractsChecklist = 3
-let numColumnsContractsChecklist = 10
+let numColumnsContractsChecklist = 11
 
 let contractsChecklistIdCol = 0
 let contractsChecklistIdContratoCol = 1
@@ -22,6 +22,15 @@ let contractsChecklistServicoIdCol = 7       // H
 // TIPO = MODELO, sem diferenciar maiúsculas.
 let contractsChecklistCategoriaCol = 8       // I
 let contractsChecklistTipoCol = 9            // J
+let contractsChecklistObservacaoCol = 10     // K -- observação do item (opcional)
+
+// Planilha criada antes da coluna OBSERVACAO: cria a coluna/cabeçalho antes de gravar.
+function garantirColunasChecklistContrato_(aba) {
+  if (!aba) return;
+  if (aba.getMaxColumns() < numColumnsContractsChecklist) aba.insertColumnsAfter(aba.getMaxColumns(), numColumnsContractsChecklist - aba.getMaxColumns());
+  const cab = aba.getRange(linhaCabecalhoAba_(aba, numColumnsContractsChecklist), contractsChecklistObservacaoCol + 1);
+  if (!String(cab.getValue() || '').trim()) cab.setValue('OBSERVACAO');
+}
 
 function ReadContractsChecklist() {
   const objRows = ReadSheet(contractsChecklistTableName, firstLineContractsChecklist, numColumnsContractsChecklist)

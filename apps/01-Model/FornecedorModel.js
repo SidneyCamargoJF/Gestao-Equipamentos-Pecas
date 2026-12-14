@@ -34,7 +34,7 @@ let supplierContatoCol = 23   // W - nome da pessoa de contato (coluna nova, no 
 function garantirColunasFornecedor_(aba) {
   if (!aba) return;
   if (aba.getMaxColumns() < numColumnsupplier) aba.insertColumnsAfter(aba.getMaxColumns(), numColumnsupplier - aba.getMaxColumns());
-  const cab = aba.getRange(1, supplierContatoCol);
+  const cab = aba.getRange(linhaCabecalhoAba_(aba, numColumnsupplier), supplierContatoCol);
   if (!String(cab.getValue() || '').trim()) cab.setValue('CONTATO');
 }
 
