@@ -197,7 +197,7 @@
 
             <div class="equip-busca-section">
               <h4 class="sub-section-title">Especificação do Serviço</h4>
-              <p class="servico-spec-ajuda">Especifique o serviço deste contrato. Os equipamentos que baterem com essa especificação são adicionados automaticamente na aba Equipamentos.</p>
+              <p class="servico-spec-ajuda">Especifique o serviço deste contrato. Marque uma ou mais periodicidades, capacidades e tipos para lançar os serviços em lote (um para cada combinação existente). Os equipamentos que baterem com a especificação são adicionados automaticamente na aba Equipamentos.</p>
 
               <div class="form-grid-3">
                 <div class="field">
@@ -211,16 +211,18 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label class="field__label" for="servicoPeriodicidade">Periodicidade</label>
-                  <select class="field__select" id="servicoPeriodicidade">
-                    <option value="unica">Única</option>
-                    <option value="quinzenal">Quinzenal</option>
-                    <option value="mensal">Mensal</option>
-                    <option value="trimestral">Trimestral</option>
-                    <option value="semestral">Semestral</option>
-                    <option value="anual" selected>Anual</option>
-                    <option value="sob-demanda">Sob Demanda</option>
-                  </select>
+                  <span class="field__label servico-checks-label">Periodicidade
+                    <button type="button" class="btn-marcar-todos-servico" onclick="alternarTodosServico('servicoPeriodicidadeGrupo')">todas</button>
+                  </span>
+                  <div class="servico-checks" id="servicoPeriodicidadeGrupo">
+                    <label class="servico-check"><input type="checkbox" value="unica"> Única</label>
+                    <label class="servico-check"><input type="checkbox" value="quinzenal"> Quinzenal</label>
+                    <label class="servico-check"><input type="checkbox" value="mensal"> Mensal</label>
+                    <label class="servico-check"><input type="checkbox" value="trimestral"> Trimestral</label>
+                    <label class="servico-check"><input type="checkbox" value="semestral"> Semestral</label>
+                    <label class="servico-check"><input type="checkbox" value="anual" checked> Anual</label>
+                    <label class="servico-check"><input type="checkbox" value="sob-demanda"> Sob Demanda</label>
+                  </div>
                 </div>
                 <div class="field">
                   <label class="field__label" for="servicoValorUnitario">Valor unitário (R$)</label>
@@ -238,16 +240,16 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label class="field__label" for="servicoCapacidadeEquip">Capacidade</label>
-                  <select class="field__select" id="servicoCapacidadeEquip" onchange="atualizarSelectTipoServico()" disabled>
-                    <option value="">Selecione...</option>
-                  </select>
+                  <span class="field__label servico-checks-label">Capacidade
+                    <button type="button" class="btn-marcar-todos-servico" onclick="alternarTodosServico('servicoCapacidadeGrupo')">todas</button>
+                  </span>
+                  <div class="servico-checks" id="servicoCapacidadeGrupo" onchange="atualizarSelectTipoServico()"></div>
                 </div>
                 <div class="field">
-                  <label class="field__label" for="servicoTipoEquip">Tipo</label>
-                  <select class="field__select" id="servicoTipoEquip" disabled>
-                    <option value="">Selecione...</option>
-                  </select>
+                  <span class="field__label servico-checks-label">Tipo
+                    <button type="button" class="btn-marcar-todos-servico" onclick="alternarTodosServico('servicoTipoGrupo')">todos</button>
+                  </span>
+                  <div class="servico-checks" id="servicoTipoGrupo"></div>
                 </div>
               </div>
 

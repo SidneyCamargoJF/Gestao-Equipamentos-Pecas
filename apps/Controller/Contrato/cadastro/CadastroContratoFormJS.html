@@ -610,11 +610,44 @@ async function carregarOpcoesEspecificacaoServico() {
 // Cascata Categoria -> Capacidade -> Tipo, sempre a partir dos equipamentos
 // cadastrados (especificacaoEquipamentoCombinacoes).
 
+// Capacidade, Tipo e Periodicidade são listas de checkbox (lançamento em
+// lote): o serviço é criado para cada combinação marcada que existe.
+function valoresMarcadosServico_(grupoId) {
+  const grupo = document.getElementById(grupoId);
+  if (!grupo) return [];
+  return Array.from(grupo.querySelectorAll('input[type="checkbox"]:checked')).map(function (c) { return c.value; });
+}
+
+// Lista de checkbox; mantém marcados os que continuam na lista.
+function preencherChecksServico_(grupoId, valores, marcados, formatarComoCapacidade, textoVazio) {
+  const grupo = document.getElementById(grupoId);
+  if (!grupo) return;
+  if (!valores || valores.length === 0) {
+    grupo.innerHTML = '<span class="servico-checks-vazio">' + escapeHtml(textoVazio) + '</span>';
+    return;
+  }
+  grupo.innerHTML = valores.map(function (v) {
+    const rotulo = formatarComoCapacidade ? formatarCapacidadeComPonto(v) : v;
+    return '<label class="servico-check"><input type="checkbox" value="' + escapeHtml(v) + '"' +
+      ((marcados || []).indexOf(v) >= 0 ? ' checked' : '') + '> ' + escapeHtml(rotulo) + '</label>';
+  }).join('');
+}
+
+// "todas"/"todos": marca tudo; se já estava tudo marcado, desmarca tudo.
+function alternarTodosServico(grupoId) {
+  const grupo = document.getElementById(grupoId);
+  if (!grupo) return;
+  const checks = Array.from(grupo.querySelectorAll('input[type="checkbox"]'));
+  if (checks.length === 0) return;
+  const marcar = checks.some(function (c) { return !c.checked; });
+  checks.forEach(function (c) { c.checked = marcar; });
+  if (grupoId === 'servicoCapacidadeGrupo') atualizarSelectTipoServico();
+}
+
 // Reage à troca de Categoria: refaz Capacidade (só as que existem para a
 // categoria, em ordem numérica) e, em cadeia, Tipo.
 function atualizarSelectCapacidadeServico() {
   const categoria = document.getElementById('servicoCategoriaEquip').value;
-  const capSelect = document.getElementById('servicoCapacidadeEquip');
 
   const numero = function (v) { const n = Number(String(v).replace(/\D/g, '')); return isNaN(n) ? 0 : n; };
   const capacidades = categoria
@@ -625,31 +658,30 @@ function atualizarSelectCapacidadeServico() {
       )).sort(function (a, b) { return numero(a) - numero(b) || String(a).localeCompare(String(b)); })
     : [];
 
-  preencherSelectEspecificacao('servicoCapacidadeEquip', capacidades, true);
-  capSelect.disabled = !categoria;
+  preencherChecksServico_('servicoCapacidadeGrupo', capacidades, valoresMarcadosServico_('servicoCapacidadeGrupo'), true,
+    categoria ? 'Nenhuma capacidade cadastrada.' : 'Escolha a categoria.');
 
   atualizarSelectTipoServico();
 }
 
 // Reage à troca de Capacidade: refaz Tipo só com os tipos que têm
-// equipamento cadastrado nessa categoria + capacidade.
+// equipamento cadastrado nessa categoria + alguma capacidade marcada.
 function atualizarSelectTipoServico() {
   const categoria = document.getElementById('servicoCategoriaEquip').value;
-  const capacidade = document.getElementById('servicoCapacidadeEquip').value;
-  const tipoSelect = document.getElementById('servicoTipoEquip');
+  const capacidades = valoresMarcadosServico_('servicoCapacidadeGrupo');
 
-  const tipos = (categoria && capacidade)
+  const tipos = (categoria && capacidades.length)
     ? Array.from(new Set(
         especificacaoEquipamentoCombinacoes
-          .filter(function (c) { return c.categoria === categoria && c.capacidade === capacidade; })
+          .filter(function (c) { return c.categoria === categoria && capacidades.indexOf(c.capacidade) >= 0; })
           .map(function (c) { return c.tipo; })
       ))
     : [];
 
-  preencherSelectEspecificacao('servicoTipoEquip', tipos, false);
-  tipoSelect.disabled = !(categoria && capacidade);
-  // um tipo só: já vem escolhido
-  if (tipos.length === 1) tipoSelect.value = tipos[0];
+  // um tipo só: já vem marcado
+  const marcados = tipos.length === 1 ? tipos : valoresMarcadosServico_('servicoTipoGrupo');
+  preencherChecksServico_('servicoTipoGrupo', tipos, marcados, false,
+    categoria ? 'Marque a capacidade.' : 'Escolha a categoria.');
 }
 
 function preencherSelectEspecificacao(selectId, valores, formatarComoCapacidade) {
@@ -673,42 +705,70 @@ function formatarCapacidadeComPonto(valor) {
   return texto.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+// Lançamento em lote: um serviço para cada periodicidade marcada x cada
+// combinação capacidade + tipo marcada que existe nos equipamentos
+// cadastrados (combinação inexistente é ignorada). Os que já estão no
+// contrato são pulados.
 async function confirmarServicoContrato() {
   const tipoManutencao = document.getElementById('servicoTipoManutencao').value;
-  const periodicidade = document.getElementById('servicoPeriodicidade').value;
+  const periodicidades = valoresMarcadosServico_('servicoPeriodicidadeGrupo');
   const categoria = document.getElementById('servicoCategoriaEquip').value.trim();
-  const tipoEquip = document.getElementById('servicoTipoEquip').value.trim();
-  const capacidade = document.getElementById('servicoCapacidadeEquip').value.trim();
+  const capacidades = valoresMarcadosServico_('servicoCapacidadeGrupo');
+  const tipos = valoresMarcadosServico_('servicoTipoGrupo');
   const valorUnitario = desmascararValorContrato(document.getElementById('servicoValorUnitario').value);
 
-  if (!categoria || !tipoEquip || !capacidade) {
-    alert('Selecione categoria, capacidade e tipo do equipamento.');
+  if (!periodicidades.length) {
+    mostrarMensagem('Marque ao menos uma periodicidade.', 'aviso');
+    return;
+  }
+  if (!categoria || !capacidades.length || !tipos.length) {
+    mostrarMensagem('Selecione a categoria e marque ao menos uma capacidade e um tipo do equipamento.', 'aviso');
     return;
   }
 
-  const jaExiste = servicos.some(function (s) {
-    return s.tipoManutencao === tipoManutencao && s.categoriaEquip === categoria &&
-      s.tipoEquip === tipoEquip && s.capacidadeEquip === capacidade && s.periodicidade === periodicidade;
+  const combinacoes = especificacaoEquipamentoCombinacoes.filter(function (c) {
+    return c.categoria === categoria && capacidades.indexOf(c.capacidade) >= 0 && tipos.indexOf(c.tipo) >= 0;
   });
-  if (jaExiste) {
-    alert('Esse serviço já está especificado neste contrato.');
+  if (!combinacoes.length) {
+    mostrarMensagem('Não há equipamento cadastrado com as capacidades e tipos marcados.', 'aviso');
     return;
   }
 
-  servicos.push({
-    tipoManutencao: tipoManutencao,
-    categoriaEquip: categoria,
-    tipoEquip: tipoEquip,
-    capacidadeEquip: capacidade,
-    periodicidade: periodicidade,
-    valorUnitario: valorUnitario,
-    nomeCompleto: tipoManutencao + ' — ' + categoria + ' ' + tipoEquip + ' ' + formatarCapacidadeComPonto(capacidade)
+  let incluidos = 0;
+  let repetidos = 0;
+  combinacoes.forEach(function (c) {
+    periodicidades.forEach(function (periodicidade) {
+      const jaExiste = servicos.some(function (s) {
+        return s.tipoManutencao === tipoManutencao && s.categoriaEquip === categoria &&
+          s.tipoEquip === c.tipo && s.capacidadeEquip === c.capacidade && s.periodicidade === periodicidade;
+      });
+      if (jaExiste) { repetidos++; return; }
+      servicos.push({
+        tipoManutencao: tipoManutencao,
+        categoriaEquip: categoria,
+        tipoEquip: c.tipo,
+        capacidadeEquip: c.capacidade,
+        periodicidade: periodicidade,
+        valorUnitario: valorUnitario,
+        nomeCompleto: tipoManutencao + ' — ' + categoria + ' ' + c.tipo + ' ' + formatarCapacidadeComPonto(c.capacidade)
+      });
+      incluidos++;
+    });
   });
+
+  if (incluidos === 0) {
+    mostrarMensagem(repetidos === 1 ? 'Esse serviço já está especificado neste contrato.'
+      : 'Esses serviços já estão especificados neste contrato.', 'aviso');
+    return;
+  }
 
   renderizarServicos();
   atualizarChecklistParaServico();
 
-  // Não limpa nada -- tipo de manutenção, categoria/tipo/capacidade e
+  const resumoServicos = (incluidos === 1 ? '1 serviço incluído' : incluidos + ' serviços incluídos') +
+    (repetidos ? ' (' + repetidos + ' já estava(m) no contrato)' : '') + '. ';
+
+  // Não limpa nada -- tipo de manutenção, categoria/capacidades/tipos e
   // valor ficam como estavam, de propósito: é comum lançar o mesmo
   // serviço de novo só mudando a periodicidade. Quem quiser especificar
   // outro equipamento troca a categoria manualmente (o resto da cascata
@@ -719,10 +779,12 @@ async function confirmarServicoContrato() {
   let encontrados;
   if (typeof exibirModal === 'function') exibirModal('processando');
   try {
-    encontrados = await runServerFunction('buscarEquipamentosPorEspecificacao', categoria, tipoEquip, capacidade);
+    encontrados = await runServerFunction('buscarEquipamentosPorEspecificacoes', combinacoes.map(function (c) {
+      return { categoria: categoria, tipo: c.tipo, capacidade: c.capacidade };
+    }));
   } catch (error) {
     console.error('Erro ao buscar equipamentos pela especificação do serviço:', error);
-    alert('Serviço especificado, mas houve erro ao buscar os equipamentos automaticamente. Adicione manualmente na aba Equipamentos, se precisar.');
+    mostrarMensagem(resumoServicos + 'Houve erro ao buscar os equipamentos automaticamente. Adicione manualmente na aba Equipamentos, se precisar.', 'aviso');
     return;
   } finally {
     if (typeof fecharModal === 'function') fecharModal('processando');
@@ -751,13 +813,13 @@ async function confirmarServicoContrato() {
     renderizarEquipamentos();
 
     if (adicionados > 0) {
-      mostrarMensagem(adicionados + ' equipamento(s) adicionado(s) automaticamente na aba Equipamentos, com base no serviço especificado.' +
+      mostrarMensagem(resumoServicos + adicionados + ' equipamento(s) adicionado(s) automaticamente na aba Equipamentos, com base no serviço especificado.' +
         (jaVinculados ? ' ' + jaVinculados + ' já estava(m) no contrato.' : ''), 'sucesso');
     } else if (jaVinculados > 0) {
-      mostrarMensagem('Serviço incluído. ' + (jaVinculados === 1 ? 'O equipamento' : 'Os ' + jaVinculados + ' equipamentos') +
+      mostrarMensagem(resumoServicos + (jaVinculados === 1 ? 'O equipamento' : 'Os ' + jaVinculados + ' equipamentos') +
         ' com essa especificação já ' + (jaVinculados === 1 ? 'está' : 'estão') + ' na aba Equipamentos do contrato.', 'sucesso');
     } else {
-      mostrarMensagem('Serviço incluído, mas não há equipamento cadastrado com essa especificação. Você pode adicionar manualmente na aba Equipamentos.', 'aviso');
+      mostrarMensagem(resumoServicos + 'Não há equipamento cadastrado com essa especificação. Você pode adicionar manualmente na aba Equipamentos.', 'aviso');
     }
   }
 }
@@ -769,11 +831,14 @@ function limparEspecificacaoServico() {
   const tipoManutencaoEl = document.getElementById('servicoTipoManutencao');
   if (tipoManutencaoEl) tipoManutencaoEl.selectedIndex = 0;
 
-  const periodicidadeEl = document.getElementById('servicoPeriodicidade');
-  if (periodicidadeEl) periodicidadeEl.value = 'anual';
+  // periodicidade volta para só "Anual" marcada
+  document.querySelectorAll('#servicoPeriodicidadeGrupo input[type="checkbox"]').forEach(function (c) {
+    c.checked = c.value === 'anual';
+  });
 
   document.getElementById('servicoValorUnitario').value = '';
   document.getElementById('servicoCategoriaEquip').value = '';
+  document.getElementById('servicoCapacidadeGrupo').innerHTML = '';
   atualizarSelectCapacidadeServico();
 }
 

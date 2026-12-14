@@ -54,18 +54,27 @@ function buscarEquipamentosPorNome(nome) {
 }
 
 function buscarEquipamentosPorEspecificacao(categoria, tipo, capacidade) {
-  const categoriaBuscada = String(categoria || '').trim().toLowerCase();
-  const tipoBuscado = String(tipo || '').trim().toLowerCase();
-  const capacidadeBuscada = String(capacidade || '').trim().toLowerCase();
-  if (!categoriaBuscada || !tipoBuscado || !capacidadeBuscada) return [];
+  return buscarEquipamentosPorEspecificacoes([{ categoria: categoria, tipo: tipo, capacidade: capacidade }]);
+}
+
+/**
+ * Vários serviços de uma vez (lançamento em lote no Cadastro de Contrato):
+ * lista de { categoria, tipo, capacidade }; lê a planilha uma vez só.
+ * Mesma regra: NOME = categoria, MODELO = tipo, CAPACIDADE = capacidade,
+ * sem diferenciar maiúsculas. Especificação incompleta é ignorada.
+ */
+function buscarEquipamentosPorEspecificacoes(especificacoes) {
+  const chave = (cat, tipo, cap) => [cat, tipo, cap].map(v => String(v || '').trim().toLowerCase()).join('||');
+  const chaves = new Set();
+  (especificacoes || []).forEach(function (s) {
+    if (!s || !String(s.categoria || '').trim() || !String(s.tipo || '').trim() || !String(s.capacidade || '').trim()) return;
+    chaves.add(chave(s.categoria, s.tipo, s.capacidade));
+  });
+  if (chaves.size === 0) return [];
 
   const dados = ReadEquipments();
   return dados
-    .filter(e =>
-      String(e[1] || '').trim().toLowerCase() === categoriaBuscada &&
-      String(e[4] || '').trim().toLowerCase() === tipoBuscado &&
-      String(e[3] || '').trim().toLowerCase() === capacidadeBuscada
-    )
+    .filter(e => chaves.has(chave(e[1], e[4], e[3])))
     .map(encontrado => ({
       id: encontrado[0] || '',
       nome: encontrado[1] || '',
