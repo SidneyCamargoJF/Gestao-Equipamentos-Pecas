@@ -369,7 +369,8 @@ function montarDetalheContratoHtml(c, situacao) {
             Patrimônio: ${escapeHtml(e.patrimonio)} · Local: ${escapeHtml(e.localizacao)}
         </li>`);
 
-    const produtosHtml = lista(c.produtos, 'Nenhum item incluído.', p => `<li>${escapeHtml(p.nome)}</li>`);
+    const produtosHtml = (c.artigoItensIncluidos ? `<p><strong>Artigo / cláusula:</strong> ${escapeHtml(c.artigoItensIncluidos)}</p>` : '') +
+      lista(c.produtos, 'Nenhum item incluído.', p => `<li>${escapeHtml(p.nome)}</li>`);
 
     // Antes só mostrava Mensal/Anual -- itens com as outras periodicidades
     // (bimestral/trimestral/quadrimestral/semestral) existiam na planilha

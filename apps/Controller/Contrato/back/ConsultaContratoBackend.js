@@ -109,6 +109,7 @@ function buscarDetalhesContrato(idInput) {
       telefone: String(linha[contractTelefoneCol] || ''),
       email: String(linha[contractEmailCol] || ''),
       gestor: String(linha[contractGestorCol] || ''),
+      artigoItensIncluidos: String(linha[contractArtigoItensIncluidosCol] || ''),
       equipamentos: [],
       servicos: [],
       produtos: [],

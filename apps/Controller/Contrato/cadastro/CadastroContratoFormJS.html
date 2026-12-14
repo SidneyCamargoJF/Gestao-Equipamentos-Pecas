@@ -59,7 +59,7 @@
 
     ['numero', 'contrato', 'sei', 'dataFechamento', 'objeto',
       'observacoes', 'dataEncerramento', 'dataInicial', 'dataFinal', 'dataBasePreventiva', 'contatoEmpresa',
-      'telefone', 'email', 'gestor'].forEach(function (campoId) {
+      'telefone', 'email', 'gestor', 'artigoItensIncluidos'].forEach(function (campoId) {
       const el = document.getElementById(campoId);
       if (el) el.value = '';
     });
@@ -272,6 +272,8 @@
       if (valorField) valorField.value = formatarValorExibicaoContrato(dados.valor);
       const cobrancaEdEl = document.getElementById('cobrarSoMaiorPeriodicidade');
       if (cobrancaEdEl) cobrancaEdEl.checked = dados.cobrancaPeriodicidade === 'maior';
+      const artigoEl = document.getElementById('artigoItensIncluidos');
+      if (artigoEl) artigoEl.value = dados.artigoItensIncluidos || '';
       if (carregamentoEmpresas) await carregamentoEmpresas;
       definirEmpresaContrato(dados.empresa || '');
       atualizarOpacidadeDataEncerramento();
@@ -1493,6 +1495,7 @@ async function salvarContrato() {
       email: document.getElementById('email').value.trim(),
       valor: desmascararValorContrato(document.getElementById('valorContrato')?.value),
       cobrancaPeriodicidade: document.getElementById('cobrarSoMaiorPeriodicidade')?.checked ? 'maior' : 'soma',
+      artigoItensIncluidos: (document.getElementById('artigoItensIncluidos')?.value || '').trim(),
       gestor: document.getElementById('gestor').value.trim(),
       anexos: anexos,
       equipamentos: equipamentos,

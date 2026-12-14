@@ -149,6 +149,7 @@ function buscarContratoParaEdicao(idInput) {
       dataBasePreventiva: converterParaInputDate(linha[contractDataBasePreventivaCol]),
       prazoPreventiva: prazoPreventivaContrato_(linha),
       cobrancaPeriodicidade: String(linha[contractCobrancaPeriodicidadeCol] || '').trim() === 'maior' ? 'maior' : 'soma',
+      artigoItensIncluidos: String(linha[contractArtigoItensIncluidosCol] || ''),
       equipamentos: equipamentos,
       servicos: servicos,
       produtos: produtos,
@@ -397,6 +398,7 @@ function salvarContratoBackend_ (dados) {
     const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
     const idEdicao = dados.id ? Number(dados.id) : null;
     const cobrancaPeriodicidade = dados.cobrancaPeriodicidade === 'maior' ? 'maior' : 'soma';   // W
+    const artigoItensIncluidos = String(dados.artigoItensIncluidos || '').trim();                // X
 
     // ===== MODO EDIÇÃO =====
     if (idEdicao) {
@@ -433,7 +435,8 @@ function salvarContratoBackend_ (dados) {
         linhaAtual[contractDataExclusaoCol],
         dados.dataBasePreventiva || dados.dataInicial,
         dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes',   // V: prazo da preventiva
-        cobrancaPeriodicidade
+        cobrancaPeriodicidade,
+        artigoItensIncluidos
       ];
 
       abaContratos.getRange(linhaReal, 1, 1, numColumnsContracts).setValues([linhaAtualizada]);
@@ -494,7 +497,8 @@ function salvarContratoBackend_ (dados) {
       '',
       dados.dataBasePreventiva || dados.dataInicial,
       dados.prazoPreventiva === 'data_base' ? 'data_base' : 'fim_mes',   // V: prazo da preventiva
-      cobrancaPeriodicidade
+      cobrancaPeriodicidade,
+      artigoItensIncluidos
     ];
 
     abaContratos.getRange(ultimaLinha + 1, 1, 1, numColumnsContracts).setValues([novaLinha]);
