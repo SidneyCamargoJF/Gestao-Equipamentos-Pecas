@@ -89,7 +89,7 @@
           <button class="tab-btn active" data-tab="complementares">📋 Complementares</button>
           <button class="tab-btn" data-tab="servicos">🛠️ Serviços</button>
           <button class="tab-btn" data-tab="equipamentos">🔧 Equipamentos</button>
-          <button class="tab-btn" data-tab="produtos">📦 Produtos</button>
+          <button class="tab-btn" data-tab="produtos">📦 Itens incluídos</button>
           <button class="tab-btn" data-tab="checklist-preventiva">✅ Checklist</button>
           <button class="tab-btn" data-tab="sla">⏱️ SLA</button>
         </div>
@@ -372,12 +372,13 @@
 
             <!-- PARTE SUPERIOR: Adicionar produto (texto livre) -->
             <div class="equip-busca-section">
-              <h4 class="sub-section-title">Produtos</h4>
+              <h4 class="sub-section-title">Itens incluídos</h4>
+              <p class="servico-spec-ajuda">Produtos, peças e materiais que fazem parte da contratação deste contrato. Estes itens <strong>não poderão ser cobrados</strong> à parte pela empresa, pois já estão incluídos no contrato.</p>
 
               <div class="servico-outro-linha">
                 <div class="field">
-                  <label class="field__label" for="produtoTexto">Produto</label>
-                  <input class="field__input" type="text" id="produtoTexto" placeholder="Digite o nome do produto e clique em Adicionar...">
+                  <label class="field__label" for="produtoTexto">Item</label>
+                  <input class="field__input" type="text" id="produtoTexto" placeholder="Digite o nome do item e clique em Adicionar...">
                 </div>
                 <button type="button" class="btn-primary btn-servico-outro-add" onclick="adicionarProdutoContrato()">Adicionar</button>
               </div>
@@ -385,17 +386,17 @@
 
             <!-- PARTE INFERIOR: Tabela de Produtos do Contrato -->
             <div class="equip-list-section">
-              <h4 class="sub-section-title">Produtos Vinculados ao Contrato</h4>
+              <h4 class="sub-section-title">Itens incluídos no contrato (não cobráveis à parte)</h4>
               <div class="crud-table-wrapper">
                 <table class="crud-table" id="tabelaProdutos">
                   <thead>
                     <tr>
-                      <th>PRODUTO</th>
+                      <th>ITEM</th>
                       <th>AÇÕES</th>
                     </tr>
                   </thead>
                   <tbody id="bodyProdutos">
-                    <tr class="empty-row"><td colspan="2">Nenhum produto vinculado ao contrato.</td></tr>
+                    <tr class="empty-row"><td colspan="2">Nenhum item incluído no contrato.</td></tr>
                   </tbody>
                 </table>
               </div>

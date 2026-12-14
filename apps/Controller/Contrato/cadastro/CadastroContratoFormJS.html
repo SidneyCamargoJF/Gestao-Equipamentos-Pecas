@@ -1188,9 +1188,9 @@ function formatarPeriodicidade(p) {
 function adicionarProdutoContrato() {
   const input = document.getElementById('produtoTexto');
   const nome = input.value.trim();
-  if (!nome) { alert('Escreva o nome do produto antes de adicionar.'); return; }
+  if (!nome) { alert('Escreva o nome do item antes de adicionar.'); return; }
   if (produtos.some(function (p) { return p.nome.toLowerCase() === nome.toLowerCase(); })) {
-    alert('Esse produto já está na lista.');
+    alert('Esse item já está na lista.');
     return;
   }
   produtos.push({ nome: nome });
@@ -1212,7 +1212,7 @@ function cancelarEdicaoProduto() {
 
 function salvarEdicaoProdutoInline(idx) {
   const nome = document.getElementById('inlineEditProduto').value.trim();
-  if (!nome) { alert('Informe o nome do produto.'); return; }
+  if (!nome) { alert('Informe o nome do item.'); return; }
   produtos[idx] = { nome: nome };
   produtoEditIdx = -1;
   renderizarProdutos();
@@ -1222,7 +1222,7 @@ function renderizarProdutos() {
   const tbody = document.getElementById('bodyProdutos');
   if (produtos.length === 0) {
     produtoEditIdx = -1;
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="2">Nenhum produto vinculado ao contrato.</td></tr>';
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="2">Nenhum item incluído no contrato.</td></tr>';
     return;
   }
   tbody.innerHTML = produtos.map((p, i) => {

@@ -159,7 +159,9 @@ Itens a executar numa OS: uma linha para cada combinação de equipamento e item
 | J | Data de alteração |
 | K | Valor unitário (R$) por equipamento atendido. Usado no relatório de manutenção das preventivas |
 
-**tbl_contratos_produtos** — [ContratoProdutosModel.js](../apps/01-Model/ContratoProdutosModel.js)
+**tbl_contratos_itens_incluidos** (antiga tbl_contratos_produtos) — [ContratoProdutosModel.js](../apps/01-Model/ContratoProdutosModel.js)
+
+Itens incluídos na contratação (aba "Itens incluídos" do contrato): não podem ser cobrados à parte. A aba antiga é renomeada sozinha na primeira leitura/gravação ou pela migração; os dados não mudam.
 
 | Col | Conteúdo |
 |---|---|
@@ -509,7 +511,7 @@ Um registro por e-mail enviado pelo sistema; o mais recente do chamado é o que 
 ```
 tbl_fornecedor ◄─(nome)── tbl_contratos ──┬─< tbl_contratos_equipamentos >── tbl_equipamentos
        ▲                       ▲          ├─< tbl_contratos_servicos ──< tbl_contratos_Checklist
-       │                       │          ├─< tbl_contratos_produtos
+       │                       │          ├─< tbl_contratos_itens_incluidos
        │                       │          ├─< tbl_contratos_sla
        │                       │          └─< tbl_contratos_anexos
        │ FORNECEDOR_ID         │ CONTRATO_ID

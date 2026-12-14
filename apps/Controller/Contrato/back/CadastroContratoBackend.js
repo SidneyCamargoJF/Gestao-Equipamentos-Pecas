@@ -219,6 +219,7 @@ function salvarServicosContrato_(contratoId, lista) {
 }
 
 function salvarProdutosContrato_(contratoId, lista) {
+  garantirNomeAbaItensIncluidos_();
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsProdutosTableName);
   if (!aba) return;
   const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');

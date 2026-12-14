@@ -48,7 +48,12 @@ function esquemaTabelas_() {
     { aba: contractsEquipamentsTableName, colunas: ['ID', 'CONTRATO_ID', 'EQUIPAMENTO_ID', 'DATA_CADASTRO', 'DATA_EXCLUSAO'] },
     { aba: contractsServicosTableName, colunas: ['ID', 'CONTRATO_ID', 'TIPO_MANUTENCAO', 'CATEGORIA', 'TIPO', 'CAPACIDADE', 'PERIODICIDADE',
       'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO', 'VALOR_UNITARIO'] },
-    { aba: contractsProdutosTableName, colunas: ['ID', 'CONTRATO_ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO'] },
+    // itens incluídos (antiga tbl_contratos_produtos): renomeia a aba antiga em vez de criar outra
+    { aba: contractsProdutosTableName, colunas: ['ID', 'CONTRATO_ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO'],
+      criar: function () {
+        garantirNomeAbaItensIncluidos_();
+        criarAbaSeNaoExistir_(contractsProdutosTableName, ['ID', 'CONTRATO_ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO']);
+      } },
     { aba: contractsChecklistTableName, colunas: ['ID', 'CONTRATO_ID', 'DESCRICAO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO',
       'PERIODICIDADE', 'SERVICO_ID', 'CATEGORIA', 'TIPO'] },
     { aba: contractsSlaTableName, colunas: ['ID', 'CONTRATO_ID', 'PRIORIDADE', 'PRAZO_ATENDIMENTO_HORAS', 'PRAZO_SOLUCAO_HORAS',

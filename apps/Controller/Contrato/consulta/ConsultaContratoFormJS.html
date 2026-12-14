@@ -369,7 +369,7 @@ function montarDetalheContratoHtml(c, situacao) {
             Patrimônio: ${escapeHtml(e.patrimonio)} · Local: ${escapeHtml(e.localizacao)}
         </li>`);
 
-    const produtosHtml = lista(c.produtos, 'Nenhum produto vinculado.', p => `<li>${escapeHtml(p.nome)}</li>`);
+    const produtosHtml = lista(c.produtos, 'Nenhum item incluído.', p => `<li>${escapeHtml(p.nome)}</li>`);
 
     // Antes só mostrava Mensal/Anual -- itens com as outras periodicidades
     // (bimestral/trimestral/quadrimestral/semestral) existiam na planilha
@@ -415,14 +415,14 @@ function montarDetalheContratoHtml(c, situacao) {
             '<button type="button" class="dock-detalhe-btn" data-secao="complementares" onclick="trocarSecaoDetalheContrato(\'complementares\')">Complementares</button>' +
             '<button type="button" class="dock-detalhe-btn" data-secao="servicos" onclick="trocarSecaoDetalheContrato(\'servicos\')">Serviços</button>' +
             '<button type="button" class="dock-detalhe-btn" data-secao="equipamentos" onclick="trocarSecaoDetalheContrato(\'equipamentos\')">Equipamentos</button>' +
-            '<button type="button" class="dock-detalhe-btn" data-secao="produtos" onclick="trocarSecaoDetalheContrato(\'produtos\')">Produtos</button>' +
+            '<button type="button" class="dock-detalhe-btn" data-secao="produtos" onclick="trocarSecaoDetalheContrato(\'produtos\')">Itens incluídos</button>' +
             '<button type="button" class="dock-detalhe-btn" data-secao="checklist" onclick="trocarSecaoDetalheContrato(\'checklist\')">Checklist</button>' +
             '<button type="button" class="dock-detalhe-btn" data-secao="sla" onclick="trocarSecaoDetalheContrato(\'sla\')">SLA</button>' +
         '</div>' +
         `<div id="detalheSecao-complementares">${secao('Complementares', complementaresHtml)}</div>` +
         `<div id="detalheSecao-servicos">${secao('Serviço do Contrato', servicosHtml)}</div>` +
         `<div id="detalheSecao-equipamentos">${secao('Equipamentos Vinculados', equipamentosHtml)}</div>` +
-        `<div id="detalheSecao-produtos">${secao('Produtos Vinculados', produtosHtml)}</div>` +
+        `<div id="detalheSecao-produtos">${secao('Itens incluídos (não cobráveis à parte)', produtosHtml)}</div>` +
         `<div id="detalheSecao-checklist">${secao('Checklist', checklistHtml)}</div>` +
         `<div id="detalheSecao-sla">${secao('SLA', slaHtml)}</div>`
     );
