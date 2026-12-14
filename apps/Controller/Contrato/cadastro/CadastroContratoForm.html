@@ -423,8 +423,9 @@
               <p class="servico-spec-ajuda" id="checklistSemServicoAviso">Especifique um serviço na aba Serviços para habilitar o checklist.</p>
 
               <div id="checklistConteudo" class="checklist-grupo-oculto">
-                <!-- Um formulário só: categoria + tipo do equipamento (cascata,
-                     igual ao serviço), etapa + periodicidade + Adicionar. Os
+                <!-- Um formulário só: categoria + tipos do equipamento (cascata,
+                     igual ao serviço), etapa + periodicidades + Adicionar
+                     (uma etapa para cada tipo x periodicidade marcados). Os
                      itens incluídos aparecem na lista logo abaixo (tabela). -->
                 <div class="servico-outro-linha checklist-form-linha">
                   <div class="field">
@@ -434,10 +435,10 @@
                     </select>
                   </div>
                   <div class="field">
-                    <label class="field__label" for="checklistTipo">Tipo</label>
-                    <select class="field__select" id="checklistTipo" disabled>
-                      <option value="">Todos os tipos</option>
-                    </select>
+                    <span class="field__label servico-checks-label">Tipo
+                      <button type="button" class="btn-marcar-todos-servico" onclick="alternarTiposChecklist()">todos</button>
+                    </span>
+                    <div class="servico-checks" id="checklistTipoGrupo" onchange="tipoChecklistMarcado(event)"></div>
                   </div>
                 </div>
                 <div class="servico-outro-linha checklist-form-linha">
@@ -447,15 +448,17 @@
                       onkeydown="if (event.key === 'Enter') { event.preventDefault(); adicionarEtapaChecklist(); }">
                   </div>
                   <div class="field checklist-form-periodo">
-                    <label class="field__label" for="checklistPeriodo">Periodicidade</label>
-                    <select class="field__select" id="checklistPeriodo">
-                      <option value="mensal" selected>Mensal</option>
-                      <option value="bimestral">Bimestral</option>
-                      <option value="trimestral">Trimestral</option>
-                      <option value="quadrimestral">Quadrimestral</option>
-                      <option value="semestral">Semestral</option>
-                      <option value="anual">Anual</option>
-                    </select>
+                    <span class="field__label servico-checks-label">Periodicidade
+                      <button type="button" class="btn-marcar-todos-servico" onclick="alternarTodosServico('checklistPeriodoGrupo')">todas</button>
+                    </span>
+                    <div class="servico-checks" id="checklistPeriodoGrupo">
+                      <label class="servico-check"><input type="checkbox" value="mensal" checked> Mensal</label>
+                      <label class="servico-check"><input type="checkbox" value="bimestral"> Bimestral</label>
+                      <label class="servico-check"><input type="checkbox" value="trimestral"> Trimestral</label>
+                      <label class="servico-check"><input type="checkbox" value="quadrimestral"> Quadrimestral</label>
+                      <label class="servico-check"><input type="checkbox" value="semestral"> Semestral</label>
+                      <label class="servico-check"><input type="checkbox" value="anual"> Anual</label>
+                    </div>
                   </div>
                   <button type="button" class="btn-primary btn-servico-outro-add" onclick="adicionarEtapaChecklist()">Adicionar</button>
                 </div>

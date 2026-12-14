@@ -370,12 +370,13 @@
   // array checklist, redesenhado por renderizarChecklist().
   function limparChecklistUI() {
     const etapa = document.getElementById('checklistEtapa');
-    const periodo = document.getElementById('checklistPeriodo');
     if (etapa) etapa.value = '';
-    if (periodo) periodo.value = 'mensal';
+    document.querySelectorAll('#checklistPeriodoGrupo input[type="checkbox"]').forEach(function (c) { c.checked = c.value === 'mensal'; });
     const categoria = document.getElementById('checklistCategoria');
     if (categoria) categoria.value = '';
-    if (typeof atualizarSelectTipoChecklist === 'function' && document.getElementById('checklistTipo')) atualizarSelectTipoChecklist();
+    const grupoTipo = document.getElementById('checklistTipoGrupo');
+    if (grupoTipo) grupoTipo.innerHTML = '';
+    if (typeof atualizarSelectTipoChecklist === 'function' && grupoTipo) atualizarSelectTipoChecklist();
   }
 
   // Campo "Data Encerramento" fica opaco por padrão
@@ -1284,33 +1285,66 @@ function tiposDaCategoriaChecklist_(categoria) {
     .map(function (c) { return c.tipo; }))) : [];
 }
 
+// Tipo do checklist: lista de checkbox. A primeira opção, "Todos os tipos"
+// (valor vazio), vale para a categoria inteira e não combina com as outras.
 function atualizarSelectTipoChecklist() {
   const categoria = document.getElementById('checklistCategoria').value;
-  const sel = document.getElementById('checklistTipo');
-  const atual = sel.value;
+  const grupo = document.getElementById('checklistTipoGrupo');
+  if (!grupo) return;
+  if (!categoria) { grupo.innerHTML = '<span class="servico-checks-vazio">Escolha a categoria.</span>'; return; }
+  const marcados = valoresMarcadosServico_('checklistTipoGrupo');
   const tipos = tiposDaCategoriaChecklist_(categoria);
-  sel.innerHTML = '<option value="">Todos os tipos</option>' + tipos.map(function (v) {
-    return '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>';
-  }).join('');
-  if (tipos.indexOf(atual) !== -1) sel.value = atual;
-  sel.disabled = !categoria;
+  const algumTipo = marcados.some(function (v) { return v && tipos.indexOf(v) !== -1; });
+  grupo.innerHTML = '<label class="servico-check"><input type="checkbox" value=""' + (algumTipo ? '' : ' checked') + '> <em>Todos os tipos</em></label>' +
+    tipos.map(function (v) {
+      return '<label class="servico-check"><input type="checkbox" value="' + escapeHtml(v) + '"' +
+        (marcados.indexOf(v) !== -1 ? ' checked' : '') + '> ' + escapeHtml(v) + '</label>';
+    }).join('');
+}
+
+function tipoChecklistMarcado(evento) {
+  const alvo = evento && evento.target;
+  if (!alvo || alvo.type !== 'checkbox' || !alvo.checked) return;
+  const checks = document.querySelectorAll('#checklistTipoGrupo input[type="checkbox"]');
+  checks.forEach(function (c) {
+    if (alvo.value === '' ? c.value !== '' : c.value === '') c.checked = false;
+  });
+}
+
+// "todos": marca todos os tipos (um a um); se já estavam, volta para "Todos os tipos"
+function alternarTiposChecklist() {
+  const checks = Array.from(document.querySelectorAll('#checklistTipoGrupo input[type="checkbox"]'));
+  const tipos = checks.filter(function (c) { return c.value !== ''; });
+  if (!tipos.length) return;
+  const marcar = tipos.some(function (c) { return !c.checked; });
+  checks.forEach(function (c) { c.checked = c.value === '' ? !marcar : marcar; });
 }
 
 function adicionarEtapaChecklist() {
   const input = document.getElementById('checklistEtapa');
-  const sel = document.getElementById('checklistPeriodo');
   const categoria = document.getElementById('checklistCategoria').value.trim();
-  const tipo = document.getElementById('checklistTipo').value.trim();
   const texto = input ? input.value.trim() : '';
-  const periodo = (sel && sel.value) ? sel.value : 'mensal';
+  let tipos = valoresMarcadosServico_('checklistTipoGrupo');
+  if (!tipos.length) tipos = [''];   // nada marcado = todos os tipos
+  const periodos = valoresMarcadosServico_('checklistPeriodoGrupo');
   if (!categoria) { alert('Selecione a categoria do equipamento.'); return; }
   if (!texto) { alert('Escreva a etapa antes de adicionar.'); return; }
-  const novo = { descricao: texto, periodo: periodo, categoria: categoria, tipo: tipo };
-  if (checklist.some(function (c) { return chaveItemChecklist_(c) === chaveItemChecklist_(novo); })) {
-    alert('Essa etapa já está na lista com essa periodicidade, categoria e tipo.');
+  if (!periodos.length) { alert('Marque ao menos uma periodicidade.'); return; }
+  let incluidos = 0, repetidos = 0;
+  tipos.forEach(function (tipo) {
+    periodos.forEach(function (periodo) {
+      const novo = { descricao: texto, periodo: periodo, categoria: categoria, tipo: tipo };
+      if (checklist.some(function (c) { return chaveItemChecklist_(c) === chaveItemChecklist_(novo); })) { repetidos++; return; }
+      checklist.push(novo);
+      incluidos++;
+    });
+  });
+  if (!incluidos) {
+    alert(repetidos === 1 ? 'Essa etapa já está na lista com essa periodicidade, categoria e tipo.'
+      : 'Essa etapa já está na lista com essas periodicidades, categoria e tipos.');
     return;
   }
-  checklist.push(novo);
+  if (repetidos) mostrarMensagem(incluidos + ' item(ns) incluído(s); ' + repetidos + ' já estava(m) na lista.', 'aviso');
   renderizarChecklist();
   // categoria e tipo ficam: é comum lançar várias etapas para o mesmo equipamento
   input.value = '';
