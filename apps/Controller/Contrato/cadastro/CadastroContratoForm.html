@@ -544,6 +544,64 @@
                 </table>
               </div>
             </div>
+
+            <!-- Prazos descritos do contrato (tbl_contratos_prazos). Um prazo
+                 com "Usar no chamado como" atendimento/solução substitui a
+                 tabela acima para os chamados do tipo escolhido. -->
+            <div class="equip-busca-section prazos-contrato-secao">
+              <h4 class="sub-section-title">Prazos do contrato</h4>
+              <p class="servico-spec-ajuda">Prazos como estão descritos no contrato (ex.: iniciar os procedimentos corretivos em até 2 dias úteis). Em <strong>Usar no chamado como</strong>, escolha se o prazo calcula o prazo de atendimento ou de solução dos chamados do tipo escolhido (substitui a tabela acima) ou se é só registro. Em dias, o dia da abertura não conta e o prazo vence no fim do último dia. Feriados não são considerados.</p>
+              <div class="field">
+                <label class="field__label" for="prazoDescricao">Descrição do prazo</label>
+                <input class="field__input" type="text" id="prazoDescricao" data-ignorar-alteracao placeholder="Ex: Iniciar os procedimentos corretivos">
+              </div>
+              <div class="prazo-contrato-linha">
+                <div class="field">
+                  <label class="field__label" for="prazoQuantidade">Quantidade</label>
+                  <input class="field__input" type="number" min="0" step="1" id="prazoQuantidade" data-ignorar-alteracao placeholder="Ex: 2">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="prazoUnidade">Unidade</label>
+                  <select class="field__select" id="prazoUnidade" data-ignorar-alteracao><option value="dias_uteis" selected>Dias úteis</option><option value="dias_corridos">Dias corridos</option><option value="horas_uteis">Horas úteis</option><option value="horas">Horas corridas</option></select>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="prazoContagem">Contado a partir de</label>
+                  <select class="field__select" id="prazoContagem" data-ignorar-alteracao onchange="atualizarUsoPrazoContrato()"><option value="abertura" selected>Abertura do chamado</option><option value="dia_util_seguinte">Dia útil seguinte à abertura</option><option value="realizacao">Realização da manutenção</option></select>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="prazoTipoChamado">Tipo de chamado</label>
+                  <select class="field__select" id="prazoTipoChamado" data-ignorar-alteracao><option value="" selected>Todos</option><option value="corretiva">Corretiva</option><option value="preventiva">Preventiva</option><option value="instalacao">Instalação</option><option value="limpeza">Limpeza</option><option value="desinstalacao">Desinstalação</option><option value="outro">Outro</option></select>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="prazoUso">Usar no chamado como</label>
+                  <select class="field__select" id="prazoUso" data-ignorar-alteracao><option value="atendimento" selected>Prazo de atendimento</option><option value="solucao">Prazo de solução</option><option value="registro">Só registro</option></select>
+                </div>
+              </div>
+              <div class="prazo-contrato-botoes">
+                <button type="button" class="btn-secondary" id="btnCancelarPrazoContrato" style="display:none" onclick="cancelarEdicaoPrazoContrato()">Cancelar</button>
+                <button type="button" class="btn-primary btn-servico-outro-add" id="btnAdicionarPrazoContrato" onclick="adicionarPrazoContrato()">Adicionar</button>
+              </div>
+            </div>
+
+            <div class="equip-list-section">
+              <div class="crud-table-wrapper">
+                <table class="crud-table" id="tabelaPrazosContrato">
+                  <thead>
+                    <tr>
+                      <th>DESCRIÇÃO</th>
+                      <th>PRAZO</th>
+                      <th>CONTADO A PARTIR DE</th>
+                      <th>TIPO DE CHAMADO</th>
+                      <th>USO NO CHAMADO</th>
+                      <th>AÇÕES</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bodyPrazosContrato">
+                    <tr class="empty-row"><td colspan="6">Nenhum prazo cadastrado.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
         </div><!-- /tabs-content -->

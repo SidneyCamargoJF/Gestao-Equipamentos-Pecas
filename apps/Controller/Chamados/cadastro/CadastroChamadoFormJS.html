@@ -404,16 +404,17 @@
 
     const contratoId = idEl ? idEl.value : '';
     const prioridade = prioridadeEl ? prioridadeEl.value : '';
-    if (!contratoId || !prioridade) {
+    const tipoChamado = document.getElementById('chamadoTipo')?.value || '';
+    if (!contratoId || (!prioridade && !tipoChamado)) {
       atendEl.value = '';
       solEl.value = '';
       return;
     }
 
     try {
-      const prazos = await runServerFunction('previewPrazosChamado', contratoId, prioridade);
-      atendEl.value = (prazos && prazos.prazoAtendimento) || 'Sem prazo definido no SLA pra essa prioridade';
-      solEl.value = (prazos && prazos.prazoSolucao) || 'Sem prazo definido no SLA pra essa prioridade';
+      const prazos = await runServerFunction('previewPrazosChamado', contratoId, prioridade, tipoChamado);
+      atendEl.value = (prazos && prazos.prazoAtendimento) || 'Sem prazo definido no contrato';
+      solEl.value = (prazos && prazos.prazoSolucao) || 'Sem prazo definido no contrato';
     } catch (e) {
       atendEl.value = '';
       solEl.value = '';
@@ -656,6 +657,7 @@
 
   function alterarTipoChamado() {
     atualizarHabilitacaoDetalhamentoChamado();
+    atualizarPreviewPrazosChamado();   // prazos descritos do contrato dependem do tipo
     if (ehPreventivaChamado()) {
       const idContrato = document.getElementById('chamadoContratoIdSelecionado')?.value || '';
       const contrato = idContrato ? (contratosDisponiveisChamado || []).find(c => String(c.id) === String(idContrato)) : null;

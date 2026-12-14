@@ -16,7 +16,8 @@ function carregarCacheContratos_() {
     contratos: ReadContracts(),
     vinculos: ReadContractsEquipaments(),
     fornecedores: ReadSuppliers(),
-    sla: ReadContractsSla()
+    sla: ReadContractsSla(),
+    prazos: ReadContractsPrazos()
   };
 }
 
@@ -99,28 +100,47 @@ function buscarFornecedorIdPorNome_(nome, fornecedores) {
 }
 
 /**
- * Prazos do chamado a partir do SLA do contrato pra prioridade.
- * Devolve { prazoAtendimento, prazoSolucao } em 'dd/MM/yyyy HH:mm'
- * ('' quando o contrato não define aquele prazo).
+ * Prazos do chamado pelo contrato. Devolve { prazoAtendimento, prazoSolucao }
+ * em 'dd/MM/yyyy HH:mm' ('' quando o contrato não define aquele prazo).
+ * Primeiro os prazos descritos do contrato (tbl_contratos_prazos) para o
+ * tipo do chamado: o do tipo exato vale mais que o de "todos os tipos" e,
+ * se houver mais de um, vale a data mais cedo. Quando a lista não define
+ * o prazo, usa a tabela de SLA por prioridade (horas).
  */
-function calcularPrazosChamado(contratoId, prioridade, inicio, linhasSla) {
+function calcularPrazosChamado(contratoId, prioridade, inicio, linhasSla, tipoChamado, linhasPrazos) {
   const vazio = { prazoAtendimento: '', prazoSolucao: '' };
   if (!contratoId) return vazio;
+  const fmt = function (d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'); };
   const sla = lerSlaContrato(contratoId, linhasSla)
     .find(function (s) { return s.prioridade === String(prioridade || '').trim().toLowerCase(); });
-  if (!sla) return vazio;
 
-  const fmt = function (d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'); };
+  const tipo = String(tipoChamado || '').trim().toLowerCase();
+  const prazos = lerPrazosContrato(contratoId, linhasPrazos);
+  const pelaLista = function (uso) {
+    const doUso = prazos.filter(function (p) { return p.uso === uso && (p.tipoChamado === '' || (tipo && p.tipoChamado === tipo)); });
+    const especificos = doUso.filter(function (p) { return p.tipoChamado !== ''; });
+    let melhor = null;
+    (especificos.length ? especificos : doUso).forEach(function (p) {
+      const d = somarPrazoContrato(inicio, p.quantidade, p.unidade, p.contagem);
+      if (d && (!melhor || d.getTime() < melhor.getTime())) melhor = d;
+    });
+    return melhor;
+  };
+
+  const atendLista = pelaLista('atendimento');
+  const solLista = pelaLista('solucao');
   return {
-    prazoAtendimento: sla.prazoAtendimento === '' ? '' : fmt(somarHorasPrazo(inicio, sla.prazoAtendimento, sla.horasUteis)),
-    prazoSolucao: sla.prazoSolucao === '' ? '' : fmt(somarHorasPrazo(inicio, sla.prazoSolucao, sla.horasUteis))
+    prazoAtendimento: atendLista ? fmt(atendLista)
+      : (sla && sla.prazoAtendimento !== '' ? fmt(somarHorasPrazo(inicio, sla.prazoAtendimento, sla.horasUteis)) : ''),
+    prazoSolucao: solLista ? fmt(solLista)
+      : (sla && sla.prazoSolucao !== '' ? fmt(somarHorasPrazo(inicio, sla.prazoSolucao, sla.horasUteis)) : '')
   };
 }
 
-function previewPrazosChamado(contratoId, prioridade) {
+function previewPrazosChamado(contratoId, prioridade, tipoChamado) {
   try {
-    if (!contratoId || !prioridade) return { prazoAtendimento: '', prazoSolucao: '' };
-    return calcularPrazosChamado(Number(contratoId), prioridade, new Date());
+    if (!contratoId || (!prioridade && !tipoChamado)) return { prazoAtendimento: '', prazoSolucao: '' };
+    return calcularPrazosChamado(Number(contratoId), prioridade, new Date(), null, tipoChamado);
   } catch (e) {
     return { prazoAtendimento: '', prazoSolucao: '' };
   }

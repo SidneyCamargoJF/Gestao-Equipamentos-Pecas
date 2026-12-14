@@ -262,6 +262,25 @@
 }
 
 /* Formulário único do checklist: Etapa | Periodicidade | Adicionar */
+/* Prazos do contrato (aba SLA): campos quebram em linhas na tela estreita */
+.prazos-contrato-secao {
+  margin-top: 1.5rem;
+}
+
+.prazo-contrato-linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.prazo-contrato-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
 .checklist-form-linha {
   width: 100%;
 }

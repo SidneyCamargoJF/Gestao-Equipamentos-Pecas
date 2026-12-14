@@ -128,6 +128,7 @@ function buscarContratoParaEdicao(idInput) {
     });
 
     const sla = tentarListaContrato_('sla', idBuscado, function () { return lerSlaContrato(idBuscado); });
+    const prazos = tentarListaContrato_('prazos', idBuscado, function () { return lerPrazosContrato(idBuscado); });
 
     return {
       id: linha[contractIdCol],
@@ -155,7 +156,8 @@ function buscarContratoParaEdicao(idInput) {
       servicos: servicos,
       produtos: produtos,
       checklist: checklist,
-      sla: sla
+      sla: sla,
+      prazos: prazos
     };
   } catch (e) {
     console.error('Erro em buscarContratoParaEdicao: ' + e.message);
@@ -345,6 +347,65 @@ function salvarSlaContrato_(contratoId, listaNormalizada) {
   return { sucesso: true };
 }
 
+// ===== PRAZOS DESCRITOS (tbl_contratos_prazos) =====
+// Lista dos prazos ativos do contrato, na ordem em que foram cadastrados.
+function lerPrazosContrato(contratoId, linhasPrazos) {
+  const idBuscado = Number(contratoId);
+  return (linhasPrazos || ReadContractsPrazos())
+    .filter(function (l) { return Number(l[contractsPrazosIdContratoCol]) === idBuscado && !l[contractsPrazosDataExclusaoCol]; })
+    .map(function (l) {
+      const qtd = l[contractsPrazosQuantidadeCol];
+      return {
+        descricao: String(l[contractsPrazosDescricaoCol] || ''),
+        quantidade: (qtd === '' || isNaN(Number(qtd))) ? '' : Number(qtd),
+        unidade: String(l[contractsPrazosUnidadeCol] || '').trim(),
+        contagem: String(l[contractsPrazosContagemCol] || '').trim(),
+        tipoChamado: String(l[contractsPrazosTipoChamadoCol] || '').trim().toLowerCase(),
+        uso: String(l[contractsPrazosUsoCol] || '').trim()
+      };
+    });
+}
+
+// Valida a lista que veio da tela. Lança erro com mensagem amigável.
+// Contagem "realização da manutenção" não tem data na abertura do
+// chamado: o prazo fica só como registro.
+function normalizarPrazosContrato_(lista) {
+  return (lista || []).map(function (item) {
+    const descricao = String(item.descricao || '').trim();
+    if (!descricao) throw new Error('Prazos do contrato: informe a descrição de cada prazo.');
+    const unidade = UNIDADES_PRAZO_CONTRATO.indexOf(item.unidade) !== -1 ? item.unidade : 'dias_uteis';
+    const qtdTexto = String(item.quantidade === undefined || item.quantidade === null ? '' : item.quantidade).trim();
+    const qtd = Number(qtdTexto.replace(',', '.'));
+    if (!qtdTexto || isNaN(qtd) || qtd <= 0) throw new Error('Prazo "' + descricao + '": a quantidade precisa ser maior que zero.');
+    if (unidade.indexOf('dias') === 0 && qtd % 1 !== 0) throw new Error('Prazo "' + descricao + '": em dias, a quantidade precisa ser um número inteiro.');
+    const contagem = CONTAGENS_PRAZO_CONTRATO.indexOf(item.contagem) !== -1 ? item.contagem : 'abertura';
+    let uso = USOS_PRAZO_CONTRATO.indexOf(item.uso) !== -1 ? item.uso : 'registro';
+    if (contagem === 'realizacao') uso = 'registro';
+    return { descricao: descricao, quantidade: qtd, unidade: unidade, contagem: contagem,
+      tipoChamado: String(item.tipoChamado || '').trim().toLowerCase(), uso: uso };
+  });
+}
+
+// Mesmo padrão do SLA: exclui (logicamente) os prazos ativos do contrato e
+// grava a lista inteira de novo. A aba é criada se ainda não existir.
+function salvarPrazosContrato_(contratoId, listaNormalizada) {
+  criarAbaSeNaoExistir_(contractsPrazosTableName, CABECALHO_CONTRATOS_PRAZOS);
+  const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(contractsPrazosTableName);
+  const dataAtual = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
+
+  excluirAnterioresContrato_(aba, ReadContractsPrazos(), firstLineContractsPrazos,
+    contractsPrazosIdContratoCol, contractsPrazosDataExclusaoCol, contratoId, dataAtual);
+
+  if (!listaNormalizada.length) return;
+  const pos = proximoIdTabela(aba, firstLineContractsPrazos);
+  // ordem: ID, CONTRATO_ID, DESCRICAO, QUANTIDADE, UNIDADE, CONTAGEM, TIPO_CHAMADO, USO,
+  // DATA_CADASTRO, DATA_ALTERACAO, DATA_EXCLUSAO
+  const linhas = listaNormalizada.map(function (p, i) {
+    return [pos.novoId + i, contratoId, p.descricao, p.quantidade, p.unidade, p.contagem, p.tipoChamado, p.uso, dataAtual, '', ''];
+  });
+  aba.getRange(pos.proximaLinha, 1, linhas.length, numColumnsContractsPrazos).setValues(linhas);
+}
+
 function salvarContratoBackend (dados) {
   const semAcesso = semPermissao_('nav-contratos-form'); if (semAcesso) return semAcesso;
   try {
@@ -388,6 +449,13 @@ function salvarContratoBackend_ (dados) {
       slaNormalizado = normalizarSlaContrato_(dados.sla);
     } catch (erroSla) {
       return { sucesso: false, mensagem: erroSla.message };
+    }
+    // prazos descritos: só grava quando a tela mandou a lista
+    let prazosNormalizados = null;
+    try {
+      if (Array.isArray(dados.prazos)) prazosNormalizados = normalizarPrazosContrato_(dados.prazos);
+    } catch (erroPrazo) {
+      return { sucesso: false, mensagem: erroPrazo.message };
     }
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -453,6 +521,7 @@ function salvarContratoBackend_ (dados) {
       salvarProdutosContrato_(idEdicao, dados.produtos);
       salvarChecklistContrato_(idEdicao, dados.checklist);
       const resultadoSla = salvarSlaContrato_(idEdicao, slaNormalizado);
+      if (prazosNormalizados) salvarPrazosContrato_(idEdicao, prazosNormalizados);
 
       return {
         sucesso: true,
@@ -516,6 +585,7 @@ function salvarContratoBackend_ (dados) {
     salvarProdutosContrato_(novoId, dados.produtos);
     salvarChecklistContrato_(novoId, dados.checklist);
     const resultadoSla = salvarSlaContrato_(novoId, slaNormalizado);
+    if (prazosNormalizados) salvarPrazosContrato_(novoId, prazosNormalizados);
 
     return {
       sucesso: true,

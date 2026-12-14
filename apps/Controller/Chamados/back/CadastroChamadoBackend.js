@@ -135,7 +135,7 @@ function salvarChamadoBackend_(dados, opcoes) {
           contratoId = contrato.id;
           fornecedorId = contrato.fornecedorId;
           vinculouAgora = true;
-          const prazos = calcularPrazosChamado(contrato.id, dados.classificacao, agora, cacheContratos.sla);
+          const prazos = calcularPrazosChamado(contrato.id, dados.classificacao, agora, cacheContratos.sla, dados.tipo, cacheContratos.prazos);
           prazoAtendimento = prazos.prazoAtendimento;
           prazoSolucao = prazos.prazoSolucao;
         } else if (!contrato && contratoId) {
@@ -150,7 +150,7 @@ function salvarChamadoBackend_(dados, opcoes) {
         fornecedorId = contrato.fornecedorId;
         vinculouAgora = true;
         if (!prazoAtendimento && !prazoSolucao) {
-          const prazos = calcularPrazosChamado(contrato.id, dados.classificacao, agora, cacheContratos.sla);
+          const prazos = calcularPrazosChamado(contrato.id, dados.classificacao, agora, cacheContratos.sla, dados.tipo, cacheContratos.prazos);
           prazoAtendimento = prazos.prazoAtendimento;
           prazoSolucao = prazos.prazoSolucao;
         }
@@ -211,7 +211,7 @@ function salvarChamadoBackend_(dados, opcoes) {
     const pos = proximoIdTabela(abaChamados, firstLineTickets);
     const novoId = pos.novoId;
     const prazos = contrato
-      ? calcularPrazosChamado(contrato.id, dados.classificacao, agora, cacheContratos.sla)
+      ? calcularPrazosChamado(contrato.id, dados.classificacao, agora, cacheContratos.sla, dados.tipo, cacheContratos.prazos)
       : { prazoAtendimento: '', prazoSolucao: '' };
 
     // Ordem: ID, ID_EQUIPAMENTO, DEFEITO, TIPO, PRIORIDADE, DATA_ABERTURA,

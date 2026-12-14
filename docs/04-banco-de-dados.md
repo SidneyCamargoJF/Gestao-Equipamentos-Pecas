@@ -189,6 +189,22 @@ Itens incluídos na contratação (aba "Itens incluídos" do contrato): não pod
 | J | Tipo do equipamento (compara com o MODELO). Vazio = todos os tipos da categoria |
 | K | Observação do item (opcional). Coluna nova, criada pela migração ou ao gravar |
 
+**tbl_contratos_prazos** — [ContratoPrazosModel.js](../apps/01-Model/ContratoPrazosModel.js). Prazos descritos do contrato (aba SLA). Criada pela migração ou ao gravar o contrato.
+
+| Col | Conteúdo |
+|---|---|
+| A | ID |
+| B | ID do contrato |
+| C | Descrição (ex.: "Iniciar os procedimentos corretivos") |
+| D | Quantidade |
+| E | Unidade: `horas`, `horas_uteis`, `dias_corridos` ou `dias_uteis` |
+| F | Contado a partir de: `abertura`, `dia_util_seguinte` ou `realizacao` (realização da manutenção: só registro) |
+| G | Tipo de chamado (`corretiva`, `preventiva`...). Vazio = todos |
+| H | Uso no chamado: `atendimento`, `solucao` ou `registro`. Atendimento/solução substituem o SLA por prioridade |
+| I | Data de cadastro |
+| J | Data de alteração |
+| K | Data de exclusão |
+
 **tbl_contratos_sla** — [ContratoSlaModel.js](../apps/01-Model/ContratoSlaModel.js)
 
 | Col | Conteúdo |

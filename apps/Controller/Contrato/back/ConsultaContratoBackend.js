@@ -115,7 +115,8 @@ function buscarDetalhesContrato(idInput) {
       servicos: [],
       produtos: [],
       checklist: [],
-      sla: []
+      sla: [],
+      prazos: []
     };
 
     try {
@@ -188,6 +189,12 @@ function buscarDetalhesContrato(idInput) {
       });
     } catch (e) {
       console.error('buscarDetalhesContrato: sla (contrato ' + idBuscado + '): ' + e.message);
+    }
+
+    try {
+      contrato.prazos = lerPrazosContrato(idBuscado);
+    } catch (e) {
+      console.error('buscarDetalhesContrato: prazos (contrato ' + idBuscado + '): ' + e.message);
     }
 
     // Autoteste de serialização -- se algo aqui não for serializável, a

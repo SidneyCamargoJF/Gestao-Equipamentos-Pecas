@@ -59,6 +59,7 @@ function esquemaTabelas_() {
       'PERIODICIDADE', 'SERVICO_ID', 'CATEGORIA', 'TIPO', 'OBSERVACAO'] },
     { aba: contractsSlaTableName, colunas: ['ID', 'CONTRATO_ID', 'PRIORIDADE', 'PRAZO_ATENDIMENTO_HORAS', 'PRAZO_SOLUCAO_HORAS',
       'HORAS_UTEIS', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'DATA_EXCLUSAO'] },
+    { aba: contractsPrazosTableName, colunas: CABECALHO_CONTRATOS_PRAZOS },
     { aba: contractsAnexosTableName, colunas: ['ID', 'CONTRATO_ID', 'TIPO', 'NOME_ARQUIVO', 'URL', 'HASH', 'DATA_UPLOAD', 'DATA_EXCLUSAO'] },
     // ----- equipamentos (a leitura usa o nome do cabeçalho: ESTADO precisa ser exatamente este)
     { aba: 'tbl_equipamentos', colunas: ['ID', 'NOME', 'MARCA', 'CAPACIDADE', 'MODELO', 'PATRIMONIO', 'SEQUENCIA', 'LOCALIZACAO',

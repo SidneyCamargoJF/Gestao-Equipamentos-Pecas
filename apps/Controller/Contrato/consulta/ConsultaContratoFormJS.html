@@ -402,6 +402,18 @@ function montarDetalheContratoHtml(c, situacao) {
             Solução: ${s.prazoSolucao !== '' ? escapeHtml(String(s.prazoSolucao)) + 'h' : '--'}
             ${s.horasUteis ? ' · só horário útil' : ''}
         </li>`);
+    // Prazos descritos do contrato (lista abaixo do SLA por prioridade)
+    const ROTULOS_CONTAGEM_PRAZO_DET = { abertura: 'da abertura do chamado', dia_util_seguinte: 'do dia útil seguinte à abertura', realizacao: 'da realização da manutenção' };
+    const ROTULOS_USO_PRAZO_DET = { atendimento: 'prazo de atendimento', solucao: 'prazo de solução', registro: 'só registro' };
+    const prazosHtml = (c.prazos || []).length ? '<h5 class="detalhe-contrato-subtitulo">Prazos do contrato</h5>' +
+        lista(c.prazos, '', p => `
+        <li>
+            <strong>${escapeHtml(p.descricao)}</strong><br>
+            ${escapeHtml(typeof formatarQuantidadePrazo === 'function' ? formatarQuantidadePrazo(p.quantidade, p.unidade) : p.quantidade + ' ' + p.unidade)},
+            contados ${escapeHtml(ROTULOS_CONTAGEM_PRAZO_DET[p.contagem] || p.contagem)} ·
+            ${escapeHtml(p.tipoChamado ? 'chamados de ' + p.tipoChamado : 'todos os chamados')} ·
+            ${escapeHtml(ROTULOS_USO_PRAZO_DET[p.uso] || p.uso)}
+        </li>`) : '';
 
     const infoComEditar = `
         <div class="detalhe-contrato-secao">
@@ -427,7 +439,7 @@ function montarDetalheContratoHtml(c, situacao) {
         `<div id="detalheSecao-equipamentos">${secao('Equipamentos Vinculados', equipamentosHtml)}</div>` +
         `<div id="detalheSecao-produtos">${secao('Itens incluídos (não cobráveis à parte)', produtosHtml)}</div>` +
         `<div id="detalheSecao-checklist">${secao('Checklist', checklistHtml)}</div>` +
-        `<div id="detalheSecao-sla">${secao('SLA', slaHtml)}</div>`
+        `<div id="detalheSecao-sla">${secao('SLA', slaHtml + prazosHtml)}</div>`
     );
 }
 

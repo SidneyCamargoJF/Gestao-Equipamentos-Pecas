@@ -194,7 +194,7 @@ O **prazo de cada preventiva** define a data prevista das preventivas do contrat
 | 🔧 Equipamentos | Equipamentos cobertos pelo contrato |
 | 📦 Itens incluídos | Produtos, peças e materiais que fazem parte da contratação, e o campo **Artigo / cláusula** do contrato onde eles estão listados (aparece também no detalhe da consulta). A aba explica que esses itens não podem ser cobrados à parte pela empresa, pois já estão incluídos no contrato |
 | ✅ Checklist | Itens do checklist preventivo, por equipamento. Um formulário só: escolha a **categoria** e marque um ou mais **tipos** do equipamento (em cascata, como no serviço; "Todos os tipos" vale para a categoria inteira), digite a **etapa** e, se quiser, uma **observação** (opcional), marque uma ou mais **periodicidades** (mensal, bimestral, trimestral, quadrimestral, semestral ou anual) e clique em **Adicionar** (ou Enter): entra uma etapa para cada tipo × periodicidade marcados (as que já estão na lista são puladas). Categoria e tipo ficam escolhidos para lançar várias etapas seguidas. Os itens aparecem na lista logo abaixo (categoria, tipo, descrição, período, observação), com editar e remover em cada linha. No alto da aba, o campo **Artigo(s) do contrato** registra a(s) cláusula(s) que tratam do checklist, um só para todos os itens. No chamado preventivo, cada equipamento recebe só os itens da sua categoria/tipo; itens antigos sem categoria valem para todos |
-| ⏱️ SLA | Para cada prioridade: prazo de atendimento (h), prazo de solução (h) e se conta só horas úteis |
+| ⏱️ SLA | Para cada prioridade: prazo de atendimento (h), prazo de solução (h) e se conta só horas úteis. Abaixo, os **Prazos do contrato**, como descritos no contrato: descrição, quantidade, unidade (dias úteis, dias corridos, horas úteis ou horas corridas), contado a partir de (abertura do chamado, dia útil seguinte à abertura ou realização da manutenção), tipo de chamado e **Usar no chamado como** (prazo de atendimento, prazo de solução ou só registro). Um prazo de atendimento ou de solução substitui a tabela por prioridade nos chamados daquele tipo. Em dias, o dia da abertura não conta e o prazo vence às 23:59 do último dia; feriados não são considerados |
 
 Um contrato só gera chamados preventivos se tiver um serviço do tipo **Preventiva** e itens de checklist. Detalhes no documento [03](03-manutencao-por-contrato.md).
 
@@ -221,7 +221,7 @@ A tela tem o bloco **Dados do Chamado** e, abaixo, três abas: **Vínculo Contra
   - Mudar o tipo para Preventiva com contrato já escolhido inclui os equipamentos dele. Mudar para outro tipo retira os que o contrato incluiu.
   - Se o contrato estiver vazio, ele é sugerido pelo primeiro equipamento adicionado pelo patrimônio. A sugestão não inclui os outros equipamentos do contrato.
 - **Competência e data prevista.**
-- **Prazos de SLA:** prévia calculada pelo contrato e pela classificação.
+- **Prazos de SLA:** prévia calculada pelo contrato, pelo tipo e pela classificação (os prazos do contrato para o tipo do chamado valem antes da tabela por prioridade).
 
 **Aba Equipamentos** (pelo menos um é obrigatório; aceita vários):
 - **Patrimônio:** digite o patrimônio. Quando o equipamento for encontrado, clique em **Adicionar** ou tecle Enter.

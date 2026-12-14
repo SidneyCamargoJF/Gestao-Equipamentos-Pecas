@@ -56,7 +56,7 @@ function preencherCamposNovosChamados_() {
         fornecedorId = fornecedorId || ct.fornecedorId || '';
         if (!String(atribuido || '').trim()) atribuido = ct.empresa;
         if (!prazoAtend && !prazoSol) {
-          const prazos = calcularPrazosChamado(ct.id, c(l, ticketsPriorityCol), abertura, cache.sla);
+          const prazos = calcularPrazosChamado(ct.id, c(l, ticketsPriorityCol), abertura, cache.sla, c(l, ticketsTypeCol), cache.prazos);
           prazoAtend = prazos.prazoAtendimento;
           prazoSol = prazos.prazoSolucao;
         }

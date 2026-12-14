@@ -68,6 +68,49 @@ const EXPEDIENTE_INICIO_HORA = 8;
 const EXPEDIENTE_FIM_HORA = 18;
 
 /**
+ * Data limite de um prazo descrito do contrato (tbl_contratos_prazos).
+ * Dias: o dia da abertura não conta -- o dia 1 é o dia seguinte (dias
+ * corridos) ou o próximo dia útil (dias úteis); com "dia útil seguinte à
+ * abertura", os dias corridos também começam no próximo dia útil. O prazo
+ * em dias vence às 23:59 do último dia. Horas: contam da abertura (ou das
+ * 08h do próximo dia útil, com "dia útil seguinte"). Feriados não são
+ * considerados. Contagem 'realizacao' não tem data na abertura: null.
+ */
+function somarPrazoContrato(inicio, quantidade, unidade, contagem) {
+  const qtd = Number(quantidade);
+  if (!inicio || isNaN(qtd) || qtd <= 0 || contagem === 'realizacao') return null;
+  const proximoDiaUtil = function (d) {
+    const x = inicioDoDia(d);
+    do { x.setDate(x.getDate() + 1); } while (x.getDay() === 0 || x.getDay() === 6);
+    return x;
+  };
+  if (unidade === 'horas' || unidade === 'horas_uteis') {
+    let base = new Date(inicio.getTime());
+    if (contagem === 'dia_util_seguinte') {
+      base = proximoDiaUtil(inicio);
+      base.setHours(EXPEDIENTE_INICIO_HORA, 0, 0, 0);
+    }
+    return somarHorasPrazo(base, qtd, unidade === 'horas_uteis');
+  }
+  const dias = Math.ceil(qtd);
+  let dia;
+  if (unidade === 'dias_corridos') {
+    if (contagem === 'dia_util_seguinte') {
+      dia = proximoDiaUtil(inicio);
+    } else {
+      dia = inicioDoDia(inicio);
+      dia.setDate(dia.getDate() + 1);
+    }
+    dia.setDate(dia.getDate() + dias - 1);
+  } else {   // dias_uteis
+    dia = inicioDoDia(inicio);
+    for (let n = 0; n < dias; n++) dia = proximoDiaUtil(dia);
+  }
+  dia.setHours(23, 59, 0, 0);
+  return dia;
+}
+
+/**
  * inicio + horas. Com horasUteis = true conta só seg–sex, 08h–18h: se o
  * início cair fora do expediente, a contagem começa no próximo início de
  * expediente.

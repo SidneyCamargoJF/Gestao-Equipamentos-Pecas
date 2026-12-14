@@ -18,7 +18,8 @@
   const ESTADO_EXTRA_FORMULARIO = {
     'contratos-form': function () {
       return [typeof equipamentos !== 'undefined' ? equipamentos : null, typeof servicos !== 'undefined' ? servicos : null,
-        typeof produtos !== 'undefined' ? produtos : null, typeof checklist !== 'undefined' ? checklist : null];
+        typeof produtos !== 'undefined' ? produtos : null, typeof checklist !== 'undefined' ? checklist : null,
+        typeof prazosContrato !== 'undefined' ? prazosContrato : null];
     },
     'notas-form': function () {
       return [typeof nfItens !== 'undefined' ? nfItens : null,
