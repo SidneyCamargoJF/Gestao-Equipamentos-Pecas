@@ -450,7 +450,9 @@
   // 
   function limparFornecedor() {
     fornecedorEditandoId = null;
-    document.querySelectorAll('.field__input, .field__select').forEach(el => {
+    // só os campos desta tela (antes limpava os selects/campos de TODAS as telas,
+    // ex.: o Tipo de Manutenção do contrato ficava vazio)
+    document.querySelectorAll('#page-fornecedor-form .field__input, #page-fornecedor-form .field__select').forEach(el => {
       el.value = '';
     });
     const prestadorEl = document.getElementById('prestadorServico');
