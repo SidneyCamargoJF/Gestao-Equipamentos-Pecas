@@ -118,9 +118,12 @@ Os dois últimos motivos formam o "fora do prazo de SLA", usado no indicador **C
 
 A função é `buscarIndicadoresManutencao()` em [DashboardBackend.js](../apps/Controller/Dashboard/DashboardBackend.js). Os chamados cancelados são ignorados.
 
-**Preventivas do mês:**
+**Preventivas do mês** (indicador e gráfico de situação):
 - tipo `preventiva` com competência igual ao mês atual;
-- sem competência (preventivas manuais), vale o mês da data prevista ou, na falta dela, o da data de abertura.
+- sem competência (preventivas manuais), vale o mês da data prevista ou, na falta dela, o da data de abertura;
+- mais as de outra competência em aberto (último chamado preventivo do contrato) ou finalizadas no mês atual.
+
+No gráfico, a atrasada conta só em "Em atraso", qualquer que seja o status.
 
 **Itens executados:**
 - itens dessas OS com resultado diferente de `pendente`;
@@ -130,7 +133,7 @@ A função é `buscarIndicadoresManutencao()` em [DashboardBackend.js](../apps/C
 
 **Corretivas fora do prazo:** tipo `corretiva` com prazo de SLA vencido (seção 5).
 
-**Ranking:** corretivas abertas nos últimos 12 meses, agrupadas por equipamento (os 8 primeiros).
+**Ranking:** corretivas abertas nos últimos 12 meses, agrupadas por equipamento (os 8 primeiros), contando todos os equipamentos do chamado.
 
 Os indicadores dependem das colunas novas de `tbl_chamados` (CONTRATO_ID em diante). Os chamados antigos ficam fora deles até rodar `preencherCamposNovosChamados()` (veja o documento [07](07-implantacao-e-operacao.md)).
 

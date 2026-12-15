@@ -532,7 +532,8 @@ tbody td {
 }
 #page-dashboard .dash-lista-simples li:hover { background: #f5f8ff; border-color: #c7d7fb; }
 
-/* ---- Situação das preventivas: alerta das atrasadas ---- */
+/* ---- Situação das preventivas: chamados não concluídos, um bloco por
+   prazo (vermelho = vencido, amarelo = perto do fim, verde = tranquilo) ---- */
 #page-dashboard .dash-atrasadas {
   margin-top: 1rem;
   padding: 0.75rem 0.875rem;
@@ -556,6 +557,13 @@ tbody td {
 #page-dashboard .dash-atrasadas .dash-lista-simples { margin-top: 0.625rem; }
 #page-dashboard .dash-atrasadas .dash-lista-simples li { background: #fff; border-color: #fecaca; }
 #page-dashboard .dash-atrasadas .dash-vazio { padding: 0.375rem 0 0; }
+#page-dashboard .dash-prazo-perto { background: #fffbeb; border-color: #fde68a; }
+#page-dashboard .dash-prazo-perto .dash-atrasadas-titulo { color: #b45309; }
+#page-dashboard .dash-prazo-perto .dash-lista-simples li { border-color: #fde68a; }
+#page-dashboard .dash-prazo-tranquilo { background: #f0fdf4; border-color: #bbf7d0; }
+#page-dashboard .dash-prazo-tranquilo .dash-atrasadas-titulo { color: #15803d; }
+#page-dashboard .dash-prazo-tranquilo .dash-lista-simples li { border-color: #bbf7d0; }
+#page-dashboard .dash-atrasadas .dash-lista-simples li:hover { background: #f8fafc; border-color: #94a3b8; }
 
 /* ---- Próximas manutenções ---- */
 #page-dashboard .dsh-proximas-card { margin-top: 0.25rem; }

@@ -220,22 +220,35 @@ async function renderDashboardManutencao() {
 
     const situacao = [
       { label: 'Concluídas', valor: p.concluidas, cor: '#16a34a' },
-      { label: 'Em andamento', valor: p.andamento, cor: '#f59e0b' },
-      { label: 'Pendentes', valor: p.pendentes, cor: '#2563eb' }
+      { label: 'Em andamento', valor: p.andamento, cor: '#7c3aed' },
+      { label: 'Aberto (aguardando execução)', valor: p.abertas, cor: '#2563eb' },
+      { label: 'Em atraso', valor: p.atrasadas, cor: '#dc2626' }
     ];
-    // preventivas com a data prevista já passada (de qualquer mês): lista, mais atrasadas primeiro
+    // chamados não concluídos, num bloco por prazo: vermelho = vencido, amarelo =
+    // perto do fim, verde = tranquilo. O status vai em cada um; clicar abre o chamado.
     const atrasadas = dados.preventivasAtrasadasLista || [];
-    const atrasadasHtml = p.atrasadas
-      ? '<div class="dash-atrasadas"><div class="dash-atrasadas-cab"><p class="dash-atrasadas-titulo">' + DASH_ICONE_ALERTA + p.atrasadas + ' atrasada' + (p.atrasadas === 1 ? '' : 's') + ' (prazo já passou)</p>' +
-        '<a href="#" class="dash-atrasadas-link" onclick="irParaChamadosManutencao({ tipo: \'preventiva\', atrasados: true }); return false;">Ver detalhes →</a></div>' +
-        '<ul class="dash-lista-simples">' + atrasadas.map(a => '<li onclick="irParaChamadoDash(' + Number(a.id) + ')">#' + escapeHtml(String(a.id)) + ' — ' +
-          escapeHtml(a.motivo) + ' — prevista ' + escapeHtml(a.prevista) + (a.prazo ? ', prazo pela abertura ' + escapeHtml(a.prazo) : '') + ' (' + a.dias + ' dia' + (a.dias === 1 ? '' : 's') + ' de atraso) — ' + escapeHtml(a.status) + '</li>').join('') + '</ul>' +
-        (p.atrasadas > atrasadas.length ? '<p class="dash-vazio">e mais ' + (p.atrasadas - atrasadas.length) + '…</p>' : '') + '</div>'
-      : '';
-    document.getElementById('dashManutSituacao').innerHTML = desenharRosca(situacao) + atrasadasHtml;
-    registrarExportDash('dashManutSituacao', ['Situação', 'Quantidade', 'Chamado', 'Assunto', 'Data prevista', 'Dias de atraso', 'Status'],
-      situacao.map(s => [s.label, s.valor, '', '', '', '', '']).concat([['Atrasadas', p.atrasadas, '', '', '', '', '']])
-        .concat(atrasadas.map(a => ['Atrasada', '', a.id, a.motivo, a.prevista, a.dias, a.status])));
+    const perto = dados.preventivasPertoLista || [];
+    const tranquilas = dados.preventivasTranquilasLista || [];
+    const textoStatus = s => String(s).toLowerCase() === 'aberto' ? 'Aberto (aguardando execução)' : String(s).toLowerCase() === 'em andamento' ? 'Em andamento' : s;
+    const blocoPrazo = (classe, titulo, total, lista, detalhe, link) => !total ? '' :
+      '<div class="dash-atrasadas' + classe + '"><div class="dash-atrasadas-cab"><p class="dash-atrasadas-titulo">' + titulo + '</p>' + (link || '') + '</div>' +
+      '<ul class="dash-lista-simples">' + lista.map(c => '<li title="Ver o chamado" onclick="irParaChamadoDash(' + Number(c.id) + ')">#' + escapeHtml(String(c.id)) + ' — ' +
+        escapeHtml(c.motivo) + '<br><strong>' + escapeHtml(textoStatus(c.status)) + '</strong> · ' + detalhe(c) + '</li>').join('') + '</ul>' +
+      (total > lista.length ? '<p class="dash-vazio">e mais ' + (total - lista.length) + '…</p>' : '') + '</div>';
+    const detalhePrazo = c => !c.prazo ? 'sem data prevista'
+      : 'prazo ' + escapeHtml(c.prazo) + (c.faltam < 0 ? ' (vencido; o contrato tem chamado mais novo)' : c.faltam === 0 ? ' (vence hoje)' : c.faltam === 1 ? ' (falta 1 dia)' : ' (faltam ' + c.faltam + ' dias)');
+    const blocosHtml =
+      blocoPrazo('', DASH_ICONE_ALERTA + p.atrasadas + ' em atraso (prazo já passou)', p.atrasadas, atrasadas,
+        a => 'prevista ' + escapeHtml(a.prevista) + (a.prazo ? ', prazo pela abertura ' + escapeHtml(a.prazo) : '') + ' (' + a.dias + ' dia' + (a.dias === 1 ? '' : 's') + ' de atraso)',
+        '<a href="#" class="dash-atrasadas-link" onclick="irParaChamadosManutencao({ tipo: \'preventiva\', atrasados: true }); return false;">Ver detalhes →</a>') +
+      blocoPrazo(' dash-prazo-perto', p.perto + ' perto do prazo final', p.perto, perto, detalhePrazo) +
+      blocoPrazo(' dash-prazo-tranquilo', p.tranquilas + ' com prazo tranquilo', p.tranquilas, tranquilas, detalhePrazo);
+    document.getElementById('dashManutSituacao').innerHTML = desenharRosca(situacao) + blocosHtml;
+    registrarExportDash('dashManutSituacao', ['Situação', 'Quantidade', 'Chamado', 'Assunto', 'Data prevista / prazo', 'Dias de atraso', 'Status'],
+      situacao.map(s => [s.label, s.valor, '', '', '', '', ''])
+        .concat(atrasadas.map(a => ['Em atraso', '', a.id, a.motivo, a.prevista, a.dias, a.status]))
+        .concat(perto.map(c => ['Perto do prazo final', '', c.id, c.motivo, c.prazo, '', c.status]))
+        .concat(tranquilas.map(c => ['Prazo tranquilo', '', c.id, c.motivo, c.prazo, '', c.status])));
 
     const corretivasEl = document.getElementById('dashManutCorretivas');
     if (!dados.corretivasForaPrazoLista.length) {
