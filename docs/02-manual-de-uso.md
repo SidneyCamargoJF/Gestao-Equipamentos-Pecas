@@ -8,6 +8,8 @@ Navegação: o menu superior troca de página sem recarregar. O botão **Voltar*
 
 **Caixas de seleção com busca:** nas caixas de seleção com muitas opções (fornecedor, marca, localização, item, contrato...), ao clicar na seta abre uma lista com **campo de busca** (sem diferenciar acentos e maiúsculas). Use ↑/↓ e Enter para escolher e Esc para fechar.
 
+**Janelas (modais):** só fecham pelos botões da própria janela (✕, Fechar, Cancelar...). Clicar fora ou apertar Esc não fecha, para não perder o que foi digitado. Nas mensagens e confirmações, Enter e Esc continuam valendo como OK/Confirmar e Cancelar.
+
 Padrões das consultas:
 
 - **Filtros e lista:** cada consulta tem filtros no topo e a lista de resultados abaixo. Os registros **excluídos** (desativados) **não aparecem**. Só **administradores** veem a opção **Mostrar excluídos** em cada consulta; com ela marcada, os excluídos aparecem por último, com fundo vermelho (e dá para reativar). O servidor confere: quem não é administrador não recebe excluídos mesmo pedindo.

@@ -8,6 +8,9 @@
   // o modal antes da hora.
   let contadorProcessando = 0;
 
+  // Os modais só fecham pelos próprios botões: clique fora e Esc não fecham,
+  // para não perder o que foi digitado (ex.: selecionar o texto de um campo
+  // arrastando o mouse e soltar fora do modal conta como clique no fundo).
   function exibirModal(id) {
     if (id === 'processando') contadorProcessando++;
     const modal = document.getElementById(id);
@@ -87,7 +90,7 @@
   // ===== MODAL DE CONFIRMAÇÃO (substitui o confirm do navegador) =====
   // confirmarModal(texto, { titulo, confirmar, cancelar }) abre
   // #modalConfirmacao e devolve uma Promise<boolean>: true em Confirmar
-  // (ou Enter), false em Cancelar, Esc ou clique fora. Uso:
+  // (ou Enter), false em Cancelar ou Esc. Uso:
   //   if (!(await confirmarModal('Excluir?'))) return;
   let confirmacaoAtual = null;
   let confirmacaoAbertaEm = 0;
@@ -187,9 +190,6 @@
       if (Date.now() - confirmacaoAbertaEm > 250) responderConfirmacao(e.key === 'Enter');
     }
   }, true);
-  document.addEventListener('click', (e) => {
-    if (confirmacaoAtual && e.target && e.target.id === 'modalConfirmacao') responderConfirmacao(false);
-  });
 
   window.alertNativo = window.alert.bind(window);
   window.alert = function (texto) { mostrarMensagem(texto); };
@@ -204,10 +204,6 @@
       if (Date.now() - mensagemAbertaEm > 250) fecharMensagem();
     }
   }, true);
-  document.addEventListener('click', (e) => {
-    if (mensagemAtual && e.target && e.target.id === 'modalMensagem') fecharMensagem();
-  });
-
 
   function fecharModalCadastroLocalizacao() {
     const modal = document.getElementById('modalCadastroLocalizacao');
@@ -219,25 +215,5 @@
     const modal = document.getElementById('modalCadastroFornecedor');
     if (modal) modal.classList.remove('aberto');
   }
-
-  // Fecha os modais de cadastro rápido / exclusão de Fornecedor ao clicar fora ou apertar Escape.
-  document.addEventListener('DOMContentLoaded', () => {
-    ['modalCadastroFornecedor', 'modalCadastroLocalizacao', 'modalExclusaoFornecedor'].forEach(idModal => {
-      const elModal = document.getElementById(idModal);
-      if (elModal) {
-        elModal.addEventListener('click', (e) => {
-          if (e.target.classList.contains('modal-overlay')) elModal.classList.remove('aberto');
-        });
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        fecharModalCadastroFornecedor();
-        fecharModalCadastroLocalizacao();
-        fecharModal('modalExclusaoFornecedor');
-      }
-    });
-  });
 
 </script>

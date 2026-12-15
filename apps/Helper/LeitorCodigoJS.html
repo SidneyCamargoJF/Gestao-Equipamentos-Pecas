@@ -86,7 +86,7 @@
 
   async function lerQuadroLeitor() {
     const modal = document.getElementById('modalLeitorCodigo');
-    // fechado por fora (Esc, clique no fundo): para a câmera
+    // fechado por fora (ex.: logout): para a câmera
     if (!modal || !modal.classList.contains('aberto')) { terminarLeitor(null); return; }
     const video = document.getElementById('leitorVideo');
     if (leitorOcupado || !video || video.readyState < 2) return;

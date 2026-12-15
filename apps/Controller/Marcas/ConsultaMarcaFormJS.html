@@ -17,33 +17,6 @@ class MarcaController {
   bindEvents() {
     const inputMarca = document.getElementById('marcaSearch');
     if (inputMarca) inputMarca.focus();
-
-    // Eventos de overlay e esc
-    const modais = ['modalExclusaoMarca', 'modalEdicaoMarca', 'modalCadastroMarca'];
-    modais.forEach(idModal => {
-      const elModal = document.getElementById(idModal);
-      if (elModal) {
-        elModal.addEventListener('click', (e) => {
-          if (e.target.classList.contains('modal-overlay')) {
-            this.fecharTodosModais();
-          }
-        });
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        this.fecharTodosModais();
-      }
-    });
-  }
-
-  fecharTodosModais() {
-    if (typeof fecharModal === 'function') {
-      fecharModal('modalCadastroMarca');
-      fecharModal('modalEdicaoMarca');
-      fecharModal('modalExclusaoMarca');
-    }
   }
 
   // ===== CONSULTA E FILTROS =====
@@ -348,30 +321,7 @@ class LocalizacaoController {
   }
 
   init() {
-    this.bindEvents();
     this.consultar();
-  }
-
-  bindEvents() {
-    const modais = ['modalExclusaoLocalizacao', 'modalEdicaoLocalizacao', 'modalCadastroLocalizacaoCompleto'];
-    modais.forEach(idModal => {
-      const elModal = document.getElementById(idModal);
-      if (elModal) {
-        elModal.addEventListener('click', (e) => {
-          if (e.target.classList.contains('modal-overlay')) {
-            this.fecharTodosModais();
-          }
-        });
-      }
-    });
-  }
-
-  fecharTodosModais() {
-    if (typeof fecharModal === 'function') {
-      fecharModal('modalCadastroLocalizacaoCompleto');
-      fecharModal('modalEdicaoLocalizacao');
-      fecharModal('modalExclusaoLocalizacao');
-    }
   }
 
   // ===== CONSULTA E FILTROS =====
@@ -667,31 +617,7 @@ class CategoriaPecaController {
   }
 
   init() {
-    this.bindEvents();
     this.consultar();
-  }
-
-  bindEvents() {
-    const modais = ['modalExclusaoCategoria', 'modalEdicaoCategoria', 'modalCadastroCategoria'];
-    modais.forEach(idModal => {
-      const elModal = document.getElementById(idModal);
-      if (elModal) {
-        elModal.addEventListener('click', (e) => {
-          if (e.target.classList.contains('modal-overlay')) this.fecharTodosModais();
-        });
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.fecharTodosModais();
-    });
-  }
-
-  fecharTodosModais() {
-    if (typeof fecharModal === 'function') {
-      fecharModal('modalCadastroCategoria');
-      fecharModal('modalEdicaoCategoria');
-      fecharModal('modalExclusaoCategoria');
-    }
   }
 
   consultar() {
