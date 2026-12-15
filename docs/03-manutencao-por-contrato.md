@@ -75,6 +75,8 @@ item é devido se m >= 0 e m % intervalo(periodicidade) == 0
 
 Exemplo com data base em 01/2026: em 01/2026 vencem os itens mensais, trimestrais e anuais; em 02/2026 só os mensais; em 04/2026 os mensais e os trimestrais.
 
+**Atraso não muda o calendário:** o ciclo conta sempre da data base, não da execução. Num contrato trimestral, se a preventiva de 09/2026 for feita em 10/2026 (1 mês de atraso), a próxima continua em 12/2026, 2 meses depois.
+
 Itens antigos sem a coluna de periodicidade são lidos pelo prefixo da descrição (`[Anual] Trocar capacitor`). Se não houver nada, valem como **mensal**. A migração que grava a coluna é `migrarPeriodicidadeChecklist()`.
 
 **O que é criado:**
@@ -124,7 +126,7 @@ A função é `buscarIndicadoresManutencao()` em [DashboardBackend.js](../apps/C
 - itens dessas OS com resultado diferente de `pendente`;
 - o percentual é calculado sobre o total de itens.
 
-**Preventivas atrasadas:** não concluídas e com a data prevista já passada, de qualquer competência (a de um mês anterior que ficou para trás também conta).
+**Preventivas atrasadas:** não concluídas e com a data prevista já passada, de qualquer competência. Em cada contrato conta só o **último chamado preventivo** (não cancelado, até o mês atual); preventiva sem contrato conta sempre.
 
 **Corretivas fora do prazo:** tipo `corretiva` com prazo de SLA vencido (seção 5).
 

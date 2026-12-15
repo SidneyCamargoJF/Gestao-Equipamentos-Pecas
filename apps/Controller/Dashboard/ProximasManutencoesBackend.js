@@ -5,7 +5,9 @@
 //   prazo já vencido) vêm como atrasadas -- mesmas regras de gerarPreventivasDoMes_
 //   (contrato vigente no mês, serviço Preventiva, itens do checklist
 //   devidos pela periodicidade, equipamentos ativos da categoria/tipo),
-//   só leitura.
+//   só leitura. O atraso conta a partir do último chamado preventivo do
+//   contrato: meses até a competência dele não entram como atrasados (se o
+//   próprio chamado estiver vencido, ele conta em "Agendar com a empresa").
 // - "Agendar com a empresa": chamados preventivos ainda Abertos com data
 //   prevista até o fim do mês seguinte, e os Em andamento já vencidos,
 //   com o último e-mail enviado à empresa (tbl_chamado_emails).
@@ -88,6 +90,47 @@ function cacheProximasManutencoes_() {
   };
 }
 
+/**
+ * Último chamado preventivo de cada contrato: { contratoId: { id, competencia } }.
+ * É ele que decide o atraso do contrato no Dashboard. Vale o chamado automático
+ * e o manual, em qualquer situação menos cancelado; sem competência gravada,
+ * usa o mês da data prevista ou o da abertura. Chamado de mês futuro (gerado
+ * com antecedência) só vale quando o contrato não tem outro até o mês atual:
+ * senão esconderia o atraso.
+ */
+function ultimaPreventivaPorContrato_(chamados) {
+  const tz = Session.getScriptTimeZone();
+  const atual = competenciaAtual_();
+  const ultima = {};
+  chamados.forEach(function (l) {
+    const contratoId = Number(l[ticketsContratoIdCol - 1]);
+    if (!contratoId || String(l[ticketsTypeCol - 1] || '').trim().toLowerCase() !== 'preventiva') return;
+    if (String(l[ticketsStatusCol - 1] || '').trim().toLowerCase() === 'cancelado') return;
+    let comp = String(l[ticketsCompetenciaCol - 1] || '').trim();
+    if (!parseCompetencia_(comp)) {
+      const d = parseDataFlex(l[ticketsDataPrevistaCol - 1]) || parseDataFlex(l[ticketsDtAberturaCol - 1]);
+      if (!d) return;
+      comp = Utilities.formatDate(d, tz, 'yyyy-MM');
+    }
+    const novo = { id: Number(l[0]), competencia: comp };
+    const u = ultima[contratoId];
+    const futuro = comp > atual;
+    if (!u) { ultima[contratoId] = novo; return; }
+    const uFuturo = u.competencia > atual;
+    const troca = futuro !== uFuturo ? uFuturo                                   // até o mês atual vale mais que futuro
+      : comp === u.competencia ? novo.id > u.id
+      : futuro ? comp < u.competencia : comp > u.competencia;                    // entre futuros, o mais próximo
+    if (troca) ultima[contratoId] = novo;
+  });
+  return ultima;
+}
+
+/** O chamado preventivo conta para o atraso? Só o último do contrato (sem contrato, cada um conta). */
+function preventivaContaAtraso_(linha, ultimas) {
+  const u = ultimas[Number(linha[ticketsContratoIdCol - 1])];
+  return !u || u.id === Number(linha[0]);
+}
+
 /** Painel "Próximas manutenções" do Dashboard. */
 function buscarProximasManutencoes() {
   try {
@@ -100,12 +143,16 @@ function buscarProximasManutencoes() {
     // ----- abrir chamado: 6 meses para trás até o mês seguinte
     const analisadas = [];
     for (let k = -MESES_ATRAS_PREVENTIVAS; k <= 1; k++) analisadas.push(competenciaSomarMeses_(atual, k));
+    const ultimaPreventiva = ultimaPreventivaPorContrato_(cache.chamados);
     const abrir = [];
     analisadas.forEach(function (comp) {
       preventivasPrevistasNaCompetencia_(comp, cache).forEach(function (p) {
         if (p.chamadoId) return;
         const prevista = parseDataFlex(p.dataPrevista);
         p.atrasado = comp < atual || (!!prevista && inicioDoDia(prevista) < hoje);
+        // o atraso conta a partir do último chamado do contrato
+        const ultimo = ultimaPreventiva[p.contratoId];
+        if (p.atrasado && ultimo && comp <= ultimo.competencia) return;
         abrir.push(p);
       });
     });
@@ -123,7 +170,7 @@ function buscarProximasManutencoes() {
         if (String(l[ticketsTypeCol - 1] || '').trim().toLowerCase() !== 'preventiva') return false;
         const st = String(l[ticketsStatusCol - 1] || '').trim().toLowerCase();
         const prevista = parseDataFlex(l[ticketsDataPrevistaCol - 1]);
-        if (st === 'em andamento') return !!prevista && inicioDoDia(prevista) < hoje;   // começou e venceu
+        if (st === 'em andamento') return !!prevista && inicioDoDia(prevista) < hoje && preventivaContaAtraso_(l, ultimaPreventiva);   // começou e venceu
         if (st !== 'aberto') return false;
         return !prevista || inicioDoDia(prevista) <= limite;
       })
@@ -133,7 +180,7 @@ function buscarProximasManutencoes() {
         const c = contratos[Number(l[ticketsContratoIdCol - 1])] || {};
         return {
           id: id, assunto: String(l[ticketsReasonCol - 1] || ''), contrato: c.numero || '', empresa: c.empresa || String(l[ticketsAtribuidoCol - 1] || ''),
-          dataPrevista: String(l[ticketsDataPrevistaCol - 1] || ''), atrasado: !!prevista && inicioDoDia(prevista) < hoje,
+          dataPrevista: String(l[ticketsDataPrevistaCol - 1] || ''), atrasado: !!prevista && inicioDoDia(prevista) < hoje && preventivaContaAtraso_(l, ultimaPreventiva),
           emAndamento: String(l[ticketsStatusCol - 1] || '').trim().toLowerCase() === 'em andamento',
           ultimoEmail: emails[id] || null, _ts: prevista ? prevista.getTime() : 0
         };

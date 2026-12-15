@@ -289,12 +289,14 @@ function buscarIndicadoresManutencao() {
     if (s !== 'concluido' && prevista && inicioDoDia(prevista) < inicioDoDia(agora)) prev.atrasadas++;
   });
 
-  // Atrasadas: TODA preventiva não concluída com a data prevista vencida,
-  // de qualquer competência (a do mês passado que ficou para trás também conta).
+  // Atrasadas: preventiva não concluída com a data prevista vencida, de
+  // qualquer competência, quando é o último chamado preventivo do contrato
+  // (havendo um mais novo, é ele que vale).
   // A lista (mais atrasadas primeiro) aparece no painel "Situação das preventivas".
   const hojeIni = inicioDoDia(agora);
+  const ultimasPreventivas = ultimaPreventivaPorContrato_(chamados);
   const atrasadasLista = chamados
-    .filter(l => tipo(l) === 'preventiva' && status(l) !== 'concluido')
+    .filter(l => tipo(l) === 'preventiva' && status(l) !== 'concluido' && preventivaContaAtraso_(l, ultimasPreventivas))
     .map(l => ({ l: l, prevista: parseDataFlex(l[ticketsDataPrevistaCol - 1]) }))
     .filter(x => x.prevista && inicioDoDia(x.prevista) < hojeIni)
     .map(x => ({
