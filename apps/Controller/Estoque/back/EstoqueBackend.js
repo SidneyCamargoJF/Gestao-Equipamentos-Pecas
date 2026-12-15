@@ -345,7 +345,7 @@ function estornarMovimentoEstoque(idInput, motivo) {
       if (idx === -1) return { sucesso: false, mensagem: 'Movimentação não encontrada.' };
       const l = movs[idx];
       if (String(l[movDtExclusaoCol] || '').trim()) return { sucesso: false, mensagem: 'Esta movimentação já foi excluída.' };
-      if (String(l[movOrigemCol]) === 'nota_fiscal') return { sucesso: false, mensagem: 'Entrada de nota fiscal: altere ou desative a nota em Compras > Notas fiscais.' };
+      if (String(l[movOrigemCol]) === 'nota_fiscal') return { sucesso: false, mensagem: 'Entrada de nota fiscal: altere ou exclua a nota em Compras > Notas fiscais.' };
       // estornar uma entrada/ajuste positivo não pode deixar o saldo negativo
       const saldo = (saldosEstoque_()[Number(l[movPecaIdCol])] || { saldo: 0 }).saldo;
       if (saldo - efeitoMov_(l) < 0) return { sucesso: false, mensagem: 'A exclusão deixaria o saldo negativo (saldo atual ' + saldo + ').' };

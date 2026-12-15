@@ -317,7 +317,7 @@ function desativarEquipamento(idInput) {
         aba.getRange(linhaReal, model.colDtExclusao + 1).setValue(dataHoje);
         aba.getRange(linhaReal, model.colActive + 1).setValue('N');
         aba.getRange(linhaReal, 1, 1, Math.min(model.numColumns, aba.getMaxColumns())).setBackground('#F4CCCC');
-        return { sucesso: true, mensagem: "Equipamento desativado com sucesso!" };
+        return { sucesso: true, mensagem: "Equipamento excluído com sucesso!" };
       }
     }
     return { sucesso: false, mensagem: "Equipamento não encontrado." };

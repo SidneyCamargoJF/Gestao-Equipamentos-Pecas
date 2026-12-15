@@ -266,7 +266,7 @@
         <td>${estEsc(m.usuario)}</td>
         <td class="acao-cell">${m.podeEstornar
           ? `<button class="btn-acao" title="Editar" onclick="editarMovimentoEstoqueUI(${Number(m.id)})">✏️</button><button class="btn-acao" title="Excluir" onclick="estornarMovimentoEstoqueUI(${Number(m.id)})">🗑️</button>`
-          : (m.origem === 'nota_fiscal' && !m.estornado ? '<span class="est-acao-nf" title="Altere ou desative a nota em Compras > Notas fiscais">pela nota</span>' : '')}</td>
+          : (m.origem === 'nota_fiscal' && !m.estornado ? '<span class="est-acao-nf" title="Altere ou exclua a nota em Compras > Notas fiscais">pela nota</span>' : '')}</td>
       </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;">Nenhuma movimentação encontrada.</td></tr>';
   }
 

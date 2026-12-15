@@ -286,7 +286,7 @@ function renderTabelaChamados(lista) {
 
         const btnExcluir = f.desativado
         ? `<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarChamadoUI('${f.id}')">♻️</button>`
-        : `<button class="btn-acao btn-excluir-linha" title="Desativar" onclick="confirmarExclusaoChamado('${f.id}')">🗑️</button>`;
+        : `<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="confirmarExclusaoChamado('${f.id}')">🗑️</button>`;
 
         const btnVer = `
             <span class="chamado-ver-wrapper">
@@ -363,7 +363,7 @@ async function executarExclusaoChamado() {
         consultarChamados();
     } catch (error) {
         console.error('Erro ao desativar chamado:', error);
-        alert('Erro ao desativar chamado.');
+        alert('Erro ao excluir chamado.');
     }
 }
 

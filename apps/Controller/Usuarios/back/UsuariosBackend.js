@@ -176,12 +176,12 @@ function cadastrarUsuario_(matriculaInput, usuarioInput, nomeInput, lotacaoInput
 function desativarUsuario(idInput) {
   try {
     const gestor = gestorUsuarios_();
-    if (!gestor) return { sucesso: false, mensagem: "Somente administradores e diretores podem desativar usuários." };
+    if (!gestor) return { sucesso: false, mensagem: "Somente administradores e diretores podem excluir usuários." };
     const id = Number(idInput);
     if (!id) {
       return { sucesso: false, mensagem: "ID do usuário inválido." };
     }
-    if (id === gestor.id) return { sucesso: false, mensagem: "Você não pode desativar o seu próprio usuário." };
+    if (id === gestor.id) return { sucesso: false, mensagem: "Você não pode excluir o seu próprio usuário." };
 
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const aba = planilha.getSheetByName(userTableName);
@@ -197,12 +197,12 @@ function desativarUsuario(idInput) {
     if (linha === -1) {
       return { sucesso: false, mensagem: "Usuário não encontrado." };
     }
-    if (alvoAcimaDoGestor_(dados[linha - firstLineUsers], gestor)) return { sucesso: false, mensagem: "Você não pode desativar um usuário de nível acima do seu." };
+    if (alvoAcimaDoGestor_(dados[linha - firstLineUsers], gestor)) return { sucesso: false, mensagem: "Você não pode excluir um usuário de nível acima do seu." };
 
     const dataHoje = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
     aba.getRange(linha, userDtExclusaoCol + 1).setValue(dataHoje);
 
-    return { sucesso: true, mensagem: "Usuário desativado com sucesso!" };
+    return { sucesso: true, mensagem: "Usuário excluído com sucesso!" };
 
   } catch (e) {
     return { sucesso: false, mensagem: "Erro no servidor: " + e.message };

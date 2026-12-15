@@ -80,7 +80,7 @@ function renderTabelaUsuarios(lista) {
                 ${u.desativado ? '' : `<button class="btn-acao" title="Editar" onclick="editarUsuarioUI('${u.id}')">✏️</button>`}
                 ${u.desativado
                     ? `<button class="btn-acao" title="Reativar" onclick="reativarUsuarioUI('${u.id}')">♻️</button>`
-                    : `<button class="btn-acao" title="Desativar" onclick="desativarUsuarioUI('${u.id}')">🗑️</button>`}` : ''}
+                    : `<button class="btn-acao" title="Excluir" onclick="desativarUsuarioUI('${u.id}')">🗑️</button>`}` : ''}
             </td>
         </tr>
     `).join('');
@@ -170,7 +170,7 @@ function cancelarEdicaoUsuarioUI() {
 }
 
 async function desativarUsuarioUI(id) {
-    if (!(await confirmarModal('Desativar esse usuário?', { titulo: 'Desativar usuário', confirmar: 'Desativar' }))) return;
+    if (!(await confirmarModal('Excluir esse usuário?', { titulo: 'Excluir usuário', confirmar: 'Excluir' }))) return;
 
     try {
         const resposta = await runServerFunction('desativarUsuario', id);
@@ -181,7 +181,7 @@ async function desativarUsuarioUI(id) {
         consultarUsuarios();
     } catch (error) {
         console.error('Erro ao desativar usuário:', error);
-        alert('Erro ao desativar usuário.');
+        alert('Erro ao excluir usuário.');
     }
 }
 

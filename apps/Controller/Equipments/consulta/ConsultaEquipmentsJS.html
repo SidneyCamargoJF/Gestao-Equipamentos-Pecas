@@ -224,7 +224,7 @@
 
       const btnExcluir = eq.desativada
         ? `<button class="btn-acao btn-reativar-linha" title="${eq.desfeito ? 'Reverter o desfazimento (volta a ativo)' : 'Reativar'}" onclick="reativarEquipamentoUI('${eq.id}')">♻️</button>`
-        : `<button class="btn-acao btn-excluir-linha" title="Desativar" onclick="abrirModalExclusaoEquipamento('${eq.id}')">🗑️</button>`;
+        : `<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="abrirModalExclusaoEquipamento('${eq.id}')">🗑️</button>`;
 
       // desfazimento (baixa patrimonial): só para os ativos
       const btnDesfazer = eq.desativada ? ''

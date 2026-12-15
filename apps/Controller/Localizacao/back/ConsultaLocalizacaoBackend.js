@@ -126,7 +126,7 @@ function desativarLocalizacao(idInput) {
 
     const dados = ReadLocalizacoesCompleto();
     const idx = dados.findIndex(l => Number(l[localIdCol - 1]) === id);
-    if (idx === -1) return { sucesso: false, mensagem: 'Localização não encontrada (ou já desativada).' };
+    if (idx === -1) return { sucesso: false, mensagem: 'Localização não encontrada (ou já excluída).' };
 
     const linhaReal = idx + firstLineLocal;
     const dataHoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
@@ -135,7 +135,7 @@ function desativarLocalizacao(idInput) {
     aba.getRange(linhaReal, LocalDtAlteracao).setValue(dataHoje);
     aba.getRange(linhaReal, 1, 1, numColumnsLocal).setBackground('#F4CCCC');
 
-    return { sucesso: true, mensagem: 'Localização desativada com sucesso.' };
+    return { sucesso: true, mensagem: 'Localização excluída com sucesso.' };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }

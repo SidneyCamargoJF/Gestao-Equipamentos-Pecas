@@ -152,7 +152,7 @@ function desativarFornecedor(idInput) {
         abaTabelaFornecedor.getRange(linhaReal, supplierStatusCol).setValue("Inativo");
         abaTabelaFornecedor.getRange(linhaReal, 1, 1, numColumnsupplier).setBackground("#F4CCCC");
 
-        return { sucesso: true, mensagem: "Fornecedor desativado com sucesso." };
+        return { sucesso: true, mensagem: "Fornecedor excluído com sucesso." };
       }
     }
 

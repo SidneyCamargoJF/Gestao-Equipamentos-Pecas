@@ -113,7 +113,7 @@ function desativarCategoriaPeca(idInput) {
 
     const dados = ReadCategoriasPeca();
     const idx = dados.findIndex(l => Number(l[categoriaPecaIdCol]) === id);
-    if (idx === -1) return { sucesso: false, mensagem: 'Categoria não encontrada (ou já desativada).' };
+    if (idx === -1) return { sucesso: false, mensagem: 'Categoria não encontrada (ou já excluída).' };
 
     const linhaReal = idx + firstLineCategoriaPeca;
     const dataHoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
@@ -122,7 +122,7 @@ function desativarCategoriaPeca(idInput) {
     aba.getRange(linhaReal, categoriaPecaDtAlteracaoCol + 1).setValue(dataHoje);
     aba.getRange(linhaReal, 1, 1, numColumnsCategoriaPeca).setBackground('#F4CCCC');
 
-    return { sucesso: true, mensagem: 'Categoria desativada com sucesso.' };
+    return { sucesso: true, mensagem: 'Categoria excluída com sucesso.' };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }

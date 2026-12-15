@@ -416,7 +416,7 @@
 
           const btnExcluir = p.desativada
             ? `<button class="btn-acao btn-reativar-linha" title="Reativar" onclick="reativarPecaUI('${p.id}')">♻️</button>`
-            : `<button class="btn-acao btn-excluir-linha" title="Desativar" onclick="desativarPecaUI('${p.id}')">🗑️</button>`;
+            : `<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="desativarPecaUI('${p.id}')">🗑️</button>`;
 
           // Garantia: abre o acionamento (garantia vigente) ou mostra o que está em andamento
           const btnGarantia = p.garantia_aberta_id
@@ -483,8 +483,8 @@
         if (!id) return;
         const peca = pecas.find(p => String(p.id) === String(id));
         const nome = peca ? '"' + peca.nome + '"' : 'esta peça';
-        const ok = await confirmarModal('Desativar ' + nome + '? Ela sai da consulta, mas continua guardada: um administrador pode vê-la em "Mostrar excluídos" e reativar.',
-          { titulo: 'Desativar peça', confirmar: 'Desativar' });
+        const ok = await confirmarModal('Excluir ' + nome + '? Ela sai da consulta, mas continua guardada: um administrador pode vê-la em "Mostrar excluídos" e reativar.',
+          { titulo: 'Excluir peça', confirmar: 'Excluir' });
         if (!ok) return;
 
         let resposta;
@@ -492,11 +492,11 @@
           resposta = await runServerFunction('desativarPeca', id);
         } catch (err) {
           console.error('Erro ao desativar peça:', err);
-          mostrarMensagem('Não foi possível desativar: ' + ((err && err.message) || err || 'erro de conexão com o servidor.'), 'erro');
+          mostrarMensagem('Não foi possível excluir: ' + ((err && err.message) || err || 'erro de conexão com o servidor.'), 'erro');
           return;
         }
         if (!resposta || resposta.sucesso !== true) {
-          mostrarMensagem((resposta && resposta.mensagem) || 'O servidor não confirmou a desativação. Atualize a página e tente de novo.', 'erro');
+          mostrarMensagem((resposta && resposta.mensagem) || 'O servidor não confirmou a exclusão. Atualize a página e tente de novo.', 'erro');
           return;
         }
         mostrarMensagem(resposta.mensagem || 'Peça desativada.', 'sucesso');

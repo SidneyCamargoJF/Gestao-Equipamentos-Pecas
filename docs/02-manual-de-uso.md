@@ -12,7 +12,7 @@ Padrões das consultas:
 
 - **Filtros e lista:** cada consulta tem filtros no topo e a lista de resultados abaixo. Os registros **excluídos** (desativados) **não aparecem**. Só **administradores** veem a opção **Mostrar excluídos** em cada consulta; com ela marcada, os excluídos aparecem por último, com fundo vermelho (e dá para reativar). O servidor confere: quem não é administrador não recebe excluídos mesmo pedindo.
 - **Itens por página:** abaixo da lista, escolha quantos itens exibir (10, 20, 50 ou 100; padrão 10) e navegue com « ‹ › », vendo "1–10 de 57" e a página atual. A escolha fica guardada no navegador para cada lista. Uma nova consulta volta à página 1. Vale para chamados, contratos, equipamentos, fornecedores, marcas, localizações, peças e produtos, garantias, notas fiscais, produtos x fornecedores, estoque, movimentações, usuários e modelos de e-mail.
-- **Desativar e reativar:** os registros não são apagados. Desativar grava a data de exclusão; reativar limpa essa data.
+- **Excluir e reativar:** os registros não são apagados. Excluir grava a data de exclusão; reativar limpa essa data.
 - **Detalhes:** a lupa ou o clique na linha abre um modal com os detalhes do registro.
 
 ## Equipamentos
@@ -104,12 +104,12 @@ Menu **Compras** na barra principal, com **Notas fiscais** e **Produtos x fornec
 **Ao salvar:**
 - não aceita nota repetida (mesma chave, ou mesmo número/série do mesmo fornecedor);
 - grava a relação **produto x fornecedor** de cada item relacionado: o próximo XML desse fornecedor já vem relacionado;
-- cada item relacionado **entra no estoque** com a quantidade da nota (alterar a nota refaz as entradas; desativar tira);
+- cada item relacionado **entra no estoque** com a quantidade da nota (alterar a nota refaz as entradas; excluir tira);
 - cada item relacionado vira uma **aquisição** da peça/produto (com a nota escaneada), sugerida no e-mail de garantia;
 - a peça/produto sem data de garantia ou sem nota cadastradas recebe as desta compra.
 - o **valor** da peça/produto passa a ser o valor unitário (já com o desconto do item) da **compra mais recente** (a nota ativa de data de emissão mais nova com o item). Lançar ou editar uma nota mais antiga não muda o valor; item da nota sem valor unitário também não. Notas lançadas antes desta regra atualizam o valor quando forem abertas e salvas de novo.
 
-Desativar a nota tira as aquisições que ela gerou; reativar devolve.
+Excluir a nota tira as aquisições que ela gerou; reativar devolve.
 
 ### Produtos x fornecedores
 
@@ -126,7 +126,7 @@ Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida
 - Ações de cada item: **➕ Entrada**, **➖ Saída**, **⚖️ Ajuste de inventário**, **📜 Movimentações do item** e **⚙️ Estoque mínimo e unidade**.
 
 **Movimentações:**
-- **Entradas das notas fiscais:** automáticas, pelos itens relacionados ao cadastro em Compras → Notas fiscais. Para corrigir, altere ou desative a nota. O botão **↻ Atualizar entradas das notas** abre um modal com filtros (**período de emissão**, **nº da nota** e **item**; vazios = todas as notas; o item já vem do filtro da lista) e refaz as entradas das notas escolhidas — com o filtro de item, cada nota que tem o item é refeita inteira. Sem filtros, refaz as entradas de todas as notas (por exemplo, das notas lançadas antes do estoque existir).
+- **Entradas das notas fiscais:** automáticas, pelos itens relacionados ao cadastro em Compras → Notas fiscais. Para corrigir, altere ou exclua a nota. O botão **↻ Atualizar entradas das notas** abre um modal com filtros (**período de emissão**, **nº da nota** e **item**; vazios = todas as notas; o item já vem do filtro da lista) e refaz as entradas das notas escolhidas — com o filtro de item, cada nota que tem o item é refeita inteira. Sem filtros, refaz as entradas de todas as notas (por exemplo, das notas lançadas antes do estoque existir).
 - **Entrada sem nota:** quantidade, valor unitário (opcional) e origem obrigatória (devolução, doação, transferência...).
 - **Saída:** quantidade e destino: **chamado** (nº), **patrimônio** do equipamento ou observação. Não pode ser maior que o saldo. Saída para um chamado fica registrada nas Movimentações do chamado.
 - **Ajuste de inventário:** informe a quantidade contada e o motivo; o sistema lança a diferença.
@@ -134,7 +134,7 @@ Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida
 - A lista tem filtros por item, tipo, origem, período e busca. Entradas sem nota, saídas e ajustes têm:
   - **✏️ Editar:** abre o modal preenchido. O tipo não muda (para trocar, exclua e lance de novo). Vale a mesma validação da inclusão, com o saldo calculado sem a própria movimentação; nenhuma alteração pode deixar saldo negativo, nem no item anterior quando o item é trocado. No ajuste, a quantidade contada é o saldo que deve ficar. Saída ligada a chamado registra a alteração no histórico do chamado.
   - **🗑️ Excluir:** pede o motivo (obrigatório) num modal; é exclusão lógica (administradores veem a movimentação na lista com **Mostrar excluídas**) e não pode deixar o saldo negativo.
-- Entradas de nota fiscal mostram "pela nota": altere ou desative a nota em Compras.
+- Entradas de nota fiscal mostram "pela nota": altere ou exclua a nota em Compras.
 
 **Baixa rápida e Inventário rápido (celular):** são duas telas separadas, cada uma com o seu menu: **Estoque → Baixa rápida (celular)** e **Estoque → Inventário rápido (celular)**. Telas mínimas, um item por vez:
 - **Buscar:** digite parte do nome, marca, modelo, nº de série, local, categoria, código de barras ou o nº do item (`12` ou `#12`); toque no item.
@@ -154,7 +154,7 @@ Ficam em **Cadastros → Marcas** e **Cadastros → Localizações** (cada item 
 Fica em **Cadastros → Lotações e Setores** (só administradores e diretores). À esquerda, as lotações; ao clicar numa, à direita aparecem os **setores dela**. A busca acha pelo nome da lotação ou do setor.
 
 - **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários, as peças e os equipamentos.
-- 🗑️ desativa. Não dá para desativar uma lotação ou um setor com usuários ativos.
+- 🗑️ exclui. Não dá para excluir uma lotação ou um setor com usuários ativos.
 - São as listas de lotação e setor do cadastro de **Usuários**, do **Perfil** e do pedido de acesso no login, e a lotação de **Peças e produtos** e de **Equipamentos**.
 
 ## Fornecedores
@@ -249,7 +249,7 @@ Nas **preventivas**, as colunas Equipamento e Localização mostram **Diversos**
 
 Os chamados atrasados recebem o selo **Atrasado**. Ao passar o mouse sobre ele, aparece o motivo do atraso.
 
-**Ações em cada linha:** 👁️ ver detalhes, 📧 enviar e-mail para a empresa do contrato (abre a tela de envio, com os modelos, sem precisar abrir o detalhe), ✏️ editar e 🗑️ desativar (ou ♻️ reativar).
+**Ações em cada linha:** 👁️ ver detalhes, 📧 enviar e-mail para a empresa do contrato (abre a tela de envio, com os modelos, sem precisar abrir o detalhe), ✏️ editar e 🗑️ excluir (ou ♻️ reativar).
 
 O botão **🗓️ Gerar preventivas** abre um modal com **contrato** (todos os vigentes ou um; já vem o do filtro da consulta) e **período** (mês/ano **de** e **até**, já no mês atual; para um mês só, deixe os dois iguais; até 24 meses por vez). Depois de confirmar, gera os chamados preventivos de cada mês do período; contratos que já têm o chamado do mês são pulados, e o resumo mostra quantos foram criados por mês e o motivo dos contratos sem chamado novo. Se a propriedade `ADMINS` estiver configurada, só os administradores podem usá-lo. Veja o documento [07](07-implantacao-e-operacao.md).
 
@@ -282,7 +282,7 @@ O botão **🗓️ Gerar preventivas** abre um modal com **contrato** (todos os 
   - As observações ficam gravadas por equipamento e registradas no histórico. Excluir da lista uma observação já gravada apaga essa observação.
   - Se o chamado for reaberto e resolvido de novo, as observações anteriores já aparecem na lista.
 - Se o chamado ainda tiver itens de checklist pendentes, o motivo informado fica no histórico como justificativa das pendências.
-- **Desativar** marca o chamado como `Cancelado`. **Reativar** desfaz.
+- **Excluir** marca o chamado como `Cancelado`. **Reativar** desfaz.
 
 ### E-mail para a empresa
 

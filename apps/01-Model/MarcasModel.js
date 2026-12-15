@@ -81,7 +81,7 @@ function desativarMarca(idMarcaInput) {
     }
 
     if (linhaLocalizada === -1) {
-      return { sucesso: false, mensagem: "Marca não encontrada (ou já desativada)." };
+      return { sucesso: false, mensagem: "Marca não encontrada (ou já excluída)." };
     }
 
     const dataExclusao = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
@@ -90,7 +90,7 @@ function desativarMarca(idMarcaInput) {
     abaConsultaMarca.getRange(linhaLocalizada, brandDtAlteracaoCol + 1).setValue(dataExclusao);
     abaConsultaMarca.getRange(linhaLocalizada, 1, 1, numColumnsBrands).setBackground("#F4CCCC");
 
-    return { sucesso: true, mensagem: "Marca desativada com sucesso." };
+    return { sucesso: true, mensagem: "Marca excluída com sucesso." };
   } catch (e) {
     return { sucesso: false, mensagem: "Erro no servidor: " + e.message };
   }

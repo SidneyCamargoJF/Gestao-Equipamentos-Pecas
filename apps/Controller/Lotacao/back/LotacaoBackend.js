@@ -178,11 +178,11 @@ function mudarSituacaoLotacao_(id, desativar) {
   const nome = textoLotacao_(lista[idx][lotacaoNomeCol]);
   if (desativar) {
     const n = linhasUsuariosLotacao_(nome, undefined, true).length;
-    if (n) return { sucesso: false, mensagem: 'Não dá para desativar: ' + n + ' usuário(s) nesta lotação. Troque a lotação deles antes.' };
+    if (n) return { sucesso: false, mensagem: 'Não dá para excluir: ' + n + ' usuário(s) nesta lotação. Troque a lotação deles antes.' };
   }
   const aba = abaLotacoes_(), linha = idx + firstLineLotacoes;
   aba.getRange(linha, lotacaoDtExclusaoCol + 1, 1, 2).setValues([[desativar ? hojeLotacao_() : '', hojeLotacao_()]]);
-  return { sucesso: true, mensagem: desativar ? 'Lotação desativada com sucesso!' : 'Lotação reativada com sucesso!', id: id, nome: nome };
+  return { sucesso: true, mensagem: desativar ? 'Lotação excluída com sucesso!' : 'Lotação reativada com sucesso!', id: id, nome: nome };
 }
 
 function desativarLotacao(idInput) { return gravarLotacao_(function () { return mudarSituacaoLotacao_(Number(idInput), true); }); }
@@ -236,11 +236,11 @@ function mudarSituacaoSetor_(id, desativar) {
   if (desativar) {
     const lotacao = ReadLotacoes_().find(function (l) { return Number(l[lotacaoIdCol]) === Number(lista[idx][setorLotacaoIdCol]); });
     const n = lotacao ? linhasUsuariosLotacao_(lotacao[lotacaoNomeCol], nome, true).length : 0;
-    if (n) return { sucesso: false, mensagem: 'Não dá para desativar: ' + n + ' usuário(s) neste setor. Troque o setor deles antes.' };
+    if (n) return { sucesso: false, mensagem: 'Não dá para excluir: ' + n + ' usuário(s) neste setor. Troque o setor deles antes.' };
   }
   const aba = abaSetores_(), linha = idx + firstLineSetores;
   aba.getRange(linha, setorDtExclusaoCol + 1, 1, 2).setValues([[desativar ? hojeLotacao_() : '', hojeLotacao_()]]);
-  return { sucesso: true, mensagem: desativar ? 'Setor desativado com sucesso!' : 'Setor reativado com sucesso!', id: id, nome: nome };
+  return { sucesso: true, mensagem: desativar ? 'Setor excluído com sucesso!' : 'Setor reativado com sucesso!', id: id, nome: nome };
 }
 
 function desativarSetor(idInput) { return gravarLotacao_(function () { return mudarSituacaoSetor_(Number(idInput), true); }); }

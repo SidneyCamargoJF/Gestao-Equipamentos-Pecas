@@ -222,7 +222,7 @@ function desativarChamado(idInput) {
                 abaChamados.getRange(linhaReal, ticketsDtExclusaoCol).setValue(dataAtual);
                 abaChamados.getRange(linhaReal, 1, 1, numColumnsTickets).setBackground("#F4CCCC");
                 adicionarHistoricoSistema_(idBuscado, 'Chamado desativado');
-                return { sucesso: true, mensagem: "Chamado desativado com sucesso." };
+                return { sucesso: true, mensagem: "Chamado excluído com sucesso." };
             }
         }
         return { sucesso: false, mensagem: "Chamado não encontrado (ID " + idBuscado + ")." };

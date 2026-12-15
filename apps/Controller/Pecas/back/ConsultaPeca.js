@@ -251,7 +251,7 @@ function desativarPeca(idInput) {
         abaRegistroPecas.getRange(linhaReal, partsDtExclusaoCol + 1).setValue(dataExclusao);
         abaRegistroPecas.getRange(linhaReal, 1, 1, numColumnsParts).setBackground("#F4CCCC");
         SpreadsheetApp.flush();
-        return { sucesso: true, mensagem: "Peça desativada com sucesso!" };
+        return { sucesso: true, mensagem: "Peça excluída com sucesso!" };
       }
       return { sucesso: false, mensagem: "Peça não encontrada (ID " + idBuscado + ")." };
     });

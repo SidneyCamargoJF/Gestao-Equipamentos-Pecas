@@ -200,13 +200,13 @@
           ${n.desativada
             ? `<button class="btn-acao" title="Reativar" onclick="reativarNotaFiscalUI(${Number(n.id)})">♻️</button>`
             : `<button class="btn-acao" title="Editar" onclick="trocarPagina('notas-form', ${Number(n.id)})">✏️</button>
-               <button class="btn-acao" title="Desativar" onclick="desativarNotaFiscalUI(${Number(n.id)})">🗑️</button>`}
+               <button class="btn-acao" title="Excluir" onclick="desativarNotaFiscalUI(${Number(n.id)})">🗑️</button>`}
         </td>
       </tr>`).join('');
   }
 
   async function desativarNotaFiscalUI(id) {
-    if (!(await confirmarModal('Desativar esta nota fiscal? As aquisições que ela gerou nos itens também saem.', { titulo: 'Desativar nota fiscal', confirmar: 'Desativar' }))) return;
+    if (!(await confirmarModal('Excluir esta nota fiscal? As aquisições que ela gerou nos itens também saem.', { titulo: 'Excluir nota fiscal', confirmar: 'Excluir' }))) return;
     const r = await runServerFunction('desativarNotaFiscal', id);
     alert(r.mensagem);
     if (r.sucesso) consultarNotasFiscais();

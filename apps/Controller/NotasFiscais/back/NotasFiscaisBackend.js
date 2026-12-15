@@ -745,15 +745,15 @@ function alterarSituacaoNotaFiscal_(idInput, desativar) {
         if (negativos) {
           return {
             sucesso: false,
-            mensagem: 'Não foi possível desativar a nota: parte das entradas dela já saiu do estoque e o saldo ficaria negativo.\n' +
-              negativos.join('\n') + '\nRegistre uma entrada de ajuste em Estoque ou corrija as saídas antes de desativar a nota.'
+            mensagem: 'Não foi possível excluir a nota: parte das entradas dela já saiu do estoque e o saldo ficaria negativo.\n' +
+              negativos.join('\n') + '\nRegistre uma entrada de ajuste em Estoque ou corrija as saídas antes de excluir a nota.'
           };
         }
       }
       aba.getRange(idx + firstLineNotasFiscais, nfDtExclusaoCol + 1).setValue(desativar ? hojeNF_() : '');
       sincronizarAquisicoesNota_(id);
       sincronizarEntradasNota_(id);   // desativada: as entradas dela saem do estoque
-      return { sucesso: true, mensagem: desativar ? 'Nota fiscal desativada.' : 'Nota fiscal reativada.' };
+      return { sucesso: true, mensagem: desativar ? 'Nota fiscal excluída.' : 'Nota fiscal reativada.' };
     });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };

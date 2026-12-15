@@ -27,7 +27,7 @@ function acoesLotacao(tipo, item) {
   return item.desativado
     ? `<button type="button" class="btn-acao" title="Reativar" onclick="mudarSituacaoLotacaoUI(event, '${tipo}', ${item.id}, false)">♻️</button>`
     : `<button type="button" class="btn-acao" title="Editar" onclick="event.stopPropagation(); editar${tipo}UI(${item.id})">✏️</button>
-       <button type="button" class="btn-acao" title="Desativar" onclick="mudarSituacaoLotacaoUI(event, '${tipo}', ${item.id}, true)">🗑️</button>`;
+       <button type="button" class="btn-acao" title="Excluir" onclick="mudarSituacaoLotacaoUI(event, '${tipo}', ${item.id}, true)">🗑️</button>`;
 }
 
 function desenharLotacoes() {
@@ -100,7 +100,7 @@ async function editarSetorUI(id) {
 async function mudarSituacaoLotacaoUI(evento, tipo, id, desativar) {
   evento.stopPropagation();   // não troca a lotação escolhida
   const oQue = tipo === 'Lotacao' ? 'esta lotação' : 'este setor';
-  const verbo = desativar ? 'Desativar' : 'Reativar';
+  const verbo = desativar ? 'Excluir' : 'Reativar';
   if (!(await confirmarModal(verbo + ' ' + oQue + '?', { titulo: verbo, confirmar: verbo }))) return;
   if (await gravarLotacaoUI((desativar ? 'desativar' : 'reativar') + tipo, id)) await consultarLotacoes();
 }

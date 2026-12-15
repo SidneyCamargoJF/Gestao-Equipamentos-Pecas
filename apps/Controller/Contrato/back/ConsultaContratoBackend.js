@@ -237,7 +237,7 @@ function desativarContrato(idInput) {
         abaContratos.getRange(linhaReal, contractDataAletracaoCol + 1).setValue(dataAtual);
         abaContratos.getRange(linhaReal, contractActiveCol + 1).setValue("N");
         abaContratos.getRange(linhaReal, 1, 1, Math.min(numColumnsContracts, abaContratos.getMaxColumns())).setBackground("#F4CCCC");
-        return { sucesso: true, mensagem: "Contrato desativado com sucesso." };
+        return { sucesso: true, mensagem: "Contrato excluído com sucesso." };
       }
     }
     return { sucesso: false, mensagem: "Contrato não encontrado (ID " + idBuscado + ")." };
