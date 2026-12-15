@@ -294,6 +294,10 @@ function renderTabelaChamados(lista) {
                 ${f.temAnexo ? '<span class="chamado-anexo-selo" title="Tem anexo">📁</span>' : ''}
             </span>`;
 
+        // mesma tela de envio do detalhe do chamado (ModelosEmailJS)
+        const btnEmail = f.excluido ? ''
+        : `<button type="button" class="btn-acao btn-email-linha" title="Enviar e-mail para a empresa" aria-label="Enviar e-mail para a empresa" onclick="abrirEmailChamado(${Number(f.id)})">📧</button>`;
+
         tr.innerHTML = `
         <div class="gtable-cell" role="cell">${f.id}</div>
         <div class="gtable-cell" role="cell">${escapeHtml(f.motivo)}${f.contrato
@@ -310,6 +314,7 @@ function renderTabelaChamados(lista) {
         <div class="gtable-cell" role="cell">${escapeHtml(f.dataAbertura)}</div>
         <div class="gtable-cell gtable-cell-end" role="cell">
             ${btnVer}
+            ${btnEmail}
             ${btnEditar}
             ${btnExcluir}
         </div>
