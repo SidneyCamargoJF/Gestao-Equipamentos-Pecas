@@ -83,7 +83,7 @@
       return `
       <tr class="${linha}">
         <td><strong>${estEsc(it.nome)}</strong>${it.numeroSerie ? '<br><small>NS ' + estEsc(it.numeroSerie) + '</small>' : ''}</td>
-        <td>${it.tipo === 'produto' ? 'Produto' : 'Peça'}</td>
+        <td>${it.tipo === 'produto' ? 'Material de consumo' : 'Peça'}</td>
         <td>${it.categoria ? estEsc(it.categoria) : '—'}</td>
         <td>${estEsc([it.marca, it.modelo].filter(Boolean).join(' / '))}</td>
         <td class="est-num"><strong>${estQtd(it.saldo)}</strong> <small>${estEsc(it.unidade)}</small></td>
@@ -110,10 +110,23 @@
     return (r && r.itens) || [];
   }
 
-  async function abrirMovimentoEstoqueUI(tipo, pecaId) {
-    const itens = await estoqueItensParaEscolha();
+  // Listas da entrada: fornecedores ativos e lotações/setores
+  async function estCarregarProcedencia(fornecedor, lotacao, setor) {
+    let nomes = [];
+    try { nomes = (await runServerFunction('listarFornecedoresNF') || []).map(f => f.nome); }
+    catch (e) { console.error('Erro ao buscar fornecedores:', e); }
+    preencherListaLotacao_('estMovFornecedor', nomes, fornecedor, 'Selecione o fornecedor...');
+    await carregarLotacoesLista();
+    preencherLotacaoSetor('estoque', lotacao || '', setor || '');
+  }
+
+  // procedencia (edição de entrada): { origem, fornecedor, lotacao, setor }
+  async function abrirMovimentoEstoqueUI(tipo, pecaId, procedencia) {
+    const pr = procedencia || {};
+    const [itens] = await Promise.all([estoqueItensParaEscolha(), estCarregarProcedencia(pr.fornecedor, pr.lotacao, pr.setor)]);
+    document.getElementById('estMovOrigemEntrada').value = pr.origem || 'compra';
     const sel = document.getElementById('estMovItem');
-    sel.innerHTML = '<option value="">Escolha a peça/produto...</option>' + itens.slice()
+    sel.innerHTML = '<option value="">Escolha a peça/material...</option>' + itens.slice()
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
       .map(i => `<option value="${Number(i.id)}" data-saldo="${i.saldo}" data-unidade="${estEsc(i.unidade)}">${estEsc(i.nome)}${i.modelo ? ' — ' + estEsc(i.modelo) : ''}</option>`).join('');
     sel.value = pecaId ? String(pecaId) : '';
@@ -137,7 +150,7 @@
   async function editarMovimentoEstoqueUI(id) {
     const m = estoqueMovs.find(x => Number(x.id) === Number(id));
     if (!m) return;
-    await abrirMovimentoEstoqueUI(m.tipo, m.pecaId);
+    await abrirMovimentoEstoqueUI(m.tipo, m.pecaId, m.tipo === 'entrada' ? m : null);
     const set = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = v === undefined || v === null ? '' : v; };
     set('estMovEditId', m.id);
     document.getElementById('estMovTipo').disabled = true;
@@ -167,14 +180,19 @@
     mostra('estMovCampoContada', tipo === 'ajuste');
     mostra('estMovCampoValor', tipo === 'entrada');
     mostra('estMovDestino', tipo === 'saida');
+    const origemEntrada = document.getElementById('estMovOrigemEntrada').value;
+    mostra('estMovProcedencia', tipo === 'entrada');
+    mostra('estMovCampoFornecedor', origemEntrada === 'compra');
+    mostra('estMovCampoLotacao', origemEntrada === 'secao');
+    mostra('estMovCampoSetor', origemEntrada === 'secao');
     const editando = !!(document.getElementById('estMovEditId') || {}).value;
     document.getElementById('estMovTitulo').textContent = (editando ? '✏️ Editar: ' : '📦 ') + (ESTOQUE_TIPO_MOV[tipo] || 'Movimentação');
     document.getElementById('estMovObsRotulo').textContent =
-      tipo === 'entrada' ? 'Origem da entrada * (ex.: devolução, doação, transferência)' :
+      tipo === 'entrada' ? (origemEntrada === 'manual' ? 'De onde veio * (ex.: devolução, doação)' : 'Observação') :
       tipo === 'ajuste' ? 'Motivo do ajuste *' : 'Observação (obrigatória se não houver chamado nem patrimônio)';
     document.getElementById('estMovSaldo').textContent = saldo === null ? '' : 'Saldo atual: ' + estQtd(saldo) + ' ' + unidade;
     document.getElementById('estMovAjuda').textContent = tipo === 'entrada'
-      ? 'Compras com nota fiscal entram sozinhas pelo menu Compras > Notas fiscais (itens relacionados ao cadastro).'
+      ? 'Use para o que não tem nota lançada no sistema: as compras com nota fiscal entram sozinhas pelo menu Compras > Notas fiscais (itens relacionados ao cadastro).'
       : tipo === 'ajuste' ? 'Informe a quantidade contada no inventário; o sistema lança a diferença.' : 'A saída não pode ser maior que o saldo.';
   }
 
@@ -183,10 +201,13 @@
     const dados = {
       tipo: v('estMovTipo'), pecaId: v('estMovItem'), quantidade: v('estMovQuantidade').trim(), novaQuantidade: v('estMovContada').trim(),
       data: v('estMovData'), valorUnitario: v('estMovValor').trim(), chamadoId: v('estMovChamado').trim(), patrimonio: v('estMovPatrimonio').trim(),
-      observacao: v('estMovObservacao').trim()
+      observacao: v('estMovObservacao').trim(), origemEntrada: v('estMovOrigemEntrada'), fornecedor: v('estMovFornecedor'),
+      lotacao: v('estMovLotacao'), setor: v('estMovSetor')
     };
-    if (!dados.pecaId) { alert('Escolha a peça/produto.'); return; }
+    if (!dados.pecaId) { alert('Escolha a peça/material.'); return; }
     if (dados.tipo === 'ajuste' ? dados.novaQuantidade === '' : !dados.quantidade) { alert('Informe a quantidade.'); return; }
+    if (dados.tipo === 'entrada' && dados.origemEntrada === 'compra' && !dados.fornecedor) { alert('Escolha o fornecedor.'); return; }
+    if (dados.tipo === 'entrada' && dados.origemEntrada === 'secao' && !dados.lotacao) { alert('Escolha a lotação de origem.'); return; }
     const editId = v('estMovEditId');
     exibirModal('processando');
     try {
@@ -315,7 +336,7 @@
     const texto = 'Estes itens vão entrar no pedido, com a quantidade sugerida pra voltar ao mínimo:\n\n' +
       itens.map(it => '• ' + it.nome + (it.marca ? ' (' + [it.marca, it.modelo].filter(Boolean).join(' ') + ')' : '') +
         ' — atual: ' + estQtd(it.saldoAtual) + ' ' + (it.unidade || 'UN') + ', sugestão: ' + estQtd(it.quantidade) + ' ' + (it.unidade || 'UN')).join('\n') +
-      '\n\nPode ajustar quantidade, preço e incluir outros produtos direto no cadastro do pedido.';
+      '\n\nPode ajustar quantidade, preço e incluir outros itens direto no cadastro do pedido.';
     const ok = await confirmarModal(texto, { titulo: '📝 Gerar lista de pedidos', confirmar: 'Seguir', cancelar: 'Cancelar' });
     if (!ok) return;
     pedidoSugestaoPendente = itens;

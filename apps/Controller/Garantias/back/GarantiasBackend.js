@@ -47,7 +47,7 @@ function garantirAbasGarantias_() {
 
 // ===== ITEM (peça / produto) =====
 
-function tipoItemTexto_(tipo) { return String(tipo || '').toLowerCase() === 'produto' ? 'Produto' : 'Peça'; }
+function tipoItemTexto_(tipo) { return String(tipo || '').toLowerCase() === 'produto' ? 'Material de consumo' : 'Peça'; }
 
 /** Resumo de uma linha de tbl_pecas, com a situação da garantia. */
 function resumoItemGarantia_(l) {
@@ -189,7 +189,7 @@ function buscarGarantiaDetalhada(idInput) {
 function verificarItemParaGarantia(pecaId) {
   try {
     const item = itemGarantiaPorId_(pecaId);
-    if (!item) return { sucesso: false, mensagem: 'Peça/produto não encontrado.' };
+    if (!item) return { sucesso: false, mensagem: 'Peça/material não encontrado.' };
     const aberta = ReadGarantias().find(function (l) {
       return Number(l[garantiaPecaIdCol]) === item.id && !garantiaEncerrada_(l[garantiaStatusCol]);
     });

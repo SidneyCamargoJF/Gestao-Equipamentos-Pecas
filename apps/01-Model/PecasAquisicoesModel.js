@@ -1,6 +1,6 @@
 // =====================================================
 // MODEL - tbl_pecas_aquisicoes
-// Aquisições (compras) de uma peça/produto: o mesmo item pode ter sido
+// Aquisições (compras) de uma peça/material: o mesmo item pode ter sido
 // comprado em épocas e de fornecedores diferentes. Cada uma com nº da nota,
 // fornecedor, data e o arquivo da nota (Drive). Usadas para sugerir as
 // notas no e-mail de garantia. Constantes 0-based. Criada sozinha no

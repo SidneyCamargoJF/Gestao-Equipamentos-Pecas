@@ -53,7 +53,7 @@ function salvarAquisicaoPeca(dados) {
       const d = dados || {};
       const pecaId = Number(d.pecaId);
       if (!pecaId || !ReadParts().some(function (l) { return Number(l[partsIdCol]) === pecaId; })) {
-        return { sucesso: false, mensagem: 'Salve a peça/produto antes de incluir aquisições.' };
+        return { sucesso: false, mensagem: 'Salve a peça/material antes de incluir aquisições.' };
       }
       const numeroNF = String(d.numeroNF || '').trim();
       const fornecedor = String(d.fornecedor || '').trim();

@@ -28,9 +28,9 @@ Padrões das consultas:
 - Na consulta, a **sequência** (coluna "Seq.") vem logo depois do patrimônio, e a **lotação** antes da localização. Os filtros Marca, Lotação e Localização têm lista com busca. A data de garantia aparece nos detalhes (👁️).
 - O **estado** aparece numa coluna da consulta, que pode ser ordenada na sequência Novo → Velho, e nos detalhes do equipamento. Aparece também na lista de equipamentos do chamado.
 
-## Peças e produtos
+## Peças e materiais
 
-O cadastro **Cadastros → Peças e Produtos** guarda peças e produtos adquiridos. O saldo de cada item fica no menu [Estoque](#estoque). O campo **Tipo** (Peça / Produto) separa os dois; itens antigos, sem tipo, contam como peça.
+O cadastro **Cadastros → Peças e Materiais** guarda peças e materiais de consumo. O saldo de cada item fica no menu [Estoque](#estoque). O campo **Tipo** separa os dois: **Peça** (vai num equipamento) e **Material de consumo** (acaba com o uso: fita, parafuso, lâmpada, limpeza...). Itens antigos, sem tipo, contam como peça; os que eram "Produto" aparecem como Material de consumo. No material de consumo, **marca** e **fornecedor** são opcionais.
 
 **Campos:**
 - tipo, nome, marca, modelo, capacidade e número de série;
@@ -43,13 +43,13 @@ As peças com garantia vencendo aparecem na **Agenda**.
 
 **Aquisições (notas fiscais):** as notas lançadas em **Compras → Notas fiscais** entram aqui sozinhas para os itens relacionados. No fim do cadastro, o grupo **Compras e fornecedores** tem duas abas. A aba **🧾 Aquisições** guarda cada compra do mesmo item, que pode ter sido adquirido em épocas e de fornecedores diferentes: **nº da nota**, **fornecedor**, **data de aquisição** e o **arquivo da nota** (PDF ou imagem, até 3 MB). Inclua e exclua na própria lista; a gravação é na hora (não precisa clicar em Salvar). Num item novo, salve primeiro.
 
-**Fornecedores do item:** a aba **🏭 Fornecedores** mostra os fornecedores deste item e o **código** que cada um usa para ele (com a descrição como vem na nota). É a mesma relação de **Compras → Produtos x fornecedores**, usada para relacionar sozinho os itens do XML da NF-e. Escolha o fornecedor (já vem sugerido o do item), informe o código e clique em **Incluir**; 🗑️ exclui. A gravação também é na hora, e num item novo é preciso salvar primeiro. As abas mostram a quantidade entre parênteses.
+**Fornecedores do item:** a aba **🏭 Fornecedores** mostra os fornecedores deste item e o **código** que cada um usa para ele (com a descrição como vem na nota). É a mesma relação de **Compras → Itens x fornecedores**, usada para relacionar sozinho os itens do XML da NF-e. Escolha o fornecedor (já vem sugerido o do item), informe o código e clique em **Incluir**; 🗑️ exclui. A gravação também é na hora, e num item novo é preciso salvar primeiro. As abas mostram a quantidade entre parênteses.
 
 **Consulta:** filtros e colunas **Tipo** e **Lotação** (a lotação, com busca). Em cada linha, o botão 🛡️ abre a garantia do item (veja [Garantias](#garantias)): fica ativo quando a garantia está vigente; com uma garantia em andamento, ele abre essa garantia; com a garantia vencida, sem data ou item desativado, fica apagado.
 
 ## Garantias
 
-Item **Garantias** na barra de menu principal. Controla o acionamento da garantia de uma peça ou produto que deu defeito. Na consulta, os botões **Limpar**, **+ Abrir garantia** e **Consultar** ficam à direita do título.
+Item **Garantias** na barra de menu principal. Controla o acionamento da garantia de uma peça ou material que deu defeito. Na consulta, os botões **Limpar**, **+ Abrir garantia** e **Consultar** ficam à direita do título.
 
 ### Abrir uma garantia
 
@@ -80,7 +80,7 @@ Item **Garantias** na barra de menu principal. Controla o acionamento da garanti
 
 ## Compras
 
-Menu **Compras** na barra principal, com **Notas fiscais** e **Produtos x fornecedores**.
+Menu **Compras** na barra principal, com **Notas fiscais** e **Itens x fornecedores**.
 
 ### Notas fiscais
 
@@ -90,44 +90,47 @@ Menu **Compras** na barra principal, com **Notas fiscais** e **Produtos x fornec
 - **📥 Importar XML da NF-e:** primeiro mostra um **resumo para confirmar** (nota, fornecedor, itens e quantos já vêm relacionados ao cadastro); nada é preenchido antes de clicar em **Importar**. Ao importar, preenche número, série, chave, emissão, valor, fornecedor (o do cadastro com o mesmo CNPJ) e os itens (código no fornecedor, descrição, NCM, quantidade e valores). O XML também fica guardado como anexo da nota.
   - **Fornecedor fora do cadastro:** o resumo avisa e traz marcada a opção **Incluir no cadastro de fornecedores**, com razão social, fantasia, CNPJ, IE, telefone e endereço do XML (como distribuidor de produtos). Desmarcando, a nota fica só com o nome do XML.
 - **Dados da nota:** número *, série, data de emissão *, valor total, fornecedor * (da lista de fornecedores ou digitado), CNPJ, chave de acesso (44 dígitos) e observação. Se o fornecedor digitado não estiver no cadastro, ao salvar o sistema pergunta se deve incluí-lo; sem a inclusão, a nota não é salva. O botão **+** ao lado do fornecedor abre o cadastro rápido de fornecedor (o mesmo de peças e equipamentos), já com o nome e o CNPJ digitados na nota; ao salvar, o fornecedor novo fica escolhido na nota.
-- **Garantia** (Geral / Por produto e os campos de meses e data final na mesma linha):
+- **Garantia** (Geral / Por item e os campos de meses e data final na mesma linha):
   - **Geral:** vale para todos os itens; é obrigatória (meses ou data final; ao digitar os meses, a data final é calculada pela emissão).
-  - **Por produto:** cada item ganha os campos de garantia (meses / até). Item sem garantia própria usa a garantia geral; se não houver nenhuma das duas, o sistema pede antes de salvar.
+  - **Por item:** cada item ganha os campos de garantia (meses / até). Item sem garantia própria usa a garantia geral; se não houver nenhuma das duas, o sistema pede antes de salvar.
 - **Itens:** podem vir do XML ou ser incluídos à mão (**+ Incluir item**). Na coluna **Relação com o cadastro**:
-  - **🔗 relacionado** mostra a peça/produto do cadastro (com "pelo código do fornecedor" quando a relação veio sozinha), com **Trocar** e **Desfazer**;
-  - **Sem relação** oferece **Escolher do cadastro** (busca por nome, modelo, marca ou nº de série) e **Cadastrar novo** (cria a peça/produto com o nome do item, o fornecedor e a nota).
-- **Marca de cada item:** escolha da lista de marcas cadastradas. Marca digitada que não está no cadastro fica destacada; o **+** ao lado abre o cadastro rápido de marca já com o nome digitado e, ao salvar, a marca fica escolhida no item. Se ainda houver marcas fora do cadastro ao salvar a nota, o sistema pergunta se deve incluí-las (sem a inclusão, a nota não é salva). **Cadastrar novo** já leva a marca do item, e a peça/produto relacionado sem marca recebe a da nota.
+  - **🔗 relacionado** mostra a peça/material do cadastro (com "pelo código do fornecedor" quando a relação veio sozinha), com **Trocar** e **Desfazer**;
+  - **Sem relação** oferece **Escolher do cadastro** (busca por nome, modelo, marca ou nº de série) e **Cadastrar novo** (cria a peça/material com o nome do item, o fornecedor e a nota).
+- **Marca de cada item:** escolha da lista de marcas cadastradas. Marca digitada que não está no cadastro fica destacada; o **+** ao lado abre o cadastro rápido de marca já com o nome digitado e, ao salvar, a marca fica escolhida no item. Se ainda houver marcas fora do cadastro ao salvar a nota, o sistema pergunta se deve incluí-las (sem a inclusão, a nota não é salva). **Cadastrar novo** já leva a marca do item, e a peça/material relacionado sem marca recebe a da nota.
 - **Valores:** valor total da nota, valor unitário e desconto dos itens têm máscara de moeda (digite só os números; os dois últimos são os centavos). O total de cada item é quantidade × valor unitário − desconto do item.
 - **Totais (abaixo dos itens):** soma dos itens, **(−) Desconto geral**, **(+) Adicional** (frete, seguro, IPI, outras despesas) e o **total calculado**. A conferência mostra na hora se o **valor total da nota confere** com o calculado ou a diferença. Ao salvar com diferença, o sistema pergunta (**Corrigir** ou **Salvar assim mesmo**); com o valor total vazio, fica o calculado. No XML, o desconto de cada item vem para o item, o desconto da nota que não está nos itens vira o desconto geral, e frete, seguro, outras despesas, IPI, ST e II viram o adicional.
 - **Nota escaneada e anexos:** escolha o tipo (Nota escaneada, XML, Outro) e clique em **📎 Incluir arquivo** (PDF, imagem ou XML, até 3 MB). Os arquivos são guardados ao salvar.
 
 **Ao salvar:**
 - não aceita nota repetida (mesma chave, ou mesmo número/série do mesmo fornecedor);
-- grava a relação **produto x fornecedor** de cada item relacionado: o próximo XML desse fornecedor já vem relacionado;
+- grava a relação **item x fornecedor** de cada item relacionado: o próximo XML desse fornecedor já vem relacionado;
 - cada item relacionado **entra no estoque** com a quantidade da nota (alterar a nota refaz as entradas; excluir tira);
-- cada item relacionado vira uma **aquisição** da peça/produto (com a nota escaneada), sugerida no e-mail de garantia;
-- a peça/produto sem data de garantia ou sem nota cadastradas recebe as desta compra.
-- o **valor** da peça/produto passa a ser o valor unitário (já com o desconto do item) da **compra mais recente** (a nota ativa de data de emissão mais nova com o item). Lançar ou editar uma nota mais antiga não muda o valor; item da nota sem valor unitário também não. Notas lançadas antes desta regra atualizam o valor quando forem abertas e salvas de novo.
+- cada item relacionado vira uma **aquisição** da peça/material (com a nota escaneada), sugerida no e-mail de garantia;
+- a peça/material sem data de garantia ou sem nota cadastradas recebe as desta compra.
+- o **valor** da peça/material passa a ser o valor unitário (já com o desconto do item) da **compra mais recente** (a nota ativa de data de emissão mais nova com o item). Lançar ou editar uma nota mais antiga não muda o valor; item da nota sem valor unitário também não. Notas lançadas antes desta regra atualizam o valor quando forem abertas e salvas de novo.
 
 Excluir a nota tira as aquisições que ela gerou; reativar devolve.
 
-### Produtos x fornecedores
+### Itens x fornecedores
 
-Lista como cada fornecedor identifica as peças/produtos do cadastro (código e descrição na nota). As relações são gravadas ao salvar as notas; dá também para incluir à mão (peça/produto, fornecedor, CNPJ, código e descrição) e excluir. Se o mesmo fornecedor e código forem relacionados a outra peça, a relação é trocada.
+Lista como cada fornecedor identifica as peças/materiais do cadastro (código e descrição na nota). As relações são gravadas ao salvar as notas; dá também para incluir à mão (peça/material, fornecedor, CNPJ, código e descrição) e excluir. Se o mesmo fornecedor e código forem relacionados a outra peça, a relação é trocada.
 
 ## Estoque
 
-Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida (celular)** e **Inventário rápido (celular)**. O saldo de cada peça/produto do cadastro é a soma das movimentações.
+Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida (celular)** e **Inventário rápido (celular)**. O saldo de cada peça/material do cadastro é a soma das movimentações.
 
 **Saldo de estoque:**
 - Cartões com os itens com saldo, abaixo do mínimo e zerados (clique para filtrar).
-- Filtros: busca, tipo (peça/produto) e situação (com movimentação, com saldo, abaixo do mínimo, zerados).
+- Filtros: busca, tipo (peça/material) e situação (com movimentação, com saldo, abaixo do mínimo, zerados).
 - A lista mostra saldo e unidade, estoque mínimo, situação (OK, Abaixo do mínimo, Zerado; "Sem movimentação" para itens que nunca entraram) e a última movimentação. Abaixo do mínimo e zerados vêm primeiro.
 - Ações de cada item: **➕ Entrada**, **➖ Saída**, **⚖️ Ajuste de inventário**, **📜 Movimentações do item** e **⚙️ Estoque mínimo e unidade**.
 
 **Movimentações:**
 - **Entradas das notas fiscais:** automáticas, pelos itens relacionados ao cadastro em Compras → Notas fiscais. Para corrigir, altere ou exclua a nota. O botão **↻ Atualizar entradas das notas** abre um modal com filtros (**período de emissão**, **nº da nota** e **item**; vazios = todas as notas; o item já vem do filtro da lista) e refaz as entradas das notas escolhidas — com o filtro de item, cada nota que tem o item é refeita inteira. Sem filtros, refaz as entradas de todas as notas (por exemplo, das notas lançadas antes do estoque existir).
-- **Entrada sem nota:** quantidade, valor unitário (opcional) e origem obrigatória (devolução, doação, transferência...).
+- **Entrada sem nota:** quantidade, valor unitário (opcional) e a **origem da entrada**:
+  - **Compra externa:** escolha o fornecedor. Compra com nota fiscal deve ser lançada em Compras → Notas fiscais, que já dá a entrada; não lance as duas;
+  - **Recebido de outra seção:** escolha a lotação de origem e, se houver, o setor. Só aumenta o saldo do item; o sistema não controla o saldo da outra seção;
+  - **Outra:** descreva (devolução, doação...).
 - **Saída:** quantidade e destino: **chamado** (nº), **patrimônio** do equipamento ou observação. Não pode ser maior que o saldo. Saída para um chamado fica registrada nas Movimentações do chamado.
 - **Ajuste de inventário:** informe a quantidade contada e o motivo; o sistema lança a diferença.
 - O botão do modal de movimentação é **Salvar**.
@@ -155,7 +158,7 @@ Fica em **Cadastros → Lotações e Setores** (só administradores e diretores)
 
 - **+ Nova lotação** e **+ Novo setor** (da lotação escolhida) cadastram. ✏️ renomeia, e o nome novo passa também para os usuários, as peças e os equipamentos.
 - 🗑️ exclui. Não dá para excluir uma lotação ou um setor com usuários ativos.
-- São as listas de lotação e setor do cadastro de **Usuários**, do **Perfil** e do pedido de acesso no login, e a lotação de **Peças e produtos** e de **Equipamentos**.
+- São as listas de lotação e setor do cadastro de **Usuários**, do **Perfil** e do pedido de acesso no login, e a lotação de **Peças e materiais** e de **Equipamentos**.
 
 ## Fornecedores
 
@@ -295,7 +298,7 @@ Abre pelo botão **Enviar e-mail para a empresa**, na confirmação depois de sa
 - **Salvar como modelo:** guarda o assunto e a mensagem digitados como um modelo novo. Os dados do chamado (número, empresa, contrato, equipamentos...) voltam a ser campos, para servir a outros chamados; confira e dê um nome antes de salvar.
 - **Solicitar confirmação de leitura:** vem marcada. O e-mail pede ao destinatário a confirmação de leitura, que chega na **sua caixa de entrada** (não no sistema). Quem decide devolver é o programa de e-mail do destinatário: o Outlook costuma perguntar, e alguns programas ignoram o pedido.
 - **📎 Documentos anexados** (logo abaixo de Cópia):
-  - **Notas fiscais do cadastro de peças:** digite na busca (item, modelo, nº de série, nº da nota ou fornecedor) e marque as notas que vão anexadas; a busca procura nas aquisições de todas as peças/produtos (só notas com arquivo). Na garantia, as notas do item já aparecem sugeridas. As escolhidas ficam no resumo, com ✕ para tirar.
+  - **Notas fiscais do cadastro de peças:** digite na busca (item, modelo, nº de série, nº da nota ou fornecedor) e marque as notas que vão anexadas; a busca procura nas aquisições de todas as peças/materiais (só notas com arquivo). Na garantia, as notas do item já aparecem sugeridas. As escolhidas ficam no resumo, com ✕ para tirar.
   - **Anexos do chamado / da garantia:** marque os documentos já guardados no registro.
   - **📎 Incluir do computador:** escolha um ou mais arquivos (até 3 MB cada); dá para clicar de novo para somar mais, e cada um sai pelo ✕. Os arquivos enviados também ficam guardados nos anexos do chamado (tipo Outro) ou da garantia (tipo "Enviado por e-mail").
   - O total pode ter até 20 MB. O histórico registra os nomes dos arquivos enviados.

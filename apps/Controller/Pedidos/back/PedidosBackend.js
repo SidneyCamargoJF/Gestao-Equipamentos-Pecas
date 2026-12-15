@@ -75,7 +75,7 @@ function gerarSugestaoPedido() {
     if (!r.sucesso) return { sucesso: false, mensagem: r.mensagem, itens: [] };
     // mapaPecasPedido_() só pra fornecedor/preço (listarEstoque já traz o
     // resto) -- montado uma vez só, nunca dentro do .map() abaixo: cada
-    // peça/produto fazia essa função reler as abas inteiras de novo, o que
+    // peça/material fazia essa função reler as abas inteiras de novo, o que
     // deixava "Gerar lista de pedidos" bem lento com a planilha maior.
     const pecas = mapaPecasPedido_();
     const itens = r.itens
@@ -117,7 +117,7 @@ function montarItemSugeridoPedido_(pecaId, quantidadeSugerida) {
 function montarItemParaAdicionarPedido(pecaId) {
   try {
     const item = montarItemSugeridoPedido_(pecaId, 1);
-    if (!item) return { sucesso: false, mensagem: 'Produto não encontrado.' };
+    if (!item) return { sucesso: false, mensagem: 'Item não encontrado.' };
     return { sucesso: true, item: item };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
@@ -149,7 +149,7 @@ function buscarItensParaPedido() {
 
 /**
  * Botão (+) ao lado do produto no pedido: cadastra o item que ainda não
- * existe (só o nome; o resto completa depois em Peças e produtos).
+ * existe (só o nome; o resto completa depois em Peças e materiais).
  * dados: { nome, tipo }. Mesmo nome de um item ativo: devolve o existente.
  */
 function cadastrarProdutoDoPedido(dados) {
@@ -157,7 +157,7 @@ function cadastrarProdutoDoPedido(dados) {
   try {
     const d = dados || {};
     const nome = String(d.nome || '').replace(/\s+/g, ' ').trim();
-    if (!nome) return { sucesso: false, mensagem: 'Informe o nome do produto.' };
+    if (!nome) return { sucesso: false, mensagem: 'Informe o nome do item.' };
     const igual = ReadParts().find(function (l) {
       return Number(l[partsIdCol]) && !String(l[partsDtExclusaoCol] || '').trim() && String(l[partsNameCol] || '').trim().toLowerCase() === nome.toLowerCase();
     });
@@ -167,8 +167,8 @@ function cadastrarProdutoDoPedido(dados) {
       nome: nome, tipo: tipo, modelo: '', marca: '', capacidade: '', numero_serie: '', local: '', fornecedor: '',
       notaFiscal: '', dataNotaFiscal: '', garantia: '', dtGarantia: '', modalidade: 'compra', valor: '', seiNum: ''
     });
-    if (!r || !r.sucesso) return r || { sucesso: false, mensagem: 'Não foi possível cadastrar o produto.' };
-    return { sucesso: true, mensagem: (tipo === 'produto' ? 'Produto' : 'Peça') + ' cadastrado no estoque. Complete os dados depois em Cadastros → Peças e produtos.', item: { id: Number(r.id), nome: nome } };
+    if (!r || !r.sucesso) return r || { sucesso: false, mensagem: 'Não foi possível cadastrar o item.' };
+    return { sucesso: true, mensagem: (tipo === 'produto' ? 'Material de consumo' : 'Peça') + ' cadastrado no estoque. Complete os dados depois em Cadastros → Peças e materiais.', item: { id: Number(r.id), nome: nome } };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }
@@ -293,7 +293,7 @@ function salvarPedido_(d) {
   for (let i = 0; i < listaItens.length; i++) {
     const it = listaItens[i] || {};
     const pecaId = Number(it.pecaId);
-    if (!pecaId || !pecas[pecaId]) return { sucesso: false, mensagem: 'Item ' + (i + 1) + ': escolha um produto do cadastro.' };
+    if (!pecaId || !pecas[pecaId]) return { sucesso: false, mensagem: 'Item ' + (i + 1) + ': escolha um item do cadastro.' };
     const quantidade = numeroPedido_(it.quantidade);
     if (quantidade === '' || quantidade <= 0) return { sucesso: false, mensagem: 'Item ' + (i + 1) + ' (' + pecas[pecaId].nome + '): informe uma quantidade maior que zero.' };
     const preco = it.precoUnitario === '' || it.precoUnitario === undefined || it.precoUnitario === null ? '' : numeroPedido_(it.precoUnitario);
@@ -306,7 +306,7 @@ function salvarPedido_(d) {
       observacao: String(it.observacao || '').trim()
     });
   }
-  if (!itens.length) return { sucesso: false, mensagem: 'Inclua pelo menos um produto no pedido.' };
+  if (!itens.length) return { sucesso: false, mensagem: 'Inclua pelo menos um item no pedido.' };
 
   const valorTotal = Math.round(itens.reduce(function (s, it) { return s + (it.precoUnitario === '' ? 0 : it.precoUnitario * it.quantidade); }, 0) * 100) / 100;
 
@@ -438,7 +438,7 @@ function htmlPedido_(p) {
     '</tr></table>' +
     (p.observacao ? '<p style="font-size:12px;margin:0 0 12px;white-space:pre-wrap;"><b>Observação:</b> ' + escHtmlPedido_(p.observacao) + '</p>' : '') +
     '<table style="border-collapse:collapse;width:100%;">' +
-      '<thead><tr><th style="' + th + '">Produto</th><th style="' + th + '">Fornecedor</th><th style="' + th + 'text-align:right;">Quantidade</th>' +
+      '<thead><tr><th style="' + th + '">Item</th><th style="' + th + '">Fornecedor</th><th style="' + th + 'text-align:right;">Quantidade</th>' +
       '<th style="' + th + 'text-align:right;">Preço unitário</th><th style="' + th + 'text-align:right;">Total</th></tr></thead>' +
       '<tbody>' + linhas + '</tbody>' +
       '<tfoot><tr><td colspan="4" style="' + td + 'text-align:right;font-weight:bold;">Valor total</td><td style="' + num + 'font-weight:bold;">' + moedaPedido_(total) + '</td></tr></tfoot>' +

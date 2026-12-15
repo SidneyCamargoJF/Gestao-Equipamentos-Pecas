@@ -1,7 +1,7 @@
 <script>
   // =====================================================
   // GARANTIAS -- consulta (#page-garantias-view), abertura
-  // (#modalAbrirGarantia, a partir da peça/produto) e controle
+  // (#modalAbrirGarantia, a partir da peça/material) e controle
   // (#modalDetalheGarantia: status, protocolo, prazo, anexos, histórico e
   // e-mail ao fornecedor). Backend: apps/Controller/Garantias/back.
   // =====================================================
@@ -185,7 +185,7 @@
       [p.nome, p.modelo, p.numero_serie].some(v => String(v || '').toLowerCase().includes(termo))).slice(0, 15);
     box.innerHTML = achados.length ? achados.map(p => `
       <button type="button" class="garantia-busca-item${p.garantia_vigente ? '' : ' garantia-busca-item--vencida'}" onclick="escolherItemGarantia(${Number(p.id)})">
-        <strong>${escGarantia(p.nome)}</strong> <small>${p.tipo === 'produto' ? 'Produto' : 'Peça'}${p.numero_serie ? ' · NS ' + escGarantia(p.numero_serie) : ''}${p.modelo ? ' · ' + escGarantia(p.modelo) : ''}</small>
+        <strong>${escGarantia(p.nome)}</strong> <small>${p.tipo === 'produto' ? 'Material de consumo' : 'Peça'}${p.numero_serie ? ' · NS ' + escGarantia(p.numero_serie) : ''}${p.modelo ? ' · ' + escGarantia(p.modelo) : ''}</small>
         <span>${p.garantia_vigente ? 'Garantia até ' + escGarantia(p.dt_garantia) : (p.dt_garantia ? 'Garantia vencida em ' + escGarantia(p.dt_garantia) : 'Sem data de garantia')}</span>
       </button>`).join('') : '<p class="garantia-vazio">Nenhum item encontrado.</p>';
   }

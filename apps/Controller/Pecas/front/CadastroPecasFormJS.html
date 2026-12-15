@@ -423,7 +423,7 @@
 
     const tituloForm = document.getElementById('formTituloPeca');
     if (tituloForm) {
-      tituloForm.textContent = id ? 'Editar Peça / Produto' : 'Nova Peça / Produto';
+      tituloForm.textContent = id ? 'Editar Peça / Material' : 'Nova Peça / Material';
     }
 
     try {
@@ -458,6 +458,7 @@
       });
       const tipoEl = document.getElementById('tipoItemPeca');
       if (tipoEl) tipoEl.value = 'peca';
+      atualizarObrigatoriosPeca();
 
       const nomeInput = document.getElementById('nomePeca');
       if (nomeInput) nomeInput.focus();
@@ -494,8 +495,8 @@
     prepararFornecedoresPeca();
   }
 
-  // ===== FORNECEDORES DO ITEM (relação produto x fornecedor) =====
-  // Mesma tabela de Compras → Produtos x fornecedores; grava na hora.
+  // ===== FORNECEDORES DO ITEM (relação item x fornecedor) =====
+  // Mesma tabela de Compras → Itens x fornecedores; grava na hora.
   let fornecedoresPecaOpcoes = [];
 
   async function prepararFornecedoresPeca() {
@@ -731,6 +732,7 @@
             const el = document.getElementById(elId);
             if (el) el.value = campos[elId] ?? '';
           });
+          atualizarObrigatoriosPeca();
 
           const valorField = document.getElementById('valor');
           if (valorField) valorField.value = formatarValorExibicaoMonetario(peca.valor);
@@ -752,6 +754,13 @@
         })
         .buscarPecaPorId(id);
     });
+  }
+
+  // Material de consumo: marca e fornecedor são opcionais (muitas vezes não há
+  // marca, e o que vem de outra seção não tem fornecedor)
+  function atualizarObrigatoriosPeca() {
+    const consumo = document.getElementById('tipoItemPeca')?.value === 'produto';
+    document.querySelectorAll('#formPeca [data-obrigatorio-peca]').forEach(el => { el.style.display = consumo ? 'none' : ''; });
   }
 
   // ===== 4. ENVIAR DADOS AO SERVIDOR =====
@@ -785,7 +794,9 @@
       return;
     }
 
-    if (!dadosPeca.marca) {
+    const consumo = dadosPeca.tipo === 'produto';   // material de consumo
+
+    if (!dadosPeca.marca && !consumo) {
       alert('Por favor, selecione uma Marca da lista.');
       document.getElementById('marcaSelect')?.focus();
       return;
@@ -797,7 +808,7 @@
       return;
     }
 
-    if (!dadosPeca.fornecedor) {
+    if (!dadosPeca.fornecedor && !consumo) {
       alert('Por favor, selecione um Fornecedor da lista.');
       document.getElementById('fornecedorSelect')?.focus();
       return;
@@ -875,6 +886,8 @@
       aquisicoesPecaPendentes = [];
       renderAquisicoesPeca([]);
     }
+
+    atualizarObrigatoriosPeca();   // o reset volta o tipo para peça
 
     // Retorna o título para novo cadastro
     const titulo = document.getElementById('formTituloPeca');

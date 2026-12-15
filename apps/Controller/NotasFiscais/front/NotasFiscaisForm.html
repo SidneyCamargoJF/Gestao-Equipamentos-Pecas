@@ -135,7 +135,7 @@
               <div class="nf-garantia-opcoes">
                 <div class="nf-garantia-tipo">
                   <label><input type="radio" name="nfGarantiaTipo" value="geral" checked onchange="nfMudouTipoGarantia()"> Geral</label>
-                  <label><input type="radio" name="nfGarantiaTipo" value="produto" onchange="nfMudouTipoGarantia()"> Por produto</label>
+                  <label><input type="radio" name="nfGarantiaTipo" value="produto" onchange="nfMudouTipoGarantia()"> Por item</label>
                 </div>
                 <strong id="nfGarantiaGeralRotulo">Garantia geral *</strong>
               </div>
@@ -155,13 +155,13 @@
 
           <fieldset class="fieldset-principal">
             <legend class="fieldset-legend">Itens da nota</legend>
-            <p class="nf-ajuda">Relacione cada item a uma peça/produto do cadastro (ou cadastre um novo). A relação fornecedor + código fica guardada e o próximo XML desse fornecedor já vem relacionado.</p>
+            <p class="nf-ajuda">Relacione cada item a uma peça/material do cadastro (ou cadastre um novo). A relação fornecedor + código fica guardada e o próximo XML desse fornecedor já vem relacionado.</p>
             <div id="nfItensResumo" class="nf-resumo"></div>
             <div class="table-wrapper">
               <table class="data-table nf-itens-tabela">
                 <thead>
                   <tr><th>#</th><th>Código no fornecedor</th><th>Descrição *</th><th>Marca</th><th>Qtd</th><th>Valor unit.</th><th>Desconto</th><th>Total</th>
-                    <th>Relação com o cadastro</th><th class="nf-col-garantia" style="display:none;">Garantia do produto (meses / até)</th><th></th></tr>
+                    <th>Relação com o cadastro</th><th class="nf-col-garantia" style="display:none;">Garantia do item (meses / até)</th><th></th></tr>
                 </thead>
                 <tbody id="nfItensLista"></tbody>
               </table>
@@ -220,7 +220,7 @@
     <section id="page-produto-fornecedor-view" class="spa-page">
       <div class="page-header">
         <div class="nf-cabecalho">
-          <h1>🔗 Produtos x fornecedores</h1>
+          <h1>🔗 Itens x fornecedores</h1>
           <div class="nf-cabecalho-botoes">
             <button type="button" class="btn-primary" onclick="consultarProdutoFornecedor()">Consultar</button>
           </div>
@@ -228,10 +228,10 @@
       </div>
 
       <div class="panel">
-        <p class="nf-ajuda">Como cada fornecedor identifica as peças/produtos do cadastro (código e descrição na nota fiscal). As relações são gravadas ao salvar as notas e usadas para relacionar sozinho os itens do próximo XML.</p>
+        <p class="nf-ajuda">Como cada fornecedor identifica as peças/materiais do cadastro (código e descrição na nota fiscal). As relações são gravadas ao salvar as notas e usadas para relacionar sozinho os itens do próximo XML.</p>
         <form autocomplete="off" onsubmit="return false;" class="nf-pf-form">
           <div class="field">
-            <label class="field__label" for="pfPeca">Peça/produto do cadastro *</label>
+            <label class="field__label" for="pfPeca">Peça/material do cadastro *</label>
             <select class="field__select" id="pfPeca" data-busca></select>
           </div>
           <div class="field">
@@ -260,7 +260,7 @@
         <div class="table-wrapper">
           <table class="data-table">
             <thead>
-              <tr><th>Peça/produto</th><th>Tipo</th><th>Fornecedor</th><th>CNPJ</th><th>Código</th><th>Descrição no fornecedor</th><th>Ações</th></tr>
+              <tr><th>Peça/material</th><th>Tipo</th><th>Fornecedor</th><th>CNPJ</th><th>Código</th><th>Descrição no fornecedor</th><th>Ações</th></tr>
             </thead>
             <tbody id="pfTableBody"></tbody>
           </table>

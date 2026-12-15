@@ -260,7 +260,7 @@ function montarDetalhePedidoHtml(p) {
     '</div>' +
     (p.observacao ? '<div class="pedido-detalhe-obs"><strong>Observação:</strong> ' + escapeHtml(p.observacao) + '</div>' : '') +
     '<div class="table-wrapper"><table class="data-table">' +
-      '<thead><tr><th>Produto</th><th>Fornecedor</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th>' +
+      '<thead><tr><th>Item</th><th>Fornecedor</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th>' +
       '<th title="Saldo e mínimo quando o pedido foi salvo">Saldo / mín. no pedido</th><th>Saldo hoje</th></tr></thead>' +
       '<tbody>' + linhas + '</tbody>' +
     '</table></div>';
@@ -325,7 +325,7 @@ async function renderPedidoForm(param) {
           alert((r && r.mensagem) || 'Erro ao gerar a sugestão de pedido.');
         } else {
           pedidoItens = r.itens || [];
-          if (!pedidoItens.length) alert('Nenhum item está abaixo do mínimo no momento. Inclua produtos manualmente, se quiser mesmo assim gerar um pedido.');
+          if (!pedidoItens.length) alert('Nenhum item está abaixo do mínimo no momento. Inclua itens manualmente, se quiser mesmo assim gerar um pedido.');
         }
       } catch (e) {
         console.error('Erro ao gerar sugestão de pedido:', e);
@@ -365,12 +365,12 @@ async function carregarOpcoesItemPedido() {
   pedidoOpcoesErro = '';
   try {
     const r = await runServerFunction('buscarItensParaPedido');
-    if (!r || r.sucesso === false) throw new Error((r && r.mensagem) || 'o servidor não devolveu os produtos');
+    if (!r || r.sucesso === false) throw new Error((r && r.mensagem) || 'o servidor não devolveu os itens');
     pedidoOpcoesItem = r.itens || [];
   } catch (e) {
     console.error('Erro ao carregar produtos para o pedido:', e);
     pedidoOpcoesItem = [];
-    pedidoOpcoesErro = 'Erro ao carregar os produtos: ' + ((e && e.message) || e);
+    pedidoOpcoesErro = 'Erro ao carregar os itens: ' + ((e && e.message) || e);
   }
   if (document.getElementById('pedidoItemBuscaDropdown')?.classList.contains('visible')) renderizarOpcoesItemPedido();
 }
@@ -440,12 +440,12 @@ function opcoesFiltradasItemPedido() {
 function renderizarOpcoesItemPedido() {
   const dropdown = document.getElementById('pedidoItemBuscaDropdown');
   const aviso = function (t) { dropdown.innerHTML = '<div class="search-no-result">' + escapeHtml(t) + '</div>'; };
-  if (pedidoOpcoesItem === null) return aviso('Carregando produtos...');
+  if (pedidoOpcoesItem === null) return aviso('Carregando itens...');
   if (pedidoOpcoesErro) return aviso(pedidoOpcoesErro);
   const lista = opcoesFiltradasItemPedido();
   // não achou: oferece cadastrar com o que foi digitado
   const digitado = pedidoItemEscolhido ? '' : document.getElementById('pedidoItemBusca').value.trim();
-  const novo = digitado ? '<div class="search-option pedido-opcao-novo" data-novo="1">+ Cadastrar "' + escapeHtml(digitado) + '" como produto novo</div>' : '';
+  const novo = digitado ? '<div class="search-option pedido-opcao-novo" data-novo="1">+ Cadastrar "' + escapeHtml(digitado) + '" como material novo</div>' : '';
   if (!lista.length) { dropdown.innerHTML = '<div class="search-no-result">Nenhum resultado</div>' + novo; return; }
   const situacoes = { zerado: ['critico', 'Zerado'], abaixo: ['critico', 'Abaixo do mínimo'], alerta: ['alerta', 'Vai acabar'] };
   dropdown.innerHTML = lista.map(function (it) {
@@ -504,7 +504,7 @@ async function escolherProdutoPedido(opcao) {
   if (pedidoItemEscolhido !== opcao) return;   // trocou de produto enquanto carregava
   mostrarCarregandoItemPedido(false);
   try {
-    if (!r || r.sucesso === false) { preencherCamposItemPedido(null); alert((r && r.mensagem) || 'Erro ao buscar o produto.'); return; }
+    if (!r || r.sucesso === false) { preencherCamposItemPedido(null); alert((r && r.mensagem) || 'Erro ao buscar o item.'); return; }
     const item = r.item;
     // abaixo do mínimo: já sugere o que falta pra voltar a ele
     const falta = item.estoqueMinimo === '' || item.estoqueMinimo === undefined ? 0 : Number(item.estoqueMinimo) - Number(item.saldoAtual);
@@ -522,8 +522,8 @@ async function cadastrarProdutoPedidoUI() {
   const busca = document.getElementById('pedidoItemBusca');
   if (busca.disabled) return;   // editando um item da tabela
   document.getElementById('pedidoItemBuscaDropdown').classList.remove('visible');
-  const nome = await pedirTextoModal('O produto entra no cadastro de Peças e produtos só com o nome; marca, localização e o resto você completa lá depois.',
-    { titulo: 'Cadastrar produto novo', rotulo: 'Nome do produto *', valor: pedidoItemEscolhido ? '' : busca.value.trim(), confirmar: 'Cadastrar', obrigatorio: true });
+  const nome = await pedirTextoModal('O material entra no cadastro de Peças e materiais só com o nome; marca, localização e o resto você completa lá depois.',
+    { titulo: 'Cadastrar material novo', rotulo: 'Nome do material *', valor: pedidoItemEscolhido ? '' : busca.value.trim(), confirmar: 'Cadastrar', obrigatorio: true });
   if (!nome) return;
   exibirModal('processando');
   let r = null;
@@ -533,7 +533,7 @@ async function cadastrarProdutoPedidoUI() {
   if (!r || r.sucesso === false) { mostrarMensagem((r && r.mensagem) || 'Erro ao conectar com o servidor.', 'erro'); return; }
   await carregarOpcoesItemPedido();
   const item = (pedidoOpcoesItem || []).find(function (it) { return Number(it.id) === Number(r.item.id); }) || { id: r.item.id, nome: r.item.nome };
-  if (pedidoItens.some(function (i) { return Number(i.pecaId) === Number(item.id); })) { mostrarMensagem('Esse produto já está no pedido.', 'aviso'); return; }
+  if (pedidoItens.some(function (i) { return Number(i.pecaId) === Number(item.id); })) { mostrarMensagem('Esse item já está no pedido.', 'aviso'); return; }
   mostrarMensagem(r.mensagem, r.existente ? 'aviso' : 'sucesso');
   escolherProdutoPedido(item);
 }
@@ -545,7 +545,7 @@ function mostrarCarregandoItemPedido(sim) {
 // Adicionar (ou salvar a edição): leva os campos para a tabela
 function confirmarItemPedidoUI() {
   if (document.getElementById('pedidoItemCarregando').style.display !== 'none') return;   // ainda buscando o produto
-  if (!pedidoItemForm) { alert('Escolha um produto da lista.'); return; }
+  if (!pedidoItemForm) { alert('Escolha um item da lista.'); return; }
   const quantidade = Number(document.getElementById('pedidoItemQuantidade').value);
   if (!(quantidade > 0)) { alert('Informe uma quantidade maior que zero.'); document.getElementById('pedidoItemQuantidade').focus(); return; }
   const precoTexto = document.getElementById('pedidoItemPreco').value;
@@ -622,7 +622,7 @@ function atualizarValorTotalPedido() {
 
 async function salvarPedidoUI() {
   if (!pedidoItens.length) {
-    alert('Inclua pelo menos um produto no pedido.');
+    alert('Inclua pelo menos um item no pedido.');
     return;
   }
   const dados = {

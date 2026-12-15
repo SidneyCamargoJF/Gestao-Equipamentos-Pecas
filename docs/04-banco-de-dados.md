@@ -282,19 +282,19 @@ As constantes de `EquipamentosModel.js` são 0-based (A = 0), e o model liga `co
 | P | Data de cadastro |
 | Q | Data de alteração |
 | R | Data de exclusão |
-| S | Tipo: `peca` ou `produto` (produto adquirido do estoque); vazio = peça |
+| S | Tipo: `peca` ou `produto` (nas telas, **Material de consumo**); vazio = peça |
 | T | Categoria (lista em `tbl_categoria_peca`) |
 | U | Código de barras / QR Code (EAN da embalagem ou etiqueta); único entre os itens ativos. Lido pela câmera nas telas rápidas de estoque |
 | V | Lotação (nome, de `tbl_lotacoes`; opcional) |
 
 ## tbl_garantias — [GarantiasModel.js](../apps/01-Model/GarantiasModel.js) (0-based)
 
-Um acionamento de garantia de uma peça/produto por linha. Criada sozinha no primeiro uso (ou por `criarTabelasNovasSeNecessario()`), junto com `tbl_garantia_historico` e `tbl_garantia_anexos`.
+Um acionamento de garantia de uma peça/material por linha. Criada sozinha no primeiro uso (ou por `criarTabelasNovasSeNecessario()`), junto com `tbl_garantia_historico` e `tbl_garantia_anexos`.
 
 | Col | Conteúdo |
 |---|---|
 | A | ID |
-| B | ID da peça/produto (`tbl_pecas`) |
+| B | ID da peça/material (`tbl_pecas`) |
 | C | Fornecedor (nome, como no item) |
 | D | Data de abertura |
 | E | Defeito |
@@ -315,12 +315,12 @@ Um acionamento de garantia de uma peça/produto por linha. Criada sozinha no pri
 
 ## tbl_pecas_aquisicoes — [PecasAquisicoesModel.js](../apps/01-Model/PecasAquisicoesModel.js) (0-based)
 
-Aquisições (compras) de uma peça/produto, com a nota fiscal. Criada sozinha na primeira aquisição incluída (ou por `criarTabelasNovasSeNecessario()`). As 5 mais recentes (mais a nota do cadastro do item) são sugeridas no e-mail de garantia.
+Aquisições (compras) de uma peça/material, com a nota fiscal. Criada sozinha na primeira aquisição incluída (ou por `criarTabelasNovasSeNecessario()`). As 5 mais recentes (mais a nota do cadastro do item) são sugeridas no e-mail de garantia.
 
 | Col | Conteúdo |
 |---|---|
 | A | ID |
-| B | ID da peça/produto (`tbl_pecas`) |
+| B | ID da peça/material (`tbl_pecas`) |
 | C | Número da nota |
 | D | Fornecedor |
 | E | Data de aquisição |
@@ -357,11 +357,11 @@ Cabeçalho da nota (Compras → Notas fiscais). As quatro abas de Compras são c
 
 Valor total = soma dos totais dos itens − desconto geral + adicional (quando o valor total não é informado, é gravado o calculado).
 
-**tbl_notas_fiscais_itens** (0-based): ID, ID da nota, nº do item, código no fornecedor, descrição, NCM, unidade, quantidade, valor unitário, valor total (quantidade × valor unitário − desconto do item), ID da peça/produto relacionado (vazio = sem relação), garantia do produto (meses), garantia do produto (data final), data de exclusão, desconto do item (coluna O), marca do item (coluna P, nome como no cadastro de marcas). Ao alterar a nota, os itens anteriores recebem a data de exclusão e os atuais são gravados de novo.
+**tbl_notas_fiscais_itens** (0-based): ID, ID da nota, nº do item, código no fornecedor, descrição, NCM, unidade, quantidade, valor unitário, valor total (quantidade × valor unitário − desconto do item), ID da peça/material relacionado (vazio = sem relação), garantia do produto (meses), garantia do produto (data final), data de exclusão, desconto do item (coluna O), marca do item (coluna P, nome como no cadastro de marcas). Ao alterar a nota, os itens anteriores recebem a data de exclusão e os atuais são gravados de novo.
 
 **tbl_notas_fiscais_anexos** (0-based): formato das outras tabelas de anexo; tipos Nota escaneada, XML e Outro.
 
-**tbl_produto_fornecedor** (0-based): ID, ID da peça/produto, fornecedor, CNPJ, código no fornecedor, descrição no fornecedor, data de cadastro, data de exclusão. Usada para relacionar sozinho os itens do XML (fornecedor + código).
+**tbl_produto_fornecedor** (0-based): ID, ID da peça/material, fornecedor, CNPJ, código no fornecedor, descrição no fornecedor, data de cadastro, data de exclusão. Usada para relacionar sozinho os itens do XML (fornecedor + código).
 
 ## tbl_estoque_movimentos — [EstoqueModel.js](../apps/01-Model/EstoqueModel.js) (0-based)
 
@@ -370,11 +370,11 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 | Col | Conteúdo |
 |---|---|
 | A | ID |
-| B | ID da peça/produto (`tbl_pecas`) |
+| B | ID da peça/material (`tbl_pecas`) |
 | C | Tipo: `entrada`, `saida` ou `ajuste` |
 | D | Quantidade (entrada/saída positiva; ajuste = diferença, com sinal) |
 | E | Data |
-| F | Origem: `nota_fiscal`, `manual`, `chamado` ou `equipamento` |
+| F | Origem: `nota_fiscal`, `compra` (compra externa), `secao` (recebido de outra seção), `manual`, `chamado` ou `equipamento` |
 | G | ID de origem (nota, chamado ou equipamento) |
 | H | Documento (ex.: "NF 77/1 — Fornecedor", "Chamado #12 · Patrimônio P100") |
 | I | Valor unitário |
@@ -382,8 +382,11 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 | K | Usuário |
 | L | Data de cadastro |
 | M | Data de exclusão (estorno; nas entradas de nota, quando a nota muda ou é desativada) |
+| N | Fornecedor (compra externa e entradas de nota) |
+| O | Lotação de origem (recebido de outra seção) |
+| P | Setor de origem (opcional) |
 
-**tbl_estoque_parametros** (0-based): ID, ID da peça/produto, estoque mínimo (vazio = sem mínimo), unidade, data de alteração.
+**tbl_estoque_parametros** (0-based): ID, ID da peça/material, estoque mínimo (vazio = sem mínimo), unidade, data de alteração.
 
 ## tbl_fornecedor — [FornecedorModel.js](../apps/01-Model/FornecedorModel.js) (1-based)
 

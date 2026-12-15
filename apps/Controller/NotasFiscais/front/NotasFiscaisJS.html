@@ -9,7 +9,7 @@
   let nfItens = [];                 // itens da nota em edição
   let nfAnexosPendentes = [];       // [{ nome, tipo, base64, tipoAnexo }] -- vão no Salvar
   let nfFornecedores = [];          // [{ nome, fantasia, cnpj }]
-  let nfEstoqueCache = null;        // itens do cadastro de peças/produtos (busca da relação)
+  let nfEstoqueCache = null;        // itens do cadastro de peças/materiais (busca da relação)
   let nfItemRelacionando = null;    // índice do item na modal de relação
   let nfNotaAtual = null;
 
@@ -193,7 +193,7 @@
         <td>${nfEsc(n.fornecedor)}${n.fornecedorCnpj ? '<br><small>' + nfEsc(nfFormatarCnpj(n.fornecedorCnpj)) + '</small>' : ''}</td>
         <td>${nfEsc(n.dataEmissao)}</td>
         <td>${nfMoeda(n.valorTotal)}</td>
-        <td>${n.qtdItens}${n.qtdSemRelacao ? ` <span class="nf-alerta" title="Itens sem relação com o cadastro de peças/produtos">${n.qtdSemRelacao} sem relação</span>` : ''}</td>
+        <td>${n.qtdItens}${n.qtdSemRelacao ? ` <span class="nf-alerta" title="Itens sem relação com o cadastro de peças/materiais">${n.qtdSemRelacao} sem relação</span>` : ''}</td>
         <td>${nfEsc(n.garantiaResumo)}</td>
         <td>${n.qtdAnexos ? '📎 ' + n.qtdAnexos : '<span class="nf-alerta" title="Sem nota escaneada">sem anexo</span>'}</td>
         <td class="acao-cell">
@@ -306,7 +306,7 @@
     const ajuda = document.getElementById('nfGarantiaAjuda');
     if (ajuda) {
       ajuda.textContent = t === 'produto'
-        ? 'Informe a garantia de cada produto na lista de itens. Os itens sem garantia própria usam a garantia geral abaixo (se não houver nenhuma das duas, o sistema pede).'
+        ? 'Informe a garantia de cada item na lista de itens. Os itens sem garantia própria usam a garantia geral abaixo (se não houver nenhuma das duas, o sistema pede).'
         : 'A garantia geral vale para todos os itens da nota. Ela é obrigatória.';
     }
     const rotulo = document.getElementById('nfGarantiaGeralRotulo');
@@ -406,7 +406,7 @@
     const moeda = (i, campo, valor, extra) => `<input class="field__input nf-input nf-input-moeda" data-campo="${campo}" value="${nfEsc(nfValorCampo(valor))}" inputmode="numeric" placeholder="0,00" ${extra || ''} oninput="this.value = nfMascaraMoeda(this.value); nfAtualizarItem(${i}, '${campo}', this.value)">`;
     tbody.innerHTML = nfItens.map((it, i) => {
       const relacao = it.pecaId
-        ? `<span class="nf-relacao">🔗 <strong>${nfEsc(it.pecaNome)}</strong> <small>(${it.pecaTipo === 'produto' ? 'Produto' : 'Peça'}${it.relacaoAuto ? ', pelo código do fornecedor' : ''})</small></span>
+        ? `<span class="nf-relacao">🔗 <strong>${nfEsc(it.pecaNome)}</strong> <small>(${it.pecaTipo === 'produto' ? 'Material de consumo' : 'Peça'}${it.relacaoAuto ? ', pelo código do fornecedor' : ''})</small></span>
            <span class="nf-relacao-botoes"><button type="button" class="btn-link" onclick="abrirRelacaoItemNotaUI(${i})">Trocar</button>
            <button type="button" class="btn-link" onclick="desfazerRelacaoItemNotaUI(${i})">Desfazer</button></span>`
         : `<span class="nf-sem-relacao">Sem relação</span>
@@ -470,7 +470,7 @@
       [p.nome, p.modelo, p.numero_serie, p.marca].some(v => String(v || '').toLowerCase().includes(termo))).slice(0, 30);
     box.innerHTML = lista.length ? lista.map(p => `
       <button type="button" class="nf-rel-opcao" onclick="escolherRelacaoItemNotaUI(${Number(p.id)})">
-        <strong>${nfEsc(p.nome)}</strong> <small>${p.tipo === 'produto' ? 'Produto' : 'Peça'}${p.modelo ? ' · ' + nfEsc(p.modelo) : ''}${p.marca ? ' · ' + nfEsc(p.marca) : ''}${p.numero_serie ? ' · NS ' + nfEsc(p.numero_serie) : ''}</small>
+        <strong>${nfEsc(p.nome)}</strong> <small>${p.tipo === 'produto' ? 'Material de consumo' : 'Peça'}${p.modelo ? ' · ' + nfEsc(p.modelo) : ''}${p.marca ? ' · ' + nfEsc(p.marca) : ''}${p.numero_serie ? ' · NS ' + nfEsc(p.numero_serie) : ''}</small>
       </button>`).join('') : '<p class="nf-vazio">Nenhum item do cadastro encontrado. Use "Cadastrar novo" abaixo.</p>';
   }
 
@@ -504,7 +504,7 @@
       if (nfEstoqueCache) nfEstoqueCache.push({ id: r.item.id, nome: r.item.nome, tipo: r.item.tipo });
       fecharModal('modalRelacionarItemNF');
       renderItensNota();
-      mostrarMensagem(r.item.tipo === 'produto' ? 'Produto cadastrado e relacionado ao item.' : 'Peça cadastrada e relacionada ao item.', 'sucesso');
+      mostrarMensagem(r.item.tipo === 'produto' ? 'Material cadastrado e relacionado ao item.' : 'Peça cadastrada e relacionada ao item.', 'sucesso');
     } catch (e) {
       alert('Erro ao conectar com o servidor.');
     } finally {
@@ -601,7 +601,7 @@
     try { base64 = String(await nfLerArquivo(arquivo, false)).split(',')[1] || ''; } catch (e) { /* o XML só não fica anexado */ }
 
     const f = nfFornecedorDoCadastro(x.fornecedorCnpj, x.fornecedorNome);
-    // relação automática pelo código do produto no fornecedor
+    // relação automática pelo código do item no fornecedor
     let relacoes = [];
     try {
       const r = await runServerFunction('relacionarItensNotaFiscal', x.fornecedorCnpj, f ? f.nome : x.fornecedorNome, x.itens.map(it => ({ codigo: it.codigo })));
@@ -769,7 +769,7 @@
     if (!dados.itens.length) { alert('Inclua pelo menos um item (ou importe o XML da NF-e).'); return; }
     if (dados.itens.some(it => !it.descricao)) { alert('Todos os itens precisam de descrição.'); return; }
     if (tipo === 'geral' && !dados.garantiaMeses && !dados.garantiaAte) {
-      alert('Informe a garantia geral da nota (meses ou data final). Se cada produto tiver a sua, escolha "Por produto".');
+      alert('Informe a garantia geral da nota (meses ou data final). Se cada item tiver a sua, escolha "Por item".');
       const el = document.getElementById('nfGarantiaMeses'); if (el) el.focus();
       return;
     }
@@ -833,9 +833,9 @@
     const estoque = await nfCarregarEstoque(true);
     const sel = document.getElementById('pfPeca');
     if (sel) {
-      sel.innerHTML = '<option value="">Escolha a peça/produto...</option>' + estoque
+      sel.innerHTML = '<option value="">Escolha a peça/material...</option>' + estoque
         .slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
-        .map(p => `<option value="${Number(p.id)}">${nfEsc(p.nome)}${p.modelo ? ' — ' + nfEsc(p.modelo) : ''} (${p.tipo === 'produto' ? 'Produto' : 'Peça'})</option>`).join('');
+        .map(p => `<option value="${Number(p.id)}">${nfEsc(p.nome)}${p.modelo ? ' — ' + nfEsc(p.modelo) : ''} (${p.tipo === 'produto' ? 'Material de consumo' : 'Peça'})</option>`).join('');
     }
     // fornecedor: lista com busca (nome e, para achar também por eles, fantasia e CNPJ)
     const selF = document.getElementById('pfFornecedor');
@@ -858,7 +858,7 @@
     tbody.innerHTML = pfLista.length ? pfLista.map(x => `
       <tr>
         <td>${nfEsc(x.pecaNome)}</td>
-        <td>${x.pecaTipo === 'produto' ? 'Produto' : 'Peça'}</td>
+        <td>${x.pecaTipo === 'produto' ? 'Material de consumo' : 'Peça'}</td>
         <td>${nfEsc(x.fornecedor)}</td>
         <td>${nfEsc(nfFormatarCnpj(x.cnpj))}</td>
         <td><strong>${nfEsc(x.codigo)}</strong></td>
@@ -877,9 +877,9 @@
   async function incluirProdutoFornecedorUI() {
     const v = id => ((document.getElementById(id) || {}).value || '').trim();
     const dados = { pecaId: v('pfPeca'), fornecedor: v('pfFornecedor'), cnpj: v('pfCnpj'), codigo: v('pfCodigo'), descricao: v('pfDescricao') };
-    if (!dados.pecaId) { alert('Escolha a peça/produto.'); return; }
+    if (!dados.pecaId) { alert('Escolha a peça/material.'); return; }
     if (!dados.fornecedor) { alert('Informe o fornecedor.'); return; }
-    if (!dados.codigo) { alert('Informe o código do produto no fornecedor.'); return; }
+    if (!dados.codigo) { alert('Informe o código do item no fornecedor.'); return; }
     const r = await runServerFunction('salvarProdutoFornecedor', dados);
     if (!r || r.sucesso === false) { alert(r ? r.mensagem : 'Erro ao gravar.'); return; }
     mostrarMensagem(r.mensagem, 'sucesso');
@@ -888,7 +888,7 @@
   }
 
   async function excluirProdutoFornecedorUI(id) {
-    if (!(await confirmarModal('Excluir esta relação produto x fornecedor?', { titulo: 'Excluir relação', confirmar: 'Excluir' }))) return;
+    if (!(await confirmarModal('Excluir esta relação item x fornecedor?', { titulo: 'Excluir relação', confirmar: 'Excluir' }))) return;
     const r = await runServerFunction('excluirProdutoFornecedor', id);
     if (!r || r.sucesso === false) { alert(r ? r.mensagem : 'Erro ao excluir.'); return; }
     consultarProdutoFornecedor();

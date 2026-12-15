@@ -39,14 +39,14 @@ let numColumnsNfItens = 16
 let nfItemIdCol = 0
 let nfItemNfIdCol = 1
 let nfItemNumeroCol = 2            // nItem do XML
-let nfItemCodigoCol = 3            // código do produto no fornecedor (cProd)
+let nfItemCodigoCol = 3            // código do item no fornecedor (cProd)
 let nfItemDescricaoCol = 4         // descrição na nota (xProd)
 let nfItemNcmCol = 5
 let nfItemUnidadeCol = 6
 let nfItemQuantidadeCol = 7
 let nfItemValorUnitCol = 8
 let nfItemValorTotalCol = 9
-let nfItemPecaIdCol = 10           // peça/produto do cadastro relacionado ('' = sem relação)
+let nfItemPecaIdCol = 10           // peça/material do cadastro relacionado ('' = sem relação)
 let nfItemGarantiaMesesCol = 11    // garantia do produto (quando a nota é "por produto")
 let nfItemGarantiaAteCol = 12
 let nfItemDtExclusaoCol = 13

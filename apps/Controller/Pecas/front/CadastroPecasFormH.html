@@ -29,16 +29,16 @@
       <!-- PARTE 1: INFORMAÇÕES DA PEÇA                  -->
       <!-- ============================================= -->
       <fieldset class="fieldset-principal">
-        <legend class="fieldset-legend">Informações da Peça / Produto</legend>
+        <legend class="fieldset-legend">Informações da Peça / Material</legend>
 
         <h3 class="sub-section-title peca-grupo-titulo">Identificação</h3>
         <div class="form-grid-3">
 
           <div class="field">
             <label class="field__label" for="tipoItemPeca">Tipo *</label>
-            <select class="field__select" id="tipoItemPeca" data-busca>
+            <select class="field__select" id="tipoItemPeca" data-busca onchange="atualizarObrigatoriosPeca()">
               <option value="peca">Peça</option>
-              <option value="produto">Produto adquirido (estoque)</option>
+              <option value="produto">Material de consumo</option>
             </select>
           </div>
 
@@ -49,7 +49,7 @@
 
           <div class="field-with-plus">
             <div class="field">
-              <label class="field__label" for="marcaSelect">Marca *</label>
+              <label class="field__label" for="marcaSelect">Marca <span data-obrigatorio-peca>*</span></label>
               <select id="marcaSelect" data-busca class="field__input field__select">
                 <option value="">Carregando marcas...</option>
               </select>
@@ -130,7 +130,7 @@
 
         <div class="field-with-plus">
           <div class="field">
-            <label class="field__label" for="fornecedorSelect">Fornecedor *</label>
+            <label class="field__label" for="fornecedorSelect">Fornecedor <span data-obrigatorio-peca>*</span></label>
             <select id="fornecedorSelect" data-busca class="field__input field__select">
               <option value="">Carregando fornecedores...</option>
             </select>
@@ -239,9 +239,9 @@
         </div>
         </div>
 
-        <!-- ABA: FORNECEDORES (relação produto x fornecedor e o código do item em cada um) -->
+        <!-- ABA: FORNECEDORES (relação item x fornecedor e o código do item em cada um) -->
         <div class="tab-panel" id="tab-peca-fornecedores">
-          <p class="peca-aquisicoes-ajuda">Fornecedores deste item e o código que cada um usa para ele. É a mesma relação de Compras → Produtos x fornecedores, usada para relacionar sozinho os itens do XML da NF-e.</p>
+          <p class="peca-aquisicoes-ajuda">Fornecedores deste item e o código que cada um usa para ele. É a mesma relação de Compras → Itens x fornecedores, usada para relacionar sozinho os itens do XML da NF-e.</p>
           <p class="peca-aquisicoes-ajuda" id="pecaFornecedoresAviso">Salve o item para incluir fornecedores.</p>
           <div class="peca-aquisicoes-form peca-fornecedores-form" id="pecaFornecedoresForm" style="display:none;">
             <div class="field">

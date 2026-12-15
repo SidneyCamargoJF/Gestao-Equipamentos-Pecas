@@ -72,7 +72,7 @@ function salvarPeca_(dadosPeca) {
             abaRegistroPecas.getRange(linhaReal, partsCodigoBarrasCol + 1).setValue(codigoBarras);
             if (dadosPeca.lotacao !== undefined) abaRegistroPecas.getRange(linhaReal, partsLotacaoCol + 1).setValue(dadosPeca.lotacao);
 
-            return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Produto atualizado" : "Peça atualizada") + " com sucesso!", id: idBuscado};
+            return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Material atualizado" : "Peça atualizada") + " com sucesso!", id: idBuscado};
           }
         }
       }
@@ -111,7 +111,7 @@ function salvarPeca_(dadosPeca) {
 
     abaRegistroPecas.appendRow(linhaNova);
 
-    return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Produto cadastrado" : "Peça cadastrada") + " com sucesso!", id: novoId };
+    return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Material cadastrado" : "Peça cadastrada") + " com sucesso!", id: novoId };
 
   } catch (e) {
     Logger.log("Erro ao salvar peça: " + e.message);

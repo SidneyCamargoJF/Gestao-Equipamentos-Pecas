@@ -1,21 +1,24 @@
 // =====================================================
-// ESTOQUE -- saldo por peça/produto e movimentações
+// ESTOQUE -- saldo por peça/material e movimentações
 // - Entradas das notas fiscais (Compras): cada item relacionado ao cadastro
 //   entra com a quantidade da nota; alterar/desativar a nota refaz as
 //   entradas dela (sincronizarEntradasNota_).
-// - Entradas manuais (sem nota), saídas (para um chamado, um equipamento ou
+// - Entradas sem nota (compra externa, recebido de outra seção ou outra
+//   origem: devolução, doação...), saídas (para um chamado, um equipamento ou
 //   outro destino) e ajustes de inventário (contagem), com estorno.
 // - Saída não deixa o saldo negativo. Estoque mínimo e unidade por item.
 // =====================================================
 
 const TIPOS_MOV_ESTOQUE = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste de inventário' };
-const ORIGENS_MOV_ESTOQUE = { nota_fiscal: 'Nota fiscal', manual: 'Manual', chamado: 'Chamado', equipamento: 'Equipamento' };
+const ORIGENS_MOV_ESTOQUE = { nota_fiscal: 'Nota fiscal', compra: 'Compra externa', secao: 'Recebido de outra seção', manual: 'Manual', chamado: 'Chamado', equipamento: 'Equipamento' };
 
 function garantirAbasEstoque_() {
-  return [
+  const r = [
     criarAbaSeNaoExistir_(estoqueMovTableName, CABECALHO_ESTOQUE_MOV),
     criarAbaSeNaoExistir_(estoqueParamTableName, CABECALHO_ESTOQUE_PARAM)
   ];
+  garantirColunasEstoqueMov_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueMovTableName));
+  return r;
 }
 
 function hojeEstoque_() { return Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy'); }
@@ -158,6 +161,7 @@ function listarMovimentosEstoque(filtros) {
           podeEstornar: String(l[movOrigemCol]) !== 'nota_fiscal' && !String(l[movDtExclusaoCol] || '').trim(),
           // para preencher a edição
           chamadoId: String(l[movOrigemCol]) === 'chamado' ? Number(l[movOrigemIdCol]) || '' : '',
+          fornecedor: String(l[movFornecedorCol] || ''), lotacao: String(l[movLotacaoCol] || ''), setor: String(l[movSetorCol] || ''),
           patrimonio: (String(l[movDocumentoCol] || '').match(/Patrimônio (.+)$/) || [])[1] || ''
         };
       })
@@ -184,12 +188,14 @@ function listarMovimentosEstoque(filtros) {
 
 // ===== MOVIMENTAÇÃO MANUAL =====
 
-function gravarMovimento_(pecaId, tipo, quantidade, data, origem, origemId, documento, valorUnitario, observacao) {
+function gravarMovimento_(pecaId, tipo, quantidade, data, origem, origemId, documento, valorUnitario, observacao, procedencia) {
+  const p = procedencia || {};   // entrada: { fornecedor, lotacao, setor }
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueMovTableName);
   const pos = proximoIdTabela(aba, firstLineEstoqueMov);
   aba.getRange(pos.proximaLinha, 1, 1, numColumnsEstoqueMov).setValues([[
     pos.novoId, Number(pecaId), tipo, quantidade, data, origem, origemId === undefined ? '' : origemId, documento || '',
-    valorUnitario === undefined ? '' : valorUnitario, observacao || '', nomeUsuarioLogado(), hojeEstoque_(), ''
+    valorUnitario === undefined ? '' : valorUnitario, observacao || '', nomeUsuarioLogado(), hojeEstoque_(), '',
+    p.fornecedor || '', p.lotacao || '', p.setor || ''
   ]]);
   return pos.novoId;
 }
@@ -199,14 +205,14 @@ function gravarMovimento_(pecaId, tipo, quantidade, data, origem, origemId, docu
  * saldoBase: saldo do item SEM esta movimentação (na edição, o saldo atual
  * menos o efeito da original). Devolve { erro } ou { pecaId, nome, tipo,
  * quantidade, data, origem, origemId, documento, valorUnitario,
- * observacao, chamadoId, patrimonio, saldoFinal }.
+ * observacao, fornecedor, lotacao, setor, chamadoId, patrimonio, saldoFinal }.
  */
 function montarMovimentoManual_(d, saldoBase) {
   const tipo = String(d.tipo || '');
   if (!TIPOS_MOV_ESTOQUE[tipo]) return { erro: 'Escolha o tipo da movimentação.' };
   const pecaId = Number(d.pecaId);
   const peca = ReadParts().find(function (l) { return Number(l[partsIdCol]) === pecaId; });
-  if (!peca) return { erro: 'Escolha a peça/produto.' };
+  if (!peca) return { erro: 'Escolha a peça/material.' };
   if (String(peca[partsDtExclusaoCol] || '').trim()) return { erro: 'Este item está desativado.' };
   const dt = d.data ? parseDataFlex(d.data) : new Date();
   if (!dt) return { erro: 'Data inválida.' };
@@ -214,7 +220,8 @@ function montarMovimentoManual_(d, saldoBase) {
   const observacao = String(d.observacao || '').trim();
   const nome = String(peca[partsNameCol] || '');
   const r = function (n) { return Math.round(n * 10000) / 10000; };
-  const base = { pecaId: pecaId, nome: nome, tipo: tipo, data: data, observacao: observacao, origem: 'manual', origemId: '', valorUnitario: '', chamadoId: 0, patrimonio: '' };
+  const base = { pecaId: pecaId, nome: nome, tipo: tipo, data: data, observacao: observacao, origem: 'manual', origemId: '', valorUnitario: '', chamadoId: 0, patrimonio: '',
+    fornecedor: '', lotacao: '', setor: '' };
 
   if (tipo === 'ajuste') {
     const contado = qtdEstoque_(d.novaQuantidade);
@@ -229,9 +236,24 @@ function montarMovimentoManual_(d, saldoBase) {
   if (isNaN(qtd) || qtd <= 0) return { erro: 'Informe uma quantidade maior que zero.' };
 
   if (tipo === 'entrada') {
-    if (!observacao) return { erro: 'Informe a origem da entrada (as compras com nota entram por Compras > Notas fiscais).' };
+    // de onde veio: compra externa (fornecedor), outra seção (lotação/setor) ou outra origem (texto)
+    const origemEntrada = String(d.origemEntrada || 'manual');
+    const proc = { origem: 'manual', documento: 'Entrada manual' };
+    if (origemEntrada === 'compra') {
+      const fornecedor = String(d.fornecedor || '').trim();
+      if (!fornecedor) return { erro: 'Informe o fornecedor da compra externa.' };
+      Object.assign(proc, { origem: 'compra', documento: 'Compra externa — ' + fornecedor, fornecedor: fornecedor });
+    } else if (origemEntrada === 'secao') {
+      const lotacao = String(d.lotacao || '').trim(), setor = String(d.setor || '').trim();
+      if (!lotacao) return { erro: 'Informe a lotação de onde o material veio.' };
+      Object.assign(proc, { origem: 'secao', documento: 'Recebido de ' + lotacao + (setor ? ' / ' + setor : ''), lotacao: lotacao, setor: setor });
+    } else if (origemEntrada !== 'manual') {
+      return { erro: 'Origem da entrada inválida.' };
+    } else if (!observacao) {
+      return { erro: 'Informe de onde veio a entrada (as compras com nota entram por Compras > Notas fiscais).' };
+    }
     const valor = d.valorUnitario === '' || d.valorUnitario === undefined ? '' : qtdEstoque_(d.valorUnitario);
-    return Object.assign(base, { quantidade: qtd, documento: 'Entrada manual', valorUnitario: isNaN(valor) ? '' : valor, saldoFinal: r(saldoBase + qtd) });
+    return Object.assign(base, proc, { quantidade: qtd, valorUnitario: isNaN(valor) ? '' : valor, saldoFinal: r(saldoBase + qtd) });
   }
 
   // saída: destino (chamado, equipamento ou observação) e saldo suficiente
@@ -257,7 +279,8 @@ function montarMovimentoManual_(d, saldoBase) {
 /**
  * dados: { tipo ('entrada'|'saida'|'ajuste'), pecaId, quantidade (entrada/
  * saída), novaQuantidade (ajuste: o que foi contado), data, valorUnitario,
- * chamadoId, patrimonio, observacao }
+ * chamadoId, patrimonio, observacao, origemEntrada ('compra' com fornecedor |
+ * 'secao' com lotacao e setor | 'manual' com observacao) }
  */
 function registrarMovimentoEstoque(dados) {
   const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
@@ -273,7 +296,7 @@ function registrarMovimentoEstoque_(dados) {
       const saldo = (saldosEstoque_()[Number(d.pecaId)] || { saldo: 0 }).saldo;
       const m = montarMovimentoManual_(d, saldo);
       if (m.erro) return { sucesso: false, mensagem: m.erro };
-      gravarMovimento_(m.pecaId, m.tipo, m.quantidade, m.data, m.origem, m.origemId, m.documento, m.valorUnitario, m.observacao);
+      gravarMovimento_(m.pecaId, m.tipo, m.quantidade, m.data, m.origem, m.origemId, m.documento, m.valorUnitario, m.observacao, m);
       if (m.tipo === 'saida' && m.chamadoId) {
         adicionarHistoricoSistema_(m.chamadoId, 'Saída de estoque: ' + m.quantidade + ' × ' + m.nome + (m.patrimonio ? ' (patrimônio ' + m.patrimonio + ')' : '') + (m.observacao ? '. ' + m.observacao : ''));
       }
@@ -295,6 +318,7 @@ function alterarMovimentoEstoque(idInput, dados) {
   const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
   try {
     return executarComLock(function () {
+      garantirAbasEstoque_();
       const id = Number(idInput);
       const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueMovTableName);
       const movs = ReadEstoqueMovimentos();
@@ -320,6 +344,7 @@ function alterarMovimentoEstoque(idInput, dados) {
       aba.getRange(linha, movPecaIdCol + 1, 1, movObservacaoCol - movPecaIdCol + 1).setValues([[
         m.pecaId, m.tipo, m.quantidade, m.data, m.origem, m.origemId, m.documento, m.valorUnitario, m.observacao
       ]]);
+      aba.getRange(linha, movFornecedorCol + 1, 1, 3).setValues([[m.fornecedor, m.lotacao, m.setor]]);
       const chamadoAntes = String(orig[movOrigemCol]) === 'chamado' ? Number(orig[movOrigemIdCol]) : 0;
       const texto = 'Saída de estoque alterada por ' + nomeUsuarioLogado() + ': ' + m.quantidade + ' × ' + m.nome + (m.patrimonio ? ' (patrimônio ' + m.patrimonio + ')' : '');
       if (m.chamadoId) adicionarHistoricoSistema_(m.chamadoId, texto);
@@ -454,7 +479,7 @@ function sincronizarEntradasNota_(nfId) {
   const pos = proximoIdTabela(aba, firstLineEstoqueMov);
   const usuario = nomeUsuarioLogado();
   aba.getRange(pos.proximaLinha, 1, linhas.length, numColumnsEstoqueMov).setValues(linhas.map(function (v, k) {
-    return [pos.novoId + k].concat(v).concat([usuario, hoje, '']);
+    return [pos.novoId + k].concat(v).concat([usuario, hoje, '', String(nota[nfFornecedorCol] || ''), '', '']);
   }));
   return linhas.length;
 }

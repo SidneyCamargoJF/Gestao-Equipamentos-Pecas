@@ -20,7 +20,7 @@ let partsSEINumCol = 14
 let partsDtCadastroCol = 15
 let partsDtAlteracaoCol = 16
 let partsDtExclusaoCol = 17
-// S -- 'peca' | 'produto' (produto adquirido do estoque); vazio = peça.
+// S -- 'peca' | 'produto' (nas telas: "Material de consumo"); vazio = peça.
 // Coluna nova, no fim da aba.
 let partsTipoCol = 18
 // T -- categoria da peça (elétrica, hidráulica, depósito, consumo...), lista

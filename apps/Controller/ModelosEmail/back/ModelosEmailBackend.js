@@ -8,7 +8,7 @@
 // =====================================================
 
 // Contextos de modelo: e-mail do chamado (para a empresa do contrato) ou
-// da garantia (para o fornecedor da peça/produto).
+// da garantia (para o fornecedor da peça/material).
 const CONTEXTOS_MODELO_EMAIL = ['chamado', 'garantia'];
 
 function contextoModeloEmail_(valor) {
@@ -22,8 +22,8 @@ function camposModeloEmail_(contexto) {
   if (contextoModeloEmail_(contexto) === 'garantia') {
     return [
       { chave: 'numero_garantia', rotulo: 'Nº da garantia' },
-      { chave: 'item', rotulo: 'Peça/produto' },
-      { chave: 'tipo_item', rotulo: 'Tipo (peça ou produto)' },
+      { chave: 'item', rotulo: 'Peça/material' },
+      { chave: 'tipo_item', rotulo: 'Tipo (peça ou material de consumo)' },
       { chave: 'marca', rotulo: 'Marca' },
       { chave: 'modelo', rotulo: 'Modelo' },
       { chave: 'numero_serie', rotulo: 'Número de série' },

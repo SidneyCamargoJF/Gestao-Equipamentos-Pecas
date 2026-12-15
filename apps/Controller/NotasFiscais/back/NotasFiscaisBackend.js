@@ -4,7 +4,7 @@
 // - Garantia "geral" (vale para todos os itens) ou "por produto"; item
 //   sem garantia própria usa a geral, e sem nenhuma das duas a nota não
 //   é salva (o sistema pede a garantia).
-// - Cada item pode ser relacionado a uma peça/produto do cadastro. A
+// - Cada item pode ser relacionado a uma peça/material do cadastro. A
 //   relação fica em tbl_produto_fornecedor (fornecedor + código do item na
 //   nota -> peça), usada para relacionar sozinho o próximo XML.
 // - Item relacionado entra no estoque com a quantidade da nota
@@ -159,7 +159,7 @@ function mapaPecasNF_() {
 }
 
 /**
- * Cria a peça/produto a partir de um item da nota (botão "Cadastrar novo").
+ * Cria a peça/material a partir de um item da nota (botão "Cadastrar novo").
  * dados: { nome, tipo, modelo, fornecedor, numeroNF, dataNF }
  */
 function criarItemEstoqueDaNota(dados) {
@@ -277,9 +277,9 @@ function salvarProdutoFornecedor(dados) {
       garantirAbasNotasFiscais_();
       const d = dados || {};
       const pecaId = Number(d.pecaId);
-      if (!pecaId || !mapaPecasNF_()[pecaId]) return { sucesso: false, mensagem: 'Escolha a peça/produto do cadastro.' };
+      if (!pecaId || !mapaPecasNF_()[pecaId]) return { sucesso: false, mensagem: 'Escolha a peça/material do cadastro.' };
       if (!String(d.fornecedor || '').trim()) return { sucesso: false, mensagem: 'Informe o fornecedor.' };
-      if (!String(d.codigo || '').trim()) return { sucesso: false, mensagem: 'Informe o código do produto no fornecedor.' };
+      if (!String(d.codigo || '').trim()) return { sucesso: false, mensagem: 'Informe o código do item no fornecedor.' };
       const mudou = gravarRelacaoProdutoFornecedor_(pecaId, d.fornecedor, d.cnpj, d.codigo, d.descricao);
       return { sucesso: true, mensagem: mudou ? 'Relação gravada.' : 'Essa relação já existia.' };
     });
@@ -317,7 +317,7 @@ function anexosNota_(nfId) {
 }
 
 function resumoGarantiaNota_(l) {
-  if (String(l[nfGarantiaTipoCol]) === 'produto') return 'Por produto' + (l[nfGarantiaAteCol] ? ' (geral até ' + l[nfGarantiaAteCol] + ')' : '');
+  if (String(l[nfGarantiaTipoCol]) === 'produto') return 'Por item' + (l[nfGarantiaAteCol] ? ' (geral até ' + l[nfGarantiaAteCol] + ')' : '');
   return l[nfGarantiaAteCol] ? 'Até ' + l[nfGarantiaAteCol] + (l[nfGarantiaMesesCol] !== '' ? ' (' + l[nfGarantiaMesesCol] + ' meses)' : '') : '';
 }
 
@@ -469,7 +469,7 @@ function salvarNotaFiscal_(d) {
     const descricao = String(it.descricao || '').trim();
     if (!descricao) return { sucesso: false, mensagem: 'Item ' + (i + 1) + ': informe a descrição.' };
     const pecaId = Number(it.pecaId) || '';
-    if (pecaId && !pecas[pecaId]) return { sucesso: false, mensagem: 'Item ' + (i + 1) + ': peça/produto relacionado não encontrado.' };
+    if (pecaId && !pecas[pecaId]) return { sucesso: false, mensagem: 'Item ' + (i + 1) + ': peça/material relacionado não encontrado.' };
     let meses = '', ateTexto = '';
     if (tipo === 'produto') {
       meses = mesesNF_(it.garantiaMeses);
@@ -503,7 +503,7 @@ function salvarNotaFiscal_(d) {
     return {
       sucesso: false,
       mensagem: 'Há itens sem garantia: ' + semGarantia.map(function (it) { return it.descricao; }).join('; ') +
-        '. Informe a garantia de cada produto ou a garantia geral da nota (vale para os itens sem garantia própria).'
+        '. Informe a garantia de cada item ou a garantia geral da nota (vale para os itens sem garantia própria).'
     };
   }
 
@@ -587,7 +587,7 @@ function salvarNotaFiscal_(d) {
     if (r.sucesso) nomesAnexos.push(r.nomeArquivo);
   });
 
-  // ----- relação produto x fornecedor, aquisições e garantia da peça
+  // ----- relação item x fornecedor, aquisições e garantia da peça
   let relacoesNovas = 0;
   itens.forEach(function (it) {
     if (it.pecaId && gravarRelacaoProdutoFornecedor_(it.pecaId, fornecedor, cnpj, it.codigo, it.descricao)) relacoesNovas++;
@@ -598,10 +598,10 @@ function salvarNotaFiscal_(d) {
 
   const semRelacao = itens.filter(function (it) { return !it.pecaId; }).length;
   let mensagem = 'Nota fiscal ' + numero + (id ? ' alterada' : ' cadastrada') + ' com sucesso!';
-  if (semRelacao) mensagem += '\n' + semRelacao + ' item(ns) sem relação com o cadastro de peças/produtos.';
-  if (relacoesNovas) mensagem += '\n' + relacoesNovas + ' relação(ões) produto x fornecedor gravada(s).';
+  if (semRelacao) mensagem += '\n' + semRelacao + ' item(ns) sem relação com o cadastro de peças/materiais.';
+  if (relacoesNovas) mensagem += '\n' + relacoesNovas + ' relação(ões) item x fornecedor gravada(s).';
   if (entradasEstoque) mensagem += '\n' + entradasEstoque + ' entrada(s) no estoque.';
-  if (pecasAtualizadas) mensagem += '\n' + pecasAtualizadas + ' peça(s)/produto(s) atualizados (valor, marca, garantia ou nota desta compra).';
+  if (pecasAtualizadas) mensagem += '\n' + pecasAtualizadas + ' peça(s)/material(is) atualizados (valor, marca, garantia ou nota desta compra).';
   if (nomesAnexos.length) mensagem += '\n' + nomesAnexos.length + ' anexo(s) incluído(s).';
   return { sucesso: true, id: nfId, mensagem: mensagem };
 }

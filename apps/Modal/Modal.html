@@ -249,7 +249,7 @@
     <div class="modal-overlay" id="modalDetalhesPeca">
       <div class="modal modal-detalhes-peca">
         <div class="modal-detalhes-header">
-          <h3>Detalhes da Peça / Produto</h3>
+          <h3>Detalhes da Peça / Material</h3>
           <button class="btn-modal-fechar" onclick="fecharModal('modalDetalhesPeca')">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -514,7 +514,7 @@
         </div>
         <div id="garantiaBuscaArea">
           <div class="field">
-            <label class="field__label" for="garantiaBuscaItem">Peça ou produto</label>
+            <label class="field__label" for="garantiaBuscaItem">Peça ou material</label>
             <input class="field__input" type="text" id="garantiaBuscaItem" placeholder="Digite o nome, modelo ou número de série..." oninput="buscarItemGarantiaUI()">
           </div>
           <div class="garantia-busca-resultados" id="garantiaBuscaResultados"></div>
@@ -583,7 +583,7 @@
             <input class="field__input" type="date" id="estMovData">
           </div>
           <div class="field est-mov-inteiro">
-            <label class="field__label" for="estMovItem">Peça/produto *</label>
+            <label class="field__label" for="estMovItem">Peça/material *</label>
             <select class="field__select" id="estMovItem" onchange="estAtualizarFormMovimento()"></select>
             <span class="est-mov-saldo" id="estMovSaldo"></span>
           </div>
@@ -598,6 +598,29 @@
           <div class="field" id="estMovCampoValor">
             <label class="field__label" for="estMovValor">Valor unitário (R$)</label>
             <input class="field__input" type="text" id="estMovValor" inputmode="decimal">
+          </div>
+          <!-- entrada: compra externa, outra seção ou outra origem -->
+          <div class="est-mov-inteiro est-mov-grid" id="estMovProcedencia">
+            <div class="field est-mov-inteiro">
+              <label class="field__label" for="estMovOrigemEntrada">Origem da entrada *</label>
+              <select class="field__select" id="estMovOrigemEntrada" onchange="estAtualizarFormMovimento()">
+                <option value="compra">Compra externa</option>
+                <option value="secao">Recebido de outra seção</option>
+                <option value="manual">Outra (devolução, doação...)</option>
+              </select>
+            </div>
+            <div class="field est-mov-inteiro" id="estMovCampoFornecedor">
+              <label class="field__label" for="estMovFornecedor">Fornecedor *</label>
+              <select class="field__select" id="estMovFornecedor" data-busca></select>
+            </div>
+            <div class="field" id="estMovCampoLotacao">
+              <label class="field__label" for="estMovLotacao">Lotação de origem *</label>
+              <select class="field__select" id="estMovLotacao" data-busca onchange="trocouLotacao('estoque')"></select>
+            </div>
+            <div class="field" id="estMovCampoSetor">
+              <label class="field__label" for="estMovSetor">Setor</label>
+              <select class="field__select" id="estMovSetor" data-busca></select>
+            </div>
           </div>
           <div class="est-mov-inteiro est-mov-grid" id="estMovDestino">
             <div class="field">
@@ -735,7 +758,7 @@
         </div>
         <p class="nf-rel-item">Item da nota: <strong id="nfRelItemDescricao"></strong></p>
         <div class="field">
-          <label class="field__label" for="nfRelBusca">Escolher do cadastro de peças/produtos</label>
+          <label class="field__label" for="nfRelBusca">Escolher do cadastro de peças/materiais</label>
           <input class="field__input" type="text" id="nfRelBusca" placeholder="Nome, modelo, marca ou nº de série..." oninput="buscarRelacaoItemNotaUI()">
         </div>
         <div class="nf-rel-resultados" id="nfRelResultados"></div>
@@ -752,7 +775,7 @@
           <div class="field">
             <label class="field__label" for="nfRelNovoTipo">Tipo</label>
             <select class="field__select" id="nfRelNovoTipo">
-              <option value="produto">Produto</option>
+              <option value="produto">Material de consumo</option>
               <option value="peca">Peça</option>
             </select>
           </div>
@@ -857,7 +880,7 @@
             <label class="field__label" for="modeloEmailContexto">Usado em</label>
             <select class="field__select" id="modeloEmailContexto" onchange="renderCamposModeloEmail()">
               <option value="chamado">Chamado (e-mail para a empresa do contrato)</option>
-              <option value="garantia">Garantia (e-mail ao fornecedor da peça/produto)</option>
+              <option value="garantia">Garantia (e-mail ao fornecedor da peça/material)</option>
             </select>
           </div>
           <div class="field">
