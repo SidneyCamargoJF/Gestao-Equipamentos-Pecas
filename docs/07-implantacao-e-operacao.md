@@ -62,7 +62,26 @@ Os e-mails do login (código, liberação, aviso de pedido de acesso) usam o `Ma
 
 O envio de e-mail do chamado usa a **API do Gmail** (serviço avançado `Gmail`, já declarado no `appsscript.json`), porque só ela aceita o cabeçalho da confirmação de leitura (`Disposition-Notification-To`). Se o serviço não estiver habilitado, o envio cai no `MailApp`, sem confirmação, e a tela avisa.
 
-Depois de publicar, cada usuário precisa **autorizar de novo** o app (envio de e-mail em seu nome). Se o domínio restringir o acesso de apps ao Gmail, o administrador do Google Workspace precisa liberar este projeto. O e-mail sai da conta de quem está usando o sistema e conta na cota diária de envio dessa conta.
+As permissões pedidas ao usuário estão declaradas em `oauthScopes`, no `appsscript.json`:
+
+| Escopo | Para quê |
+|---|---|
+| `spreadsheets` | ler e gravar a planilha |
+| `drive` | pasta de anexos: gravar, ler e compartilhar arquivos |
+| `gmail.send` | e-mail com confirmação de leitura (só envia, não lê a caixa de entrada) |
+| `script.send_mail` | e-mails pelo `MailApp` (login, pedidos, envio sem confirmação) |
+| `script.external_request` | consultas externas (`UrlFetchApp`) no cadastro de fornecedor |
+| `script.scriptapp` | gatilho diário das preventivas |
+| `script.container.ui` | janelas abertas dentro da planilha |
+| `userinfo.email` | identificar quem está usando |
+
+**Serviço novo do Google no código:** inclua o escopo dele nessa lista, senão a chamada falha por falta de permissão.
+
+Depois de publicar uma mudança nas permissões, cada usuário precisa **autorizar de novo** o app e marcar **todas** as caixas na tela do Google. A conta que instalou o gatilho das preventivas também. A autorização vale por conta e por projeto do Apps Script: autorizar um projeto (Original) não vale para o outro (Produção).
+
+**Erro "Você não tem permissão para chamar gmail.users.messages.send":** a conta em uso não autorizou o `gmail.send`. Quem edita o projeto pode executar no editor uma função com `ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL)`; os demais podem remover a conexão do sistema em myaccount.google.com/connections e abrir o sistema de novo.
+
+Se o domínio restringir o acesso de apps ao Gmail, o administrador do Google Workspace precisa liberar este projeto. O e-mail sai da conta de quem está usando o sistema e conta na cota diária de envio dessa conta.
 
 A aba `tbl_modelos_email` é criada sozinha ao abrir **Configuração → Modelos de e-mail**, e a `tbl_chamado_emails` no primeiro envio (ou as duas com `criarTabelasNovasSeNecessario()`).
 
