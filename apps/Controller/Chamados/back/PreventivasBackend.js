@@ -2,7 +2,8 @@
 // GERAÇÃO AUTOMÁTICA DAS PREVENTIVAS
 // Uma OS (chamado TIPO='preventiva', ORIGEM='automatica') por contrato por
 // mês [PREMISSA A1], com os itens de checklist devidos naquele mês para
-// cada equipamento ativo do contrato (tbl_chamado_checklist).
+// cada equipamento ativo do contrato (tbl_chamado_checklist) e a lista
+// desses equipamentos (tbl_chamado_equipamentos).
 //
 // Ciclo: dataBase = DATA_BASE_PREVENTIVA || DATA_INICIAL;
 //   m = (anoComp - anoBase) * 12 + (mesComp - mesBase)
@@ -107,6 +108,7 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const abaChamados = ss.getSheetByName(ticketsTableName);
   const abaChecklist = ss.getSheetByName(ticketChecklistTableName);
+  const abaEquip = ss.getSheetByName(ticketEquipTableName);   // sem a aba, a leitura usa o checklist
   if (!abaChamados) return { sucesso: false, mensagem: "Aba '" + ticketsTableName + "' não encontrada." };
   if (!abaChecklist) return { sucesso: false, mensagem: "Aba '" + ticketChecklistTableName + "' não encontrada." };
 
@@ -142,10 +144,12 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
   // ---- montagem em memória
   const posChamado = proximoIdTabela(abaChamados, firstLineTickets);
   const posItem = proximoIdTabela(abaChecklist, firstLineTicketChecklist);
+  const posEquip = abaEquip ? proximoIdTabela(abaEquip, firstLineTicketEquip) : null;
   const hoje = Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy');
 
   const novasOS = [];
   const novosItens = [];
+  const novosEquip = [];
   const historico = [];
   const detalhes = [];
 
@@ -212,6 +216,8 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
     jaGeradas.add(contratoId + '|' + competencia);
 
     equipComItens.forEach(function (idEquip) {
+      // ID, CHAMADO_ID, EQUIPAMENTO_ID, DATA_CADASTRO, DATA_EXCLUSAO, OBSERVACAO_ENCERRAMENTO
+      if (posEquip) novosEquip.push([posEquip.novoId + novosEquip.length, chamadoId, idEquip, hoje, '', '']);
       itensPorEquip[idEquip].forEach(function (item) {
         // ID, CHAMADO_ID, EQUIPAMENTO_ID, CHECKLIST_ID, DESCRICAO, PERIODICIDADE,
         // RESULTADO, OBSERVACAO, EXECUTADO_EM, REGISTRADO_POR, DATA_CADASTRO,
@@ -229,6 +235,7 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
   if (novasOS.length) {
     abaChamados.getRange(posChamado.proximaLinha, 1, novasOS.length, numColumnsTickets).setValues(novasOS);
     abaChecklist.getRange(posItem.proximaLinha, 1, novosItens.length, numColumnsTicketChecklist).setValues(novosItens);
+    if (novosEquip.length) abaEquip.getRange(posEquip.proximaLinha, 1, novosEquip.length, numColumnsTicketEquip).setValues(novosEquip);
     adicionarHistoricoSistemaLote_(historico);
   }
 

@@ -47,7 +47,7 @@ As colunas N a U existem desde a Etapa 3. Para preencher chamados antigos, use `
 
 ## tbl_chamado_equipamentos (1-based)
 
-Equipamentos de cada chamado: um chamado pode ter vários. Chamados sem linhas nesta aba usam o equipamento da coluna B de `tbl_chamados`.
+Equipamentos de cada chamado: um chamado pode ter vários. Chamados sem linhas nesta aba usam o equipamento da coluna B de `tbl_chamados`. A geração das preventivas grava aqui os equipamentos da OS.
 
 | Col | Conteúdo |
 |---|---|
@@ -56,7 +56,7 @@ Equipamentos de cada chamado: um chamado pode ter vários. Chamados sem linhas n
 | C | ID do equipamento |
 | D | Data de cadastro |
 | E | Data de exclusão (equipamento retirado do chamado na edição) |
-| F | Observação de encerramento do equipamento (preventiva). Equipamento de OS automática ganha a linha quando recebe observação |
+| F | Observação de encerramento do equipamento (preventiva). Equipamento de OS automática antiga, sem linha, ganha a linha quando recebe observação |
 
 ## tbl_chamado_historico (1-based)
 

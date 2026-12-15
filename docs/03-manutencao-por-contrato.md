@@ -86,6 +86,7 @@ Itens antigos sem a coluna de periodicidade são lidos pelo prefixo da descriç�
   - CONTRATO_ID e FORNECEDOR_ID.
   - Não recebe prazos de SLA: o prazo da preventiva é a data prevista.
 - **Itens em `tbl_chamado_checklist`:** um para cada equipamento ativo coberto pelo contrato e cada item devido **que vale para ele**, com resultado `pendente`. O item vale para o equipamento quando a categoria (coluna I) é igual ao NOME do equipamento e o tipo (coluna J) é igual ao MODELO, sem diferenciar maiúsculas. Categoria vazia vale para todos; tipo vazio vale para todos os tipos da categoria. Equipamento sem nenhum item devido fica fora da OS.
+- **Equipamentos em `tbl_chamado_equipamentos`:** uma linha para cada equipamento que entrou na OS. As OS geradas antes disso só têm o checklist; o detalhe, a edição e o e-mail somam os equipamentos da lista e do checklist.
 - **Histórico:** "Preventiva gerada automaticamente".
 
 O retorno traz `osCriadas`, `itensCriados` e `detalhes`. Os detalhes explicam por que cada contrato foi pulado: antes da data base, nenhum item devido, já gerada ou sem equipamentos ativos.

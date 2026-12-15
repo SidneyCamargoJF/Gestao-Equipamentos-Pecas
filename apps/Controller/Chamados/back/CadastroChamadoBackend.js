@@ -326,7 +326,11 @@ function buscarChamadoParaEdicao(idInput) {
       marca: marca,
       modelo: modelo,
       capacidade: capacidade,
-      equipamentos: listarEquipamentosChamado_(linha[0], linha[1])
+      // preventiva: lista do chamado + equipamentos do checklist (as geradas
+      // antes de a lista ser gravada só têm o checklist)
+      equipamentos: String(linha[3] || '').trim().toLowerCase() === 'preventiva'
+        ? equipamentosOsComObservacao_(linha[0], linha[1])
+        : listarEquipamentosChamado_(linha[0], linha[1])
     };
   } catch (e) {
     return null;
