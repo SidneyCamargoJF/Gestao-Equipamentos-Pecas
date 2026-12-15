@@ -226,10 +226,10 @@ async function renderDashboardManutencao() {
     // preventivas com a data prevista já passada (de qualquer mês): lista, mais atrasadas primeiro
     const atrasadas = dados.preventivasAtrasadasLista || [];
     const atrasadasHtml = p.atrasadas
-      ? '<div class="dash-atrasadas"><div class="dash-atrasadas-cab"><p class="dash-atrasadas-titulo">' + DASH_ICONE_ALERTA + p.atrasadas + ' atrasada' + (p.atrasadas === 1 ? '' : 's') + ' (data prevista já passou)</p>' +
+      ? '<div class="dash-atrasadas"><div class="dash-atrasadas-cab"><p class="dash-atrasadas-titulo">' + DASH_ICONE_ALERTA + p.atrasadas + ' atrasada' + (p.atrasadas === 1 ? '' : 's') + ' (prazo já passou)</p>' +
         '<a href="#" class="dash-atrasadas-link" onclick="irParaChamadosManutencao({ tipo: \'preventiva\', atrasados: true }); return false;">Ver detalhes →</a></div>' +
         '<ul class="dash-lista-simples">' + atrasadas.map(a => '<li onclick="irParaChamadoDash(' + Number(a.id) + ')">#' + escapeHtml(String(a.id)) + ' — ' +
-          escapeHtml(a.motivo) + ' — prevista ' + escapeHtml(a.prevista) + ' (' + a.dias + ' dia' + (a.dias === 1 ? '' : 's') + ' de atraso) — ' + escapeHtml(a.status) + '</li>').join('') + '</ul>' +
+          escapeHtml(a.motivo) + ' — prevista ' + escapeHtml(a.prevista) + (a.prazo ? ', prazo pela abertura ' + escapeHtml(a.prazo) : '') + ' (' + a.dias + ' dia' + (a.dias === 1 ? '' : 's') + ' de atraso) — ' + escapeHtml(a.status) + '</li>').join('') + '</ul>' +
         (p.atrasadas > atrasadas.length ? '<p class="dash-vazio">e mais ' + (p.atrasadas - atrasadas.length) + '…</p>' : '') + '</div>'
       : '';
     document.getElementById('dashManutSituacao').innerHTML = desenharRosca(situacao) + atrasadasHtml;

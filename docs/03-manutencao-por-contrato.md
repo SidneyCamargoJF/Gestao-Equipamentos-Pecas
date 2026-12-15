@@ -126,7 +126,7 @@ A função é `buscarIndicadoresManutencao()` em [DashboardBackend.js](../apps/C
 - itens dessas OS com resultado diferente de `pendente`;
 - o percentual é calculado sobre o total de itens.
 
-**Preventivas atrasadas:** não concluídas e com a data prevista já passada, de qualquer competência. Em cada contrato conta só o **último chamado preventivo** (não cancelado, até o mês atual); preventiva sem contrato conta sempre.
+**Preventivas atrasadas:** não concluídas e com a data prevista já passada, de qualquer competência. Em cada contrato conta só o **último chamado preventivo** (não cancelado, até o mês atual); preventiva sem contrato conta sempre. Chamado aberto depois da data prevista conta a partir da abertura: prazo de atendimento do chamado ou do contrato e, sem prazo, o dia da abertura (`limiteAtrasoPreventiva_`).
 
 **Corretivas fora do prazo:** tipo `corretiva` com prazo de SLA vencido (seção 5).
 

@@ -91,12 +91,14 @@ function cacheProximasManutencoes_() {
 }
 
 /**
- * Último chamado preventivo de cada contrato: { contratoId: { id, competencia } }.
+ * Último chamado preventivo de cada contrato: { contratoId: { id, competencia, cobreAte } }.
  * É ele que decide o atraso do contrato no Dashboard. Vale o chamado automático
  * e o manual, em qualquer situação menos cancelado; sem competência gravada,
  * usa o mês da data prevista ou o da abertura. Chamado de mês futuro (gerado
  * com antecedência) só vale quando o contrato não tem outro até o mês atual:
  * senão esconderia o atraso.
+ * cobreAte: até que mês o chamado dispensa os meses sem chamado -- a competência
+ * ou, se foi aberto depois dela (contrato lançado com atraso), o mês da abertura.
  */
 function ultimaPreventivaPorContrato_(chamados) {
   const tz = Session.getScriptTimeZone();
@@ -112,7 +114,9 @@ function ultimaPreventivaPorContrato_(chamados) {
       if (!d) return;
       comp = Utilities.formatDate(d, tz, 'yyyy-MM');
     }
-    const novo = { id: Number(l[0]), competencia: comp };
+    const abertura = parseDataFlex(l[ticketsDtAberturaCol - 1]);
+    const mesAbertura = abertura ? Utilities.formatDate(abertura, tz, 'yyyy-MM') : '';
+    const novo = { id: Number(l[0]), competencia: comp, cobreAte: mesAbertura > comp ? mesAbertura : comp };
     const u = ultima[contratoId];
     const futuro = comp > atual;
     if (!u) { ultima[contratoId] = novo; return; }
@@ -129,6 +133,24 @@ function ultimaPreventivaPorContrato_(chamados) {
 function preventivaContaAtraso_(linha, ultimas) {
   const u = ultimas[Number(linha[ticketsContratoIdCol - 1])];
   return !u || u.id === Number(linha[0]);
+}
+
+/**
+ * Data a partir da qual a preventiva conta como atrasada (Date | null).
+ * Normalmente é a data prevista. Se o chamado foi aberto depois dela (contrato
+ * lançado no sistema com a competência já passada), conta da abertura: prazo de
+ * atendimento do chamado ou do contrato e, sem prazo definido, o dia da abertura.
+ * prazos: { sla, lista } já lidos (evita reler as abas a cada chamado).
+ */
+function limiteAtrasoPreventiva_(linha, prazos) {
+  const prevista = parseDataFlex(linha[ticketsDataPrevistaCol - 1]);
+  if (!prevista) return null;
+  const abertura = parseDataFlex(linha[ticketsDtAberturaCol - 1]);
+  if (!abertura || inicioDoDia(abertura) <= inicioDoDia(prevista)) return prevista;
+  const prazo = parseDataFlex(linha[ticketsPrazoAtendimentoCol - 1]) ||
+    parseDataFlex(calcularPrazosChamado(Number(linha[ticketsContratoIdCol - 1]) || 0, linha[ticketsPriorityCol - 1],
+      abertura, prazos.sla, 'preventiva', prazos.lista).prazoAtendimento);
+  return prazo && prazo > abertura ? prazo : abertura;
 }
 
 /** Painel "Próximas manutenções" do Dashboard. */
@@ -152,7 +174,7 @@ function buscarProximasManutencoes() {
         p.atrasado = comp < atual || (!!prevista && inicioDoDia(prevista) < hoje);
         // o atraso conta a partir do último chamado do contrato
         const ultimo = ultimaPreventiva[p.contratoId];
-        if (p.atrasado && ultimo && comp <= ultimo.competencia) return;
+        if (p.atrasado && ultimo && comp <= ultimo.cobreAte) return;
         abrir.push(p);
       });
     });
@@ -165,12 +187,17 @@ function buscarProximasManutencoes() {
     });
     const contratos = {};
     cache.contratos.forEach(function (c) { contratos[Number(c[contractIdCol])] = { numero: String(c[contractNumberCol] || ''), empresa: String(c[contractEmpresaCol] || '') }; });
+    const prazos = { sla: ReadContractsSla(), lista: ReadContractsPrazos() };
+    const estaAtrasada = function (l) {
+      const lim = limiteAtrasoPreventiva_(l, prazos);
+      return !!lim && inicioDoDia(lim) < hoje && preventivaContaAtraso_(l, ultimaPreventiva);
+    };
     const agendar = cache.chamados
       .filter(function (l) {
         if (String(l[ticketsTypeCol - 1] || '').trim().toLowerCase() !== 'preventiva') return false;
         const st = String(l[ticketsStatusCol - 1] || '').trim().toLowerCase();
         const prevista = parseDataFlex(l[ticketsDataPrevistaCol - 1]);
-        if (st === 'em andamento') return !!prevista && inicioDoDia(prevista) < hoje && preventivaContaAtraso_(l, ultimaPreventiva);   // começou e venceu
+        if (st === 'em andamento') return estaAtrasada(l);   // começou e venceu
         if (st !== 'aberto') return false;
         return !prevista || inicioDoDia(prevista) <= limite;
       })
@@ -180,7 +207,7 @@ function buscarProximasManutencoes() {
         const c = contratos[Number(l[ticketsContratoIdCol - 1])] || {};
         return {
           id: id, assunto: String(l[ticketsReasonCol - 1] || ''), contrato: c.numero || '', empresa: c.empresa || String(l[ticketsAtribuidoCol - 1] || ''),
-          dataPrevista: String(l[ticketsDataPrevistaCol - 1] || ''), atrasado: !!prevista && inicioDoDia(prevista) < hoje && preventivaContaAtraso_(l, ultimaPreventiva),
+          dataPrevista: String(l[ticketsDataPrevistaCol - 1] || ''), atrasado: estaAtrasada(l),
           emAndamento: String(l[ticketsStatusCol - 1] || '').trim().toLowerCase() === 'em andamento',
           ultimoEmail: emails[id] || null, _ts: prevista ? prevista.getTime() : 0
         };

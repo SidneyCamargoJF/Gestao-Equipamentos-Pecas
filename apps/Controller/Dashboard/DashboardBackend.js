@@ -291,20 +291,24 @@ function buscarIndicadoresManutencao() {
 
   // Atrasadas: preventiva não concluída com a data prevista vencida, de
   // qualquer competência, quando é o último chamado preventivo do contrato
-  // (havendo um mais novo, é ele que vale).
+  // (havendo um mais novo, é ele que vale). Chamado aberto depois da data
+  // prevista conta da abertura (limiteAtrasoPreventiva_).
   // A lista (mais atrasadas primeiro) aparece no painel "Situação das preventivas".
   const hojeIni = inicioDoDia(agora);
   const ultimasPreventivas = ultimaPreventivaPorContrato_(chamados);
+  const prazosContratos = { sla: ReadContractsSla(), lista: ReadContractsPrazos() };
   const atrasadasLista = chamados
     .filter(l => tipo(l) === 'preventiva' && status(l) !== 'concluido' && preventivaContaAtraso_(l, ultimasPreventivas))
-    .map(l => ({ l: l, prevista: parseDataFlex(l[ticketsDataPrevistaCol - 1]) }))
-    .filter(x => x.prevista && inicioDoDia(x.prevista) < hojeIni)
+    .map(l => ({ l: l, prevista: parseDataFlex(l[ticketsDataPrevistaCol - 1]), limite: limiteAtrasoPreventiva_(l, prazosContratos) }))
+    .filter(x => x.limite && inicioDoDia(x.limite) < hojeIni)
     .map(x => ({
       id: x.l[0],
       motivo: String(x.l[ticketsReasonCol - 1] || ''),
       competencia: String(x.l[ticketsCompetenciaCol - 1] || '').trim(),
       prevista: Utilities.formatDate(x.prevista, tz, 'dd/MM/yyyy'),
-      dias: Math.round((hojeIni - inicioDoDia(x.prevista)) / 86400000),
+      // prazo contado da abertura, quando o chamado foi aberto depois da data prevista
+      prazo: inicioDoDia(x.limite) > inicioDoDia(x.prevista) ? Utilities.formatDate(x.limite, tz, 'dd/MM/yyyy') : '',
+      dias: Math.round((hojeIni - inicioDoDia(x.limite)) / 86400000),
       status: String(x.l[ticketsStatusCol - 1] || '').trim() || 'Aberto'
     }))
     .sort((a, b) => (b.dias - a.dias) || (Number(a.id) - Number(b.id)));
