@@ -344,6 +344,8 @@
     if (prestadorPreencher) prestadorPreencher.checked = !!dados.prestadorServico;
     const distribuidorPreencher = document.getElementById('distribuidorProdutos');
     if (distribuidorPreencher) distribuidorPreencher.checked = !!dados.distribuidorProdutos;
+    const internoPreencher = document.getElementById('fornecedorInterno');
+    if (internoPreencher) internoPreencher.checked = !!dados.interno;
   }
 
 
@@ -400,7 +402,8 @@
       complemento: document.getElementById('complemento').value.trim(),
       contato: document.getElementById('contatoFornecedor').value.trim(),
       prestadorServico: document.getElementById('prestadorServico')?.checked || false,
-      distribuidorProdutos: document.getElementById('distribuidorProdutos')?.checked || false
+      distribuidorProdutos: document.getElementById('distribuidorProdutos')?.checked || false,
+      interno: document.getElementById('fornecedorInterno')?.checked || false
     };
   }
 
@@ -433,11 +436,12 @@
 
     const prestadorServico = document.getElementById('prestadorServico')?.checked || false;
     const distribuidorProdutos = document.getElementById('distribuidorProdutos')?.checked || false;
+    const interno = document.getElementById('fornecedorInterno')?.checked || false;
     const erroTipoEl = document.getElementById('tipoFornecedorErro');
 
-    if (!prestadorServico && !distribuidorProdutos) {
+    if (!prestadorServico && !distribuidorProdutos && !interno) {
       if (erroTipoEl) erroTipoEl.classList.add('visible');
-      alert('ERRO: Selecione ao menos um tipo de fornecedor (Prestador de Serviço ou Distribuidor de Produtos).');
+      alert('ERRO: Selecione ao menos um tipo de fornecedor (Prestador de Serviço, Distribuidor de Produtos ou Interno).');
       return false;
     }
     if (erroTipoEl) erroTipoEl.classList.remove('visible');
@@ -459,6 +463,8 @@
     if (prestadorEl) prestadorEl.checked = false;
     const distribuidorEl = document.getElementById('distribuidorProdutos');
     if (distribuidorEl) distribuidorEl.checked = false;
+    const internoEl = document.getElementById('fornecedorInterno');
+    if (internoEl) internoEl.checked = false;
     const erroTipoEl = document.getElementById('tipoFornecedorErro');
     if (erroTipoEl) erroTipoEl.classList.remove('visible');
 

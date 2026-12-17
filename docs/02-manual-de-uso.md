@@ -186,7 +186,7 @@ Fica em **Cadastros → Lotações e Setores** (só administradores e diretores)
 ## Fornecedores
 
 **Campos:**
-- tipo: prestador de serviço e/ou distribuidor de produtos;
+- tipo (um ou mais): **Prestador de Serviço**, **Distribuidor de Produtos** e **Interno** (outra seção do próprio órgão; nos pedidos, os itens dele ficam em um pedido à parte);
 - razão social, nome fantasia, CNPJ e inscrições estadual e municipal (as inscrições são opcionais);
 - nome do contato, e-mail, telefone, celular e WhatsApp;
 - endereço completo.

@@ -87,7 +87,7 @@ function esquemaTabelas_() {
     // ----- cadastros de apoio e configuração
     { aba: supplierTableName, colunas: ['ID', 'PRESTADOR_SERVICO', 'DISTRIBUIDOR_PRODUTOS', 'RAZAO_SOCIAL', 'NOME_FANTASIA', 'CNPJ',
       'INSCRICAO_ESTADUAL', 'INSCRICAO_MUNICIPAL', 'EMAIL', 'TELEFONE', 'CELULAR', 'WHATSAPP', 'CEP', 'LOGRADOURO', 'NUMERO', 'BAIRRO',
-      'CIDADE', 'ESTADO', 'COMPLEMENTO', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'STATUS', 'CONTATO'] },
+      'CIDADE', 'ESTADO', 'COMPLEMENTO', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'STATUS', 'CONTATO', 'INTERNO'] },
     { aba: brandTableName, colunas: ['ID', 'NOME', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
     { aba: LocalTableName, colunas: ['ID', 'LOTACAO', 'LOCALIZADOR', 'OBSERVACAO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'DATA_ALTERACAO'] },
     { aba: lotacoesTableName, colunas: CABECALHO_LOTACOES },

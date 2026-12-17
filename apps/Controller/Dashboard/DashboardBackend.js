@@ -11,10 +11,11 @@ function buscarIndicadoresFornecedor() {
   const ativos = fornecedores.filter(f => !f.desativado);
 
   const tipos = {
-    prestador: ativos.filter(f => f.prestadorServico && !f.distribuidorProdutos).length,
-    distribuidor: ativos.filter(f => f.distribuidorProdutos && !f.prestadorServico).length,
-    ambos: ativos.filter(f => f.prestadorServico && f.distribuidorProdutos).length,
-    nenhum: ativos.filter(f => !f.prestadorServico && !f.distribuidorProdutos).length
+    prestador: ativos.filter(f => !f.interno && f.prestadorServico && !f.distribuidorProdutos).length,
+    distribuidor: ativos.filter(f => !f.interno && f.distribuidorProdutos && !f.prestadorServico).length,
+    ambos: ativos.filter(f => !f.interno && f.prestadorServico && f.distribuidorProdutos).length,
+    interno: ativos.filter(f => f.interno).length,
+    nenhum: ativos.filter(f => !f.interno && !f.prestadorServico && !f.distribuidorProdutos).length
   };
 
   const contagemPecas = {};

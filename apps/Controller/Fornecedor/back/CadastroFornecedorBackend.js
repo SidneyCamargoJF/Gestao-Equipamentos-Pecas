@@ -63,12 +63,13 @@ function salvarFornecedorBackend_(dados) {
   const contato = String(dados.contato || '').trim();
   const prestadorServico = dados.prestadorServico ? "Sim" : "";
   const distribuidorProdutos = dados.distribuidorProdutos ? "Sim" : "";
+  const interno = dados.interno ? "Sim" : "";
 
   const dataAtual = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
   const status = "Ativo";
 
-  if (!dados.prestadorServico && !dados.distribuidorProdutos) {
-    return { sucesso: false, mensagem: 'ERRO: Selecione ao menos um: Prestador de Serviço ou Distribuidor de Produtos.' };
+  if (!dados.prestadorServico && !dados.distribuidorProdutos && !dados.interno) {
+    return { sucesso: false, mensagem: 'ERRO: Selecione ao menos um: Prestador de Serviço, Distribuidor de Produtos ou Interno.' };
   }
 
   // Validação de campos obrigatórios (repetida no servidor por segurança,
@@ -112,12 +113,12 @@ function salvarFornecedorBackend_(dados) {
     // Ordem real da planilha: id, prestador, distribuidor, razaoSocial,
     // nomeFantasia, cnpj, inscEstadual, inscMunicipal, email, telefoneFixo,
     // telefoneCelular, whatsapp, cep, ruaAvenida, numero, bairro, cidade,
-    // estado, complemento, dtCadastro, dtAlteracao, status.
+    // estado, complemento, dtCadastro, dtAlteracao, status, contato, interno.
     const dadosAtualizados = [
       idExistente, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
       cnpj, inscricaoEstadual, inscricaoMunicipal, email, telefoneFixo, telefoneCelular,
       whatsapp, cep, ruaAvenida, numero, bairro, cidade, estado, complemento,
-      dataCadastroOriginal, dataAtual, statusAtual, contato
+      dataCadastroOriginal, dataAtual, statusAtual, contato, interno
     ];
 
     abaTabelaFornecedor.getRange(linhaDestino, 1, 1, numColumnsupplier).setValues([dadosAtualizados]);
@@ -138,7 +139,7 @@ function salvarFornecedorBackend_(dados) {
       novoId, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
       cnpj, inscricaoEstadual, inscricaoMunicipal, email, telefoneFixo, telefoneCelular,
       whatsapp, cep, ruaAvenida, numero, bairro, cidade, estado, complemento,
-      dataAtual, "", status, contato
+      dataAtual, "", status, contato, interno
     ];
 
     abaTabelaFornecedor.getRange(ultimaLinha + 1, 1, 1, numColumnsupplier).setValues([novosDados]);
@@ -201,7 +202,7 @@ function cadastrarFornecedorRapido_(dados) {
     // [id, prestadorServico, distribuidorProdutos, razaoSocial, nomeFantasia,
     //  cnpj, inscEstadual, inscMunicipal, email, telefoneFixo, celular,
     //  whatsapp, cep, logradouro, numero, bairro, cidade, estado, complemento,
-    //  dataCadastro, dataAlteracao, status]
+    //  dataCadastro, dataAlteracao, status, contato, interno]
     const novosDados = [
       novoId,
       "",
@@ -225,7 +226,8 @@ function cadastrarFornecedorRapido_(dados) {
       dataAtual,
       "",
       "Ativo",
-      contato
+      contato,
+      ""
     ];
 
     abaTabelaFornecedor.getRange(ultimaLinha + 1, 1, 1, numColumnsupplier).setValues([novosDados]);
@@ -300,6 +302,7 @@ function mapLinhaParaFornecedorCompleto(linha) {
     estado: linha[17],
     complemento: linha[18],
     contato: linha[22] || '',
+    interno: String(linha[23] || '').trim().toLowerCase() === 'sim',
     dataCadastro: (dataCadastroValor instanceof Date) ? dateToString(dataCadastroValor) : dataCadastroValor,
     dataAtualizacao: (dataAtualizacaoValor instanceof Date) ? dateToString(dataAtualizacaoValor) : dataAtualizacaoValor,
     status: linha[21]

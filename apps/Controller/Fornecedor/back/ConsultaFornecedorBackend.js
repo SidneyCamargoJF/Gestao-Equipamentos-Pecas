@@ -14,7 +14,7 @@ function filtrarFornecedores(criterios) {
   let fantasiaBuscada = (criterios && criterios.nomeFantasia) ? String(criterios.nomeFantasia).trim().toLowerCase() : "";
   let estadoBuscado = (criterios && criterios.estado) ? String(criterios.estado).trim().toLowerCase() : "";
   let cidadeBuscada = (criterios && criterios.cidade) ? String(criterios.cidade).trim().toLowerCase() : "";
-  // 'prestador' | 'distribuidor' | '' (todos)
+  // 'prestador' | 'distribuidor' | 'interno' | '' (todos)
   let tipoBuscado = (criterios && criterios.tipo) ? String(criterios.tipo).trim().toLowerCase() : "";
   const verExcluidos = verExcluidos_(criterios);
 
@@ -29,6 +29,7 @@ function filtrarFornecedores(criterios) {
     if (desativado && !verExcluidos) continue;   // excluídos: só administrador que pedir
     let prestadorServico = String(dados[i][1] || '').trim().toLowerCase() === 'sim';
     let distribuidorProdutos = String(dados[i][2] || '').trim().toLowerCase() === 'sim';
+    let interno = String(dados[i][23] || '').trim().toLowerCase() === 'sim';
 
     // Campo único de nome busca em Razão Social OU Nome Fantasia (o cliente manda
     // o mesmo texto digitado nos dois critérios) -- por isso é OR, não AND.
@@ -40,7 +41,8 @@ function filtrarFornecedores(criterios) {
     let cCidade = (cidadeBuscada === ""    || colCidade.includes(cidadeBuscada));
     let cTipo = (tipoBuscado === "")
       || (tipoBuscado === "prestador" && prestadorServico)
-      || (tipoBuscado === "distribuidor" && distribuidorProdutos);
+      || (tipoBuscado === "distribuidor" && distribuidorProdutos)
+      || (tipoBuscado === "interno" && interno);
 
     if(cCNPJ && cNome && cEstado && cCidade && cTipo) {
       res.push({
@@ -54,7 +56,8 @@ function filtrarFornecedores(criterios) {
         cidade: dados[i][16],
         desativado: desativado,
         prestadorServico: prestadorServico,
-        distribuidorProdutos: distribuidorProdutos
+        distribuidorProdutos: distribuidorProdutos,
+        interno: interno
       });
     }
   }
@@ -106,6 +109,7 @@ function buscarFornecedorDetalhado(idInput) {
             estado: linha[17],
             complemento: linha[18],
             contato: linha[22] || '',
+            interno: String(linha[23] || '').trim().toLowerCase() === 'sim',
             dtCadastro: linha[19],
             dtAlteracao: linha[20],
             desativado: String(linha[21] || '').trim().toLowerCase() === 'inativo'
