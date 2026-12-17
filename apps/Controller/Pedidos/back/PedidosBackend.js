@@ -457,6 +457,111 @@ function incluirItensPedido_(abaItens, pedidoId, itens) {
 }
 
 /**
+ * Acrescenta itens a um pedido que já existe e devolve o novo valor total.
+ * Mesmo item do mesmo fornecedor soma a quantidade; o preço só muda com
+ * trocarPreco ou se ainda não havia um. todosItens: ReadPedidosItens().
+ */
+function somarItensNoPedido_(abaItens, todosItens, id, itens, trocarPreco) {
+  const chave = function (pecaId, fornecedor) { return Number(pecaId) + '|' + chaveFornecedorPedido_(fornecedor); };
+  const novos = [];
+  const mudou = {};   // índices de todosItens a regravar
+  itens.forEach(function (it) {
+    const k = chave(it.pecaId, it.fornecedor);
+    const i = todosItens.findIndex(function (l) {
+      return Number(l[pedidoItemPedidoIdCol]) === id && !String(l[pedidoItemDtExclusaoCol] || '').trim() && chave(l[pedidoItemPecaIdCol], l[pedidoItemFornecedorCol]) === k;
+    });
+    if (i !== -1) {
+      const l = todosItens[i];
+      l[pedidoItemQuantidadeCol] = Math.round(((valorPecaPedido_(l[pedidoItemQuantidadeCol]) || 0) + it.quantidade) * 10000) / 10000;
+      if (it.precoUnitario !== '' && (trocarPreco || valorPecaPedido_(l[pedidoItemPrecoUnitCol]) === '')) l[pedidoItemPrecoUnitCol] = it.precoUnitario;
+      mudou[i] = true;
+      return;
+    }
+    const n = novos.find(function (x) { return chave(x.pecaId, x.fornecedor) === k; });
+    if (!n) { novos.push(Object.assign({}, it)); return; }
+    n.quantidade = Math.round((n.quantidade + it.quantidade) * 10000) / 10000;
+    if (it.precoUnitario !== '' && (trocarPreco || n.precoUnitario === '')) n.precoUnitario = it.precoUnitario;
+  });
+  Object.keys(mudou).forEach(function (i) {
+    const linha = Number(i) + firstLinePedidoItens;
+    abaItens.getRange(linha, pedidoItemQuantidadeCol + 1).setValue(todosItens[i][pedidoItemQuantidadeCol]);
+    abaItens.getRange(linha, pedidoItemPrecoUnitCol + 1).setValue(valorPecaPedido_(todosItens[i][pedidoItemPrecoUnitCol]));
+  });
+  incluirItensPedido_(abaItens, id, novos);
+  const atuais = itensAtivosPedido_(id, todosItens).map(function (l) {
+    return { quantidade: valorPecaPedido_(l[pedidoItemQuantidadeCol]), precoUnitario: valorPecaPedido_(l[pedidoItemPrecoUnitCol]) };
+  });
+  return totalItensPedido_(atuais.concat(novos));
+}
+
+/**
+ * Botão "Unir selecionados" da consulta: os itens dos outros pedidos passam
+ * para o destino, e os outros são excluídos (exclusão lógica, com a
+ * observação "Unido ao pedido nº X"; os itens deles ficam guardados).
+ */
+function unirPedidos(idsInput, destinoInput) {
+  const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
+  try {
+    return executarComLock(function () {
+      garantirAbasPedidos_();
+      const destino = Number(destinoInput);
+      const ids = [...new Set((idsInput || []).map(Number))].filter(Boolean);
+      if (ids.length < 2 || ids.indexOf(destino) === -1) return { sucesso: false, mensagem: 'Selecione pelo menos dois pedidos e escolha qual deles fica.' };
+      const pedidos = ReadPedidos();
+      const linhaDe = {};
+      for (let k = 0; k < ids.length; k++) {
+        const i = pedidos.findIndex(function (l) { return Number(l[pedidoIdCol]) === ids[k]; });
+        if (i === -1 || !pedidoEmAberto_(pedidos[i])) return { sucesso: false, mensagem: 'O pedido nº ' + ids[k] + ' não está mais em aberto. Consulte de novo.' };
+        linhaDe[ids[k]] = i;
+      }
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const abaPedidos = ss.getSheetByName(pedidosTableName);
+      const abaItens = ss.getSheetByName(pedidoItensTableName);
+      const todosItens = ReadPedidosItens();
+      const outros = ids.filter(function (id) { return id !== destino; }).sort(function (a, b) { return a - b; });
+      const itens = [];
+      outros.forEach(function (id) {
+        itensAtivosPedido_(id, todosItens).forEach(function (l) {
+          itens.push({
+            pecaId: Number(l[pedidoItemPecaIdCol]), fornecedor: String(l[pedidoItemFornecedorCol] || '').trim(),
+            quantidade: valorPecaPedido_(l[pedidoItemQuantidadeCol]) || 0, precoUnitario: valorPecaPedido_(l[pedidoItemPrecoUnitCol]),
+            saldoNoMomento: valorPecaPedido_(l[pedidoItemSaldoMomentoCol]), estoqueMinimoNoMomento: valorPecaPedido_(l[pedidoItemMinimoMomentoCol]),
+            observacao: String(l[pedidoItemObservacaoCol] || '')
+          });
+        });
+      });
+
+      const hoje = hojePedido_();
+      const lDest = pedidos[linhaDe[destino]];
+      const linhaDest = linhaDe[destino] + firstLinePedidos;
+      const total = somarItensNoPedido_(abaItens, todosItens, destino, itens, false);
+      abaPedidos.getRange(linhaDest, pedidoValorTotalCol + 1).setValue(total);
+      abaPedidos.getRange(linhaDest, pedidoDtAlteracaoCol + 1).setValue(hoje);
+      // observações diferentes se somam; sem data agendada, vale a mais próxima dos outros
+      const obs = [];
+      [destino].concat(outros).forEach(function (id) {
+        const t = String(pedidos[linhaDe[id]][pedidoObservacaoCol] || '').trim();
+        if (t && obs.indexOf(t) === -1) obs.push(t);
+      });
+      abaPedidos.getRange(linhaDest, pedidoObservacaoCol + 1).setValue(obs.join('\n'));
+      if (!parseDataFlex(lDest[pedidoDtAgendadaCol])) {
+        const datas = outros.map(function (id) { return parseDataFlex(pedidos[linhaDe[id]][pedidoDtAgendadaCol]); }).filter(Boolean).sort(function (a, b) { return a - b; });
+        if (datas.length) abaPedidos.getRange(linhaDest, pedidoDtAgendadaCol + 1).setValue(Utilities.formatDate(datas[0], 'GMT-3', 'dd/MM/yyyy'));
+      }
+      outros.forEach(function (id) {
+        const linha = linhaDe[id] + firstLinePedidos;
+        const t = String(pedidos[linhaDe[id]][pedidoObservacaoCol] || '').trim();
+        abaPedidos.getRange(linha, pedidoObservacaoCol + 1).setValue((t ? t + '\n' : '') + 'Unido ao pedido nº ' + destino + ' em ' + hoje + '.');
+        abaPedidos.getRange(linha, pedidoDtExclusaoCol + 1).setValue(hoje);
+      });
+      return { sucesso: true, id: destino, mensagem: (outros.length === 1 ? 'O pedido nº ' + outros[0] + ' foi unido' : 'Os pedidos nº ' + outros.join(', ') + ' foram unidos') + ' ao pedido nº ' + destino + '.' };
+    });
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
+/**
  * Pedido novo com itens que vão para pedidos em aberto do mesmo fornecedor:
  * item repetido soma a quantidade (o preço informado agora substitui o
  * anterior) e os demais itens (restantes) viram um pedido novo. Sem
@@ -487,26 +592,7 @@ function juntarItensPedidos_(d, paraJuntar, restantes, observacao, agendadaTexto
     const idx = pedidos.findIndex(function (x) { return Number(x[pedidoIdCol]) === id; });
     const linha = idx + firstLinePedidos;
     const daqui = paraJuntar.filter(function (it) { return it.juntarAo === id; });
-    const novos = [];
-    daqui.forEach(function (it) {
-      const i = todosItens.findIndex(function (l) {
-        return Number(l[pedidoItemPedidoIdCol]) === id && !String(l[pedidoItemDtExclusaoCol] || '').trim() &&
-          Number(l[pedidoItemPecaIdCol]) === it.pecaId && chaveFornecedorPedido_(l[pedidoItemFornecedorCol]) === chaveFornecedorPedido_(it.fornecedor);
-      });
-      if (i === -1) { novos.push(it); return; }
-      const l = todosItens[i];
-      l[pedidoItemQuantidadeCol] = Math.round(((valorPecaPedido_(l[pedidoItemQuantidadeCol]) || 0) + it.quantidade) * 10000) / 10000;
-      abaItens.getRange(i + firstLinePedidoItens, pedidoItemQuantidadeCol + 1).setValue(l[pedidoItemQuantidadeCol]);
-      if (it.precoUnitario !== '') {
-        l[pedidoItemPrecoUnitCol] = it.precoUnitario;
-        abaItens.getRange(i + firstLinePedidoItens, pedidoItemPrecoUnitCol + 1).setValue(it.precoUnitario);
-      }
-    });
-    incluirItensPedido_(abaItens, id, novos);
-    const atuais = itensAtivosPedido_(id, todosItens).map(function (l) {
-      return { quantidade: valorPecaPedido_(l[pedidoItemQuantidadeCol]), precoUnitario: valorPecaPedido_(l[pedidoItemPrecoUnitCol]) };
-    });
-    abaPedidos.getRange(linha, pedidoValorTotalCol + 1).setValue(totalItensPedido_(atuais.concat(novos)));
+    abaPedidos.getRange(linha, pedidoValorTotalCol + 1).setValue(somarItensNoPedido_(abaItens, todosItens, id, daqui, true));
     abaPedidos.getRange(linha, pedidoDtAlteracaoCol + 1).setValue(hojePedido_());
     if (!idNovo) {
       const obsAtual = String(pedidos[idx][pedidoObservacaoCol] || '').trim();

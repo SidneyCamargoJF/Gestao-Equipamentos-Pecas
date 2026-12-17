@@ -129,6 +129,10 @@ Menu **Compras → Pedidos**: a lista do que precisa ser comprado. O pedido não
 - **Juntar pedidos:** ao salvar um pedido novo, se algum fornecedor dele já tiver pedido em aberto, o sistema pergunta se você quer **juntar** os itens desse fornecedor ao pedido existente ou fazer um pedido novo. **Voltar** não salva nada.
   - Vão só os itens desse fornecedor; os demais ficam no pedido novo. Item repetido tem a quantidade somada, e o preço informado agora substitui o anterior.
   - Se todos os itens forem juntados, a observação é acrescentada ao pedido existente e a data agendada só é usada se ele ainda não tiver uma.
+- **Unir pedidos já salvos:** na consulta, marque dois ou mais pedidos em aberto na coluna **Unir** e clique em **🔗 Unir selecionados**. O sistema mostra os pedidos e pergunta qual deles fica; se houver empresas diferentes, avisa.
+  - Os itens dos outros passam para o pedido que fica. Item repetido da mesma empresa tem a quantidade somada e mantém o preço do pedido que fica.
+  - As observações são reunidas. Se o pedido que fica não tiver data agendada, recebe a mais próxima dos outros.
+  - Os outros pedidos são excluídos, com a observação "Unido ao pedido nº X"; administradores os veem em **Mostrar excluídos**. Reativar um deles não tira os itens do pedido unido.
 
 ## Estoque
 

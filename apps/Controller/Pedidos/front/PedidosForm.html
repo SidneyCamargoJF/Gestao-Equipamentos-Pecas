@@ -43,12 +43,16 @@
           <label class="filtro-excluidos" title="Só administradores veem esta opção"><input type="checkbox" id="pedFiltroExcluidos" data-ignorar-alteracao onchange="atualizarConsulta(consultarPedidos)"> Mostrar excluídos</label>
         </div>
 
-        <div id="pedidosResumo" class="nf-resumo"></div>
+        <div class="pedidos-barra">
+          <div id="pedidosResumo" class="nf-resumo"></div>
+          <button type="button" class="btn-primary" id="pedidosBtnUnir" onclick="unirPedidosUI()" title="Marque dois ou mais pedidos em aberto na coluna Unir" disabled>🔗 Unir selecionados</button>
+        </div>
 
         <div class="table-wrapper">
           <table class="data-table pedidos-tabela">
             <thead>
               <tr>
+                <th class="pedido-col-unir" title="Marque os pedidos em aberto que quer unir">Unir</th>
                 <th class="pedido-col-finalizado">Finalizado</th>
                 <th class="pedido-col-data">Pedido</th>
                 <th class="pedido-col-agendada">Agendado para</th>

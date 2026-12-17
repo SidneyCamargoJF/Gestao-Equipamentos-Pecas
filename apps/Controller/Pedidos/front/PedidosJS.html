@@ -24,6 +24,7 @@ function montarBadgeStatusPedido(status) {
 // última lista da consulta (o check "Finalizado" reordena sem buscar de novo)
 let pedidosConsultaLista = [];
 const pedidosItensAbertos = new Set();   // pedidos com a lista de itens à mostra
+const pedidosSelecionados = new Set();   // marcados na coluna "Unir"
 
 function formatarValorPedido(v) {
   const n = Number(v) || 0;
@@ -40,19 +41,19 @@ async function consultarPedidos() {
     ate: document.getElementById('pedFiltroAte')?.value || ''
   };
   const tbody = document.getElementById('pedidosTableBody');
-  if (tbody) tbody.innerHTML = '<tr class="loading-row"><td colspan="8"><span class="spinner"></span>Buscando pedidos...</td></tr>';
+  if (tbody) tbody.innerHTML = '<tr class="loading-row"><td colspan="9"><span class="spinner"></span>Buscando pedidos...</td></tr>';
 
   try {
     const r = await runServerFunction('listarPedidos', criterios);
     if (!r || r.sucesso === false) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="8">Erro ao buscar pedidos.</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9">Erro ao buscar pedidos.</td></tr>';
       return;
     }
     pedidosConsultaLista = (r.pedidos || []).map(function (p, i) { p.ordemData = i; return p; });
     renderTabelaPedidos(pedidosConsultaLista);
   } catch (e) {
     console.error('Erro ao consultar pedidos:', e);
-    if (tbody) tbody.innerHTML = '<tr><td colspan="8">Erro ao conectar com o servidor.</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9">Erro ao conectar com o servidor.</td></tr>';
   }
 }
 
@@ -60,6 +61,11 @@ function renderTabelaPedidos(lista) {
   const tbody = document.getElementById('pedidosTableBody');
   const resumo = document.getElementById('pedidosResumo');
   if (!tbody) return;
+  // só continua marcado o que está na lista e em aberto
+  pedidosSelecionados.forEach(function (id) {
+    if (!lista.some(function (p) { return Number(p.id) === id && podeUnirPedido(p); })) pedidosSelecionados.delete(id);
+  });
+  atualizarBotaoUnirPedidos();
 
   if (resumo) {
     resumo.textContent = lista.length
@@ -68,7 +74,7 @@ function renderTabelaPedidos(lista) {
   }
 
   if (!lista.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Nenhum pedido encontrado.</td></tr>';
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">Nenhum pedido encontrado.</td></tr>';
     return;
   }
 
@@ -81,7 +87,7 @@ function renderTabelaPedidos(lista) {
     const finalizado = p.status === 'finalizado';
     const qtd = (p.itens || []).length;
     const aberto = qtd > 0 && pedidosItensAbertos.has(Number(p.id));
-    const classes = [p.desativado ? 'linha-desativada' : '', finalizado ? 'pedido-linha-finalizado' : ''].filter(Boolean).join(' ');
+    const classes = [p.desativado ? 'linha-desativada' : '', finalizado ? 'pedido-linha-finalizado' : '', pedidosSelecionados.has(Number(p.id)) ? 'pedido-linha-selecionada' : ''].filter(Boolean).join(' ');
     // excluído (só aparece com "Mostrar excluídos"): ver e reativar, sem editar
     const botoes =
       '<button class="btn-acao" title="Ver pedido completo" onclick="abrirDetalhePedidoUI(' + p.id + ')">👁️</button>' +
@@ -90,6 +96,8 @@ function renderTabelaPedidos(lista) {
         : '<button class="btn-acao btn-editar-linha" title="Editar" onclick="trocarPagina(\'pedido-form\', ' + p.id + ')">✏️</button>' +
           '<button class="btn-acao btn-excluir-linha" title="Excluir" onclick="excluirPedidoUI(' + p.id + ')">🗑️</button>');
     return '<tr' + (classes ? ' class="' + classes + '"' : '') + '>' +
+      '<td class="pedido-col-unir">' + (podeUnirPedido(p) ? '<input type="checkbox" data-ignorar-alteracao aria-label="Selecionar o pedido nº ' + p.id + ' para unir"' +
+        (pedidosSelecionados.has(Number(p.id)) ? ' checked' : '') + ' onchange="selecionarPedidoUI(' + p.id + ', this)">' : '') + '</td>' +
       '<td class="pedido-col-finalizado"><label class="pedido-check-finalizado" title="Marque quando não for mais usar esta lista">' +
         '<input type="checkbox"' + (finalizado ? ' checked' : '') + (p.desativado ? ' disabled' : '') + ' onchange="marcarPedidoFinalizadoUI(' + p.id + ', this.checked)">' +
         '<span>' + (finalizado ? 'Finalizado' : 'Em aberto') + '</span></label></td>' +
@@ -104,8 +112,53 @@ function renderTabelaPedidos(lista) {
       '<td class="pedido-col-obs">' + cortado(p.observacao) + '</td>' +
       '<td class="pedido-col-acoes"><div class="pedido-acoes">' + botoes + '</div></td>' +
       '</tr>' +
-      (qtd ? '<tr class="pedido-linha-itens" id="pedidoItens-' + p.id + '"' + (aberto ? '' : ' hidden') + '><td colspan="8">' + montarItensGrupoPedido(p.itens) + '</td></tr>' : '');
+      (qtd ? '<tr class="pedido-linha-itens" id="pedidoItens-' + p.id + '"' + (aberto ? '' : ' hidden') + '><td colspan="9">' + montarItensGrupoPedido(p.itens) + '</td></tr>' : '');
   }).join('');
+}
+
+// ===== UNIR PEDIDOS SELECIONADOS =====
+
+function podeUnirPedido(p) { return p.status !== 'finalizado' && !p.desativado; }
+
+function selecionarPedidoUI(id, caixa) {
+  if (caixa.checked) pedidosSelecionados.add(Number(id)); else pedidosSelecionados.delete(Number(id));
+  caixa.closest('tr').classList.toggle('pedido-linha-selecionada', caixa.checked);
+  atualizarBotaoUnirPedidos();
+}
+
+function atualizarBotaoUnirPedidos() {
+  const btn = document.getElementById('pedidosBtnUnir');
+  if (!btn) return;
+  const n = pedidosSelecionados.size;
+  btn.disabled = n < 2;
+  btn.textContent = '🔗 Unir selecionados' + (n ? ' (' + n + ')' : '');
+}
+
+async function unirPedidosUI() {
+  const lista = pedidosConsultaLista.filter(function (p) { return pedidosSelecionados.has(Number(p.id)); })
+    .sort(function (a, b) { return a.id - b.id; });
+  if (lista.length < 2) { mostrarMensagem('Marque pelo menos dois pedidos em aberto na coluna "Unir".', 'aviso'); return; }
+  const descricao = function (p) {
+    return 'nº ' + p.id + ' — ' + p.data + ', ' + p.itens.length + (p.itens.length === 1 ? ' item' : ' itens') + (p.fornecedores ? ', ' + p.fornecedores : '');
+  };
+  const empresas = new Set();
+  lista.forEach(function (p) { p.itens.forEach(function (it) { const k = chaveFornecedorPedido(it.fornecedor); if (k) empresas.add(k); }); });
+  const destino = await pedirEscolhaModal('Pedidos selecionados:\n' + lista.map(function (p) { return '• ' + descricao(p); }).join('\n') +
+    (empresas.size > 1 ? '\n\nAtenção: eles têm itens de ' + empresas.size + ' empresas diferentes.' : '') +
+    '\n\nTodos os itens ficam em um pedido só, e os outros saem da lista (excluídos). Item repetido da mesma empresa tem a quantidade somada.', {
+    titulo: 'Unir pedidos', confirmar: 'Unir', rotulo: 'Pedido que fica',
+    opcoes: lista.map(function (p) { return { valor: String(p.id), texto: 'Pedido ' + descricao(p) }; })
+  });
+  if (destino === null) return;
+  let r;
+  exibirModal('processando');
+  try { r = await runServerFunction('unirPedidos', lista.map(function (p) { return p.id; }), Number(destino)); }
+  catch (e) { console.error('Erro ao unir pedidos:', e); r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' }; }
+  finally { fecharModal('processando'); }
+  if (!r || r.sucesso === false) { alert((r && r.mensagem) || 'O servidor não confirmou a união. Consulte de novo antes de repetir.'); return; }
+  pedidosSelecionados.clear();
+  mostrarMensagem(r.mensagem, 'sucesso');
+  consultarPedidos();
 }
 
 // Itens do pedido, embaixo da linha dele na consulta
@@ -615,7 +668,7 @@ function renderizarItensPedido() {
   if (!tbody) return;
 
   if (!pedidoItens.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Nenhum item incluído ainda.</td></tr>';
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">Nenhum item incluído ainda.</td></tr>';
     atualizarValorTotalPedido();
     return;
   }
