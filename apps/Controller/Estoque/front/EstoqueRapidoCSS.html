@@ -1,7 +1,7 @@
 <style>
 /* ===== ESTOQUE RÁPIDO (celular) -- #page-estoque-rapido-baixa e #page-estoque-rapido-inventario ===== */
 .er-pagina { max-width: 34rem; margin: 0 auto; }
-.er-pagina input[type="text"], .er-pagina input[type="search"] {
+.er-pagina input[type="text"], .er-pagina input[type="search"], .er-pagina select {
   width: 100%;
   box-sizing: border-box;
   font-size: 1rem;              /* 16px: o celular não dá zoom ao focar */
@@ -33,7 +33,9 @@ body.modo-rapido .er-pagina .er-topo { padding-left: 0; }
 
 .er-progresso { font-size: 0.875rem; color: var(--color-slate-600, #475569); margin-bottom: 0.5rem; }
 .er-progresso b { color: #1e3a8a; }
-.er-pendentes { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; margin: 0.5rem 0 0; }
+.er-opcoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; }
+.er-pendentes { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; margin: 0; }
+.er-pagina .er-novo { width: auto; padding: 0.55rem 0.9rem; font-size: 0.875rem; white-space: nowrap; }
 
 .er-lista { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .er-linha {

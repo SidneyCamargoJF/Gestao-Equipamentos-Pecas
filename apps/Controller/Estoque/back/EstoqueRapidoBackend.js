@@ -73,6 +73,31 @@ function registrarBaixaRapida(dados) {
 }
 
 /**
+ * Botão "Cadastrar material" do inventário: item achado na contagem que não
+ * está no cadastro. dados: { nome, tipo ('produto' | 'peca'), codigoBarras,
+ * unidade }. Mesmo nome de um item ativo: devolve o existente, sem mudar nada.
+ */
+function cadastrarItemInventario(dados) {
+  try {
+    if (!sessaoEstoqueRapido_('inventario')) return { sucesso: false, mensagem: 'Você não tem acesso ao inventário.' };
+    return executarComLock(function () {
+      const d = dados || {};
+      const r = cadastrarItemSimples_({ nome: d.nome, tipo: d.tipo, codigoBarras: d.codigoBarras });
+      if (!r.sucesso) return r;
+      if (r.existente) return { sucesso: true, existente: true, id: r.id, mensagem: r.nome + ' já estava no cadastro (nº ' + r.id + '). Nada foi alterado nele.' };
+      const unidade = String(d.unidade || '').trim().toUpperCase() || 'UN';
+      if (unidade !== 'UN') { garantirAbasEstoque_(); gravarParametrosEstoque_(r.id, '', unidade); }
+      return {
+        sucesso: true, id: r.id, mensagem: r.nome + ' cadastrado. Informe a quantidade contada.',
+        item: { id: r.id, nome: r.nome, marca: '', modelo: '', numeroSerie: '', localizacao: '', categoria: '', codigoBarras: String(d.codigoBarras || '').trim(), saldo: 0, unidade: unidade, contadoEm: '' }
+      };
+    });
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
+/**
  * Contagem de inventário. dados: { pecaId, contado, observacao }.
  * Diferença: ajuste para o contado. Igual: registra "Contagem confere".
  */

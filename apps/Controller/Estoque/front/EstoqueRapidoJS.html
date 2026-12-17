@@ -97,7 +97,9 @@
     if (prog) prog.innerHTML = 'Contados hoje: <b>' + erItens.filter(erContadoHoje).length + '</b> de ' + erItens.length;
 
     if (!achados.length) {
-      lista.innerHTML = '<div class="er-vazio">' + (erItens.length ? 'Nenhum item encontrado.' : (inventario ? 'Nenhum item cadastrado.' : 'Nenhum item com saldo.')) + '</div>';
+      lista.innerHTML = '<div class="er-vazio">' + (erItens.length ? 'Nenhum item encontrado.' : (inventario ? 'Nenhum item cadastrado.' : 'Nenhum item com saldo.')) + '</div>' +
+        // não achou no inventário: oferece cadastrar com o que foi digitado ou lido
+        (inventario && texto && !soPendentes ? '<button type="button" class="er-linha er-linha-nome" onclick="abrirCadastroEstoqueRapido()">+ Cadastrar "' + erEsc(erEl('Busca').value.trim()) + '"</button>' : '');
       return achados;
     }
     const mais = achados.length - ER_MAX_LISTA;
@@ -180,11 +182,57 @@
     }
   }
 
+  // ----- cadastro de material no inventário
+
+  // o texto da busca já vai para o campo certo: só números (6 ou mais) é código
+  function abrirCadastroEstoqueRapido() {
+    if (erTela !== 'inventario') return;
+    const texto = erEl('Busca').value.trim();
+    const codigo = /^\d{6,}$/.test(texto);
+    erEl('NovoTipo').value = 'produto';
+    erEl('NovoNome').value = codigo ? '' : texto;
+    erEl('NovoCodigo').value = codigo ? texto : '';
+    erEl('NovoUnidade').value = 'UN';
+    erEl('BuscaBox').hidden = true;
+    erEl('Cadastro').hidden = false;
+    setTimeout(() => erEl('NovoNome').focus(), 0);
+  }
+
+  async function lerCodigoCadastroEstoqueRapido() {
+    const codigo = await lerCodigoCamera();
+    if (codigo && erTela === 'inventario' && !erEl('Cadastro').hidden) erEl('NovoCodigo').value = String(codigo).trim();
+  }
+
+  // cadastra e já abre o item para informar a quantidade contada
+  async function salvarCadastroEstoqueRapido() {
+    const dados = { tipo: erEl('NovoTipo').value, nome: erEl('NovoNome').value.trim(), codigoBarras: erEl('NovoCodigo').value.trim(), unidade: erEl('NovoUnidade').value.trim() };
+    if (!dados.nome) { mostrarMensagem('Informe o nome do material.', 'aviso'); return; }
+    const btn = erEl('BtnCadastrar');
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Salvando...';
+    let r = null;
+    try { r = await runServerFunction('cadastrarItemInventario', dados); }
+    catch (e) { console.error('Erro ao cadastrar material no inventário:', e); }
+    finally { btn.disabled = false; btn.textContent = 'Salvar e contar'; }
+    if (!r || r.sucesso === false) { mostrarMensagem((r && r.mensagem) || 'Erro ao conectar com o servidor.', 'erro'); return; }
+    if (erTela !== 'inventario') return;   // trocou de tela enquanto salvava
+    if (r.item && !erItens.some(i => i.id === r.id)) {
+      erItens.push(r.item);
+      erItens.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    } else if (!erItens.some(i => i.id === r.id)) {
+      await carregarEstoqueRapido();   // item que outra pessoa cadastrou agora há pouco
+    }
+    erAviso((r.existente ? '' : '✓ ') + r.mensagem, r.existente ? 'info' : 'sucesso');
+    fecharItemEstoqueRapido(true);
+    abrirItemEstoqueRapido(r.id);
+  }
+
   // volta para a busca (limparBusca: limpa o texto para o próximo item)
   function fecharItemEstoqueRapido(limparBusca) {
     erItem = null;
     const card = erEl('Card'), box = erEl('BuscaBox'), busca = erEl('Busca');
     if (card) card.hidden = true;
+    if (erEl('Cadastro')) erEl('Cadastro').hidden = true;
     if (box) box.hidden = false;
     if (busca && limparBusca) { busca.value = ''; filtrarEstoqueRapido(); }
     const pagina = document.getElementById('page-estoque-rapido-' + erTela);

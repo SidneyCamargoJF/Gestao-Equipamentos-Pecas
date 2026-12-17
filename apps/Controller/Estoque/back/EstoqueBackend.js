@@ -402,18 +402,23 @@ function salvarParametrosEstoque(dados) {
         if (isNaN(minimo) || minimo < 0) return { sucesso: false, mensagem: 'Estoque mínimo inválido.' };
       }
       const unidade = String(d.unidade || '').trim().toUpperCase() || 'UN';
-      const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueParamTableName);
-      const p = parametrosEstoque_()[pecaId];
-      if (p) {
-        aba.getRange(p.linha, paramMinimoCol + 1, 1, 3).setValues([[minimo, unidade, hojeEstoque_()]]);
-      } else {
-        const pos = proximoIdTabela(aba, firstLineEstoqueParam);
-        aba.getRange(pos.proximaLinha, 1, 1, numColumnsEstoqueParam).setValues([[pos.novoId, pecaId, minimo, unidade, hojeEstoque_()]]);
-      }
+      gravarParametrosEstoque_(pecaId, minimo, unidade);
       return { sucesso: true, mensagem: 'Estoque mínimo e unidade gravados.' };
     });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
+/** Grava estoque mínimo ('' = sem mínimo) e unidade do item. Chamar dentro da trava. */
+function gravarParametrosEstoque_(pecaId, minimo, unidade) {
+  const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueParamTableName);
+  const p = parametrosEstoque_()[pecaId];
+  if (p) {
+    aba.getRange(p.linha, paramMinimoCol + 1, 1, 3).setValues([[minimo, unidade, hojeEstoque_()]]);
+  } else {
+    const pos = proximoIdTabela(aba, firstLineEstoqueParam);
+    aba.getRange(pos.proximaLinha, 1, 1, numColumnsEstoqueParam).setValues([[pos.novoId, pecaId, minimo, unidade, hojeEstoque_()]]);
   }
 }
 

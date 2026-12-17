@@ -11,6 +11,29 @@ function salvarPecaComTrava_(dadosPeca) {
   return executarComLock(function () { return salvarPeca_(dadosPeca); });
 }
 
+/**
+ * Cadastro simples (pedido e inventário rápido): nome, tipo e código de
+ * barras; o resto completa depois em Peças e materiais. Mesmo nome de um
+ * item ativo: devolve o existente. Sem checar o menu.
+ */
+function cadastrarItemSimples_(dados) {
+  const d = dados || {};
+  const nome = String(d.nome || '').replace(/\s+/g, ' ').trim();
+  if (!nome) return { sucesso: false, mensagem: 'Informe o nome do item.' };
+  return executarComLock(function () {
+    const igual = ReadParts().find(function (l) {
+      return Number(l[partsIdCol]) && !String(l[partsDtExclusaoCol] || '').trim() && String(l[partsNameCol] || '').trim().toLowerCase() === nome.toLowerCase();
+    });
+    if (igual) return { sucesso: true, existente: true, id: Number(igual[partsIdCol]), nome: String(igual[partsNameCol]).trim() };
+    const r = salvarPeca_({
+      nome: nome, tipo: tipoItemEstoque_(d.tipo || 'produto'), modelo: '', marca: '', capacidade: '', numero_serie: '', local: '', fornecedor: '',
+      notaFiscal: '', dataNotaFiscal: '', garantia: '', dtGarantia: '', modalidade: 'compra', valor: '', seiNum: '', codigoBarras: d.codigoBarras
+    });
+    if (!r || !r.sucesso) return r || { sucesso: false, mensagem: 'Não foi possível cadastrar o item.' };
+    return { sucesso: true, id: Number(r.id), nome: nome };
+  });
+}
+
 function salvarPeca_(dadosPeca) {
   try {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();

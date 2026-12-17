@@ -180,19 +180,11 @@ function cadastrarProdutoDoPedido(dados) {
   const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
   try {
     const d = dados || {};
-    const nome = String(d.nome || '').replace(/\s+/g, ' ').trim();
-    if (!nome) return { sucesso: false, mensagem: 'Informe o nome do item.' };
-    const igual = ReadParts().find(function (l) {
-      return Number(l[partsIdCol]) && !String(l[partsDtExclusaoCol] || '').trim() && String(l[partsNameCol] || '').trim().toLowerCase() === nome.toLowerCase();
-    });
-    if (igual) return { sucesso: true, existente: true, mensagem: 'Já existe um item com esse nome: ele foi escolhido.', item: { id: Number(igual[partsIdCol]), nome: String(igual[partsNameCol]).trim() } };
-    const tipo = tipoItemEstoque_(d.tipo || 'produto');
-    const r = salvarPecaComTrava_({
-      nome: nome, tipo: tipo, modelo: '', marca: '', capacidade: '', numero_serie: '', local: '', fornecedor: '',
-      notaFiscal: '', dataNotaFiscal: '', garantia: '', dtGarantia: '', modalidade: 'compra', valor: '', seiNum: ''
-    });
-    if (!r || !r.sucesso) return r || { sucesso: false, mensagem: 'Não foi possível cadastrar o item.' };
-    return { sucesso: true, mensagem: (tipo === 'produto' ? 'Material de consumo' : 'Peça') + ' cadastrado no estoque. Complete os dados depois em Cadastros → Peças e materiais.', item: { id: Number(r.id), nome: nome } };
+    const r = cadastrarItemSimples_({ nome: d.nome, tipo: d.tipo });
+    if (!r.sucesso) return r;
+    const item = { id: r.id, nome: r.nome };
+    if (r.existente) return { sucesso: true, existente: true, mensagem: 'Já existe um item com esse nome: ele foi escolhido.', item: item };
+    return { sucesso: true, mensagem: (tipoItemEstoque_(d.tipo || 'produto') === 'produto' ? 'Material de consumo' : 'Peça') + ' cadastrado no estoque. Complete os dados depois em Cadastros → Peças e materiais.', item: item };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }

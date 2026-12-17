@@ -81,10 +81,39 @@
           <input type="search" class="er-busca" id="eiBusca" placeholder="Nome, local, nº ou código" autocomplete="off" enterkeyhint="search" oninput="filtrarEstoqueRapido()" onkeydown="teclaBuscaEstoqueRapido(event)">
           <button type="button" class="er-icone er-camera" title="Ler QR Code ou código de barras" onclick="lerCodigoEstoqueRapido()">📷</button>
         </div>
-        <label class="er-pendentes">
-          <input type="checkbox" id="eiSoPendentes" onchange="filtrarEstoqueRapido()"> Só os não contados hoje
-        </label>
+        <div class="er-opcoes">
+          <label class="er-pendentes">
+            <input type="checkbox" id="eiSoPendentes" onchange="filtrarEstoqueRapido()"> Só os não contados hoje
+          </label>
+          <button type="button" class="btn-success er-novo" onclick="abrirCadastroEstoqueRapido()">+ Cadastrar material</button>
+        </div>
         <div class="er-lista" id="eiLista"></div>
+      </div>
+
+      <!-- item achado na contagem que não está no cadastro -->
+      <div class="er-card" id="eiCadastro" hidden>
+        <div class="er-card-topo">
+          <div class="er-card-nome">Cadastrar material</div>
+          <button type="button" class="er-icone" title="Voltar para a busca" onclick="fecharItemEstoqueRapido()">✕</button>
+        </div>
+        <div class="er-campos">
+          <label class="er-rotulo" for="eiNovoTipo">Tipo</label>
+          <select id="eiNovoTipo" data-ignorar-alteracao>
+            <option value="produto">Material de consumo</option>
+            <option value="peca">Peça</option>
+          </select>
+          <label class="er-rotulo" for="eiNovoNome">Nome *</label>
+          <input type="text" id="eiNovoNome" autocomplete="off" data-ignorar-alteracao>
+          <label class="er-rotulo" for="eiNovoCodigo">Código de barras (opcional)</label>
+          <div class="er-busca-linha">
+            <input type="text" class="er-busca" id="eiNovoCodigo" autocomplete="off" data-ignorar-alteracao>
+            <button type="button" class="er-icone er-camera" title="Ler QR Code ou código de barras" onclick="lerCodigoCadastroEstoqueRapido()">📷</button>
+          </div>
+          <label class="er-rotulo" for="eiNovoUnidade">Unidade</label>
+          <input type="text" id="eiNovoUnidade" autocomplete="off" placeholder="UN, CX, M, L..." value="UN" data-ignorar-alteracao>
+          <p class="er-dica">Marca, localização e o resto você completa depois em Cadastros → Peças e materiais.</p>
+          <button type="button" class="btn-success er-botao" id="eiBtnCadastrar" onclick="salvarCadastroEstoqueRapido()">Salvar e contar</button>
+        </div>
       </div>
 
       <div class="er-card" id="eiCard" hidden>
