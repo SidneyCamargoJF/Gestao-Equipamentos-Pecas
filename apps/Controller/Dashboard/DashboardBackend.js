@@ -278,11 +278,11 @@ function buscarIndicadoresContratos() {
 
 // =====================================================
 // DASHBOARD - Manutenção do mês
-// Preventivas da competência atual (situação + % de itens de checklist
-// executados), corretivas com prazo de SLA vencido e ranking de
-// equipamentos com mais corretivas nos últimos 12 meses.
+// Preventivas da competência atual (+ % de itens de checklist executados),
+// situação dos chamados de todos os tipos, corretivas com prazo de SLA
+// vencido e ranking de equipamentos com mais corretivas nos últimos 12 meses.
 // =====================================================
-const DIAS_PREVENTIVA_PERTO_PRAZO = 7;   // faltando até N dias, a preventiva fica em amarelo
+const DIAS_CHAMADO_PERTO_PRAZO = 7;   // faltando até N dias, o chamado fica em amarelo
 
 function buscarIndicadoresManutencao() {
   const agora = new Date();
@@ -302,70 +302,69 @@ function buscarIndicadoresManutencao() {
     return (mesDe(l[ticketsDataPrevistaCol - 1]) || mesDe(l[ticketsDtAberturaCol - 1])) === competencia;
   });
 
-  const prev = { total: 0, concluidas: 0, andamento: 0, abertas: 0, atrasadas: 0 };
-
-  // Atrasadas: preventiva não concluída com a data prevista vencida, de
-  // qualquer competência, quando é o último chamado preventivo do contrato
-  // (havendo um mais novo, é ele que vale). Chamado aberto depois da data
-  // prevista conta da abertura (limiteAtrasoPreventiva_).
-  // A lista (mais atrasadas primeiro) aparece no painel "Situação das preventivas".
+  // Situação dos chamados (painel), de todos os tipos: os não concluídos, de
+  // qualquer mês, e os concluídos neste mês. Cada chamado entra numa situação
+  // só; "atraso" vale mais que o status. Preventiva: só o último chamado de cada
+  // contrato fica em aberto (havendo um mais novo, é ele que vale), mais as da
+  // competência atual; o prazo é o de limiteAtrasoPreventiva_. Outros tipos:
+  // data prevista e prazos de SLA (avaliarAtrasoChamado).
   const hojeIni = inicioDoDia(agora);
   const ultimasPreventivas = ultimaPreventivaPorContrato_(chamados);
   const prazosContratos = { sla: ReadContractsSla(), lista: ReadContractsPrazos() };
-  const atrasadasLista = chamados
-    .filter(l => tipo(l) === 'preventiva' && status(l) !== 'concluido' && preventivaContaAtraso_(l, ultimasPreventivas))
-    .map(l => ({ l: l, prevista: parseDataFlex(l[ticketsDataPrevistaCol - 1]), limite: limiteAtrasoPreventiva_(l, prazosContratos) }))
-    .filter(x => x.limite && inicioDoDia(x.limite) < hojeIni)
-    .map(x => ({
-      id: x.l[0],
-      motivo: String(x.l[ticketsReasonCol - 1] || ''),
-      competencia: String(x.l[ticketsCompetenciaCol - 1] || '').trim(),
-      prevista: Utilities.formatDate(x.prevista, tz, 'dd/MM/yyyy'),
-      // prazo contado da abertura, quando o chamado foi aberto depois da data prevista
-      prazo: inicioDoDia(x.limite) > inicioDoDia(x.prevista) ? Utilities.formatDate(x.limite, tz, 'dd/MM/yyyy') : '',
-      dias: Math.round((hojeIni - inicioDoDia(x.limite)) / 86400000),
-      status: String(x.l[ticketsStatusCol - 1] || '').trim() || 'Aberto'
-    }))
-    .sort((a, b) => (b.dias - a.dias) || (Number(a.id) - Number(b.id)));
-  prev.atrasadas = atrasadasLista.length;
-
-  // Preventivas do mês (indicador, gráfico de situação e itens de checklist):
-  // as da competência atual, mais as de outra competência que ainda
-  // estão em aberto (último chamado do contrato) ou foram concluídas neste mês.
-  // Cada chamado entra numa situação só; "em atraso" vale mais que o status.
   const idsPreventivas = new Set(preventivas.map(l => Number(l[0])));
-  const idsPainel = new Set();
-  const pertoLista = [], tranquilasLista = [];   // não concluídas e dentro do prazo
-  const idsAtrasadas = new Set(atrasadasLista.map(a => Number(a.id)));
+  const idsPainel = new Set();   // preventivas do mês: indicador e itens de checklist
+  let preventivasAtrasadas = 0;
+  const fmt = d => d ? Utilities.formatDate(d, tz, 'dd/MM/yyyy') : '';
+  const situacaoChamados = [];
   chamados.forEach(l => {
-    if (tipo(l) !== 'preventiva') return;
+    if (!Number(l[0])) return;
     const s = status(l);
-    const entra = idsPreventivas.has(Number(l[0])) || (s === 'concluido'
-      ? mesDe(l[ticketsDtFinalizacaoCol - 1]) === competencia
-      : preventivaContaAtraso_(l, ultimasPreventivas));
+    const preventiva = tipo(l) === 'preventiva';
+    const concluido = s === 'concluido';
+    const finalizacao = parseDataFlex(l[ticketsDtFinalizacaoCol - 1]);
+    const contaAtraso = preventiva && !concluido && preventivaContaAtraso_(l, ultimasPreventivas);
+    const entra = (preventiva && idsPreventivas.has(Number(l[0]))) ||
+      (concluido ? mesDe(finalizacao) === competencia : !preventiva || contaAtraso);
     if (!entra) return;
-    idsPainel.add(Number(l[0]));
-    if (idsAtrasadas.has(Number(l[0]))) return;   // já contada em prev.atrasadas
-    if (s === 'concluido') { prev.concluidas++; return; }
-    if (s === 'em andamento') prev.andamento++;
-    else prev.abertas++;
-    // prazo: o mesmo limite usado no atraso; sem data prevista não há prazo a vencer
-    const limitePrazo = limiteAtrasoPreventiva_(l, prazosContratos);
-    const faltam = limitePrazo ? Math.round((inicioDoDia(limitePrazo) - hojeIni) / 86400000) : null;
-    (faltam !== null && faltam <= DIAS_PREVENTIVA_PERTO_PRAZO ? pertoLista : tranquilasLista).push({
+    if (preventiva) idsPainel.add(Number(l[0]));
+
+    const prevista = parseDataFlex(l[ticketsDataPrevistaCol - 1]);
+    let limite = null, atrasado = false;
+    if (!concluido) {
+      if (preventiva) {
+        limite = limiteAtrasoPreventiva_(l, prazosContratos);
+        atrasado = contaAtraso && !!limite && inicioDoDia(limite) < hojeIni;
+        if (atrasado) preventivasAtrasadas++;
+      } else {
+        // o primeiro prazo que ainda conta
+        limite = [prevista,
+          l[ticketsDtInicioAndamentoCol - 1] ? null : parseDataFlex(l[ticketsPrazoAtendimentoCol - 1]),
+          finalizacao ? null : parseDataFlex(l[ticketsPrazoSolucaoCol - 1])]
+          .filter(Boolean).sort((a, b) => a - b)[0] || null;
+        atrasado = avaliarAtrasoChamado(l, agora).atrasado;
+      }
+    }
+    const faltam = limite ? Math.round((inicioDoDia(limite) - hojeIni) / 86400000) : null;
+    situacaoChamados.push({
       id: l[0],
+      tipo: tipo(l),
       motivo: String(l[ticketsReasonCol - 1] || ''),
-      prazo: limitePrazo ? Utilities.formatDate(limitePrazo, tz, 'dd/MM/yyyy') : '',
+      status: concluido ? 'Concluído' : s === 'em andamento' ? 'Em andamento' : 'Aberto (aguardando execução)',
+      situacao: concluido ? 'concluido' : atrasado ? 'atraso' : s === 'em andamento' ? 'andamento' : 'aberto',
+      // bloco colorido do painel
+      prazoNivel: concluido ? '' : atrasado ? 'atraso' : faltam !== null && faltam <= DIAS_CHAMADO_PERTO_PRAZO ? 'perto' : 'tranquilo',
+      // preventiva aberta depois da data prevista: o prazo conta da abertura
+      prevista: preventiva && prevista && limite && inicioDoDia(limite) > inicioDoDia(prevista) ? fmt(prevista) : '',
+      prazo: fmt(limite),
       faltam: faltam,
-      status: s === 'em andamento' ? 'Em andamento' : 'Aberto (aguardando execução)'
+      finalizacao: concluido ? fmt(finalizacao) : ''
     });
   });
-  prev.total = idsPainel.size;
-  prev.perto = pertoLista.length;
-  prev.tranquilas = tranquilasLista.length;
-  const prazoMenorPrimeiro = lista => lista
-    .sort((a, b) => ((a.faltam === null) - (b.faltam === null)) || (a.faltam - b.faltam) || (Number(a.id) - Number(b.id)))
-    .slice(0, 8);
+  // menor prazo primeiro (mais atrasados no topo; sem prazo no fim); os
+  // concluídos, do mais recente para o mais antigo
+  situacaoChamados.sort((a, b) => a.situacao === 'concluido' && b.situacao === 'concluido'
+    ? (parseDataFlex(b.finalizacao) || 0) - (parseDataFlex(a.finalizacao) || 0) || Number(b.id) - Number(a.id)
+    : ((a.faltam === null) - (b.faltam === null)) || (a.faltam - b.faltam) || (Number(a.id) - Number(b.id)));
 
   const itens = ReadTicketChecklist().filter(l =>
     idsPainel.has(Number(l[ticketChecklistChamadoIdCol - 1])) && !l[ticketChecklistDataExclusaoCol - 1]);
@@ -406,10 +405,8 @@ function buscarIndicadoresManutencao() {
 
   return {
     competencia: competencia,
-    preventivas: prev,
-    preventivasAtrasadasLista: atrasadasLista.slice(0, 8),
-    preventivasPertoLista: prazoMenorPrimeiro(pertoLista),
-    preventivasTranquilasLista: prazoMenorPrimeiro(tranquilasLista),
+    preventivas: { total: idsPainel.size, atrasadas: preventivasAtrasadas },
+    situacaoChamados: situacaoChamados,
     itens: { total: itens.length, executados: executados, percentual: itens.length ? Math.round(executados * 100 / itens.length) : 0 },
     corretivasForaPrazo: corretivasForaPrazo.length,
     corretivasForaPrazoLista: corretivasForaPrazo.slice(0, 8),

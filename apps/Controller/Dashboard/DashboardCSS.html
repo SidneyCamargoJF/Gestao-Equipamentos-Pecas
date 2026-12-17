@@ -471,6 +471,26 @@ tbody td {
   gap: 0.625rem;
 }
 #page-dashboard .dash-legenda-item--zero { opacity: 0.55; }
+/* legenda e fatias clicáveis (Situação dos chamados) */
+#page-dashboard .dash-legenda--clicavel { gap: 0.125rem; }
+#page-dashboard .dash-legenda--clicavel .dash-legenda-item { padding: 0.3125rem 0.5rem; }
+#page-dashboard .dash-legenda-botao {
+  width: 100%;
+  margin: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#page-dashboard .dash-legenda-botao:hover { background: #f1f5f9; }
+#page-dashboard .dash-legenda-botao.ativo { background: #eef2ff; border-color: #a5b4fc; font-weight: 700; }
+#page-dashboard .dash-rosca-fatia { cursor: pointer; pointer-events: stroke; }
+#page-dashboard .dash-rosca-fatia--apagada { opacity: 0.25; }
+#page-dashboard .dash-situacao-filtro { margin: 0.875rem 0 0; font-size: 0.8125rem; color: var(--dsh-texto-2); }
+#page-dashboard .dash-situacao-filtro button { margin-left: 0.375rem; padding: 0; background: none; border: 0; font: inherit; font-weight: 600; color: #1d4ed8; text-decoration: underline; cursor: pointer; }
 #page-dashboard .dash-legenda-cor { width: 0.625rem; height: 0.625rem; border-radius: 50%; }
 #page-dashboard .dash-legenda-valor { color: var(--dsh-texto); font-weight: 700; }
 
@@ -543,7 +563,7 @@ tbody td {
 }
 #page-dashboard .dash-lista-simples li:hover { background: #f5f8ff; border-color: #c7d7fb; }
 
-/* ---- Situação das preventivas: chamados não concluídos, um bloco por
+/* ---- Situação dos chamados: chamados não concluídos, um bloco por
    prazo (vermelho = vencido, amarelo = perto do fim, verde = tranquilo) ---- */
 #page-dashboard .dash-atrasadas {
   margin-top: 1rem;
