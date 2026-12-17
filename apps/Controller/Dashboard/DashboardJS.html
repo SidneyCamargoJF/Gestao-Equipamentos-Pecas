@@ -38,14 +38,14 @@ async function renderDashboardFornecedores() {
 
     document.getElementById('dashFornecedorTipos').innerHTML = desenharRosca([
       { label: 'Prestador de Serviço', valor: dados.tipos.prestador, cor: '#2563eb' },
-      { label: 'Distribuidor de Produtos', valor: dados.tipos.distribuidor, cor: '#f59e0b' },
+      { label: 'Fornecedor de Produtos / Peças', valor: dados.tipos.distribuidor, cor: '#f59e0b' },
       { label: 'Ambos', valor: dados.tipos.ambos, cor: '#16a34a' },
       { label: 'Interno', valor: dados.tipos.interno || 0, cor: '#7c3aed' },
       { label: 'Nenhum definido', valor: dados.tipos.nenhum, cor: '#94a3b8' }
     ]);
     registrarExportDash('dashFornecedorTipos', ['Tipo', 'Quantidade'], [
       ['Prestador de Serviço', dados.tipos.prestador],
-      ['Distribuidor de Produtos', dados.tipos.distribuidor],
+      ['Fornecedor de Produtos / Peças', dados.tipos.distribuidor],
       ['Ambos', dados.tipos.ambos],
       ['Interno', dados.tipos.interno || 0],
       ['Nenhum definido', dados.tipos.nenhum]

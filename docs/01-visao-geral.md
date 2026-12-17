@@ -6,7 +6,7 @@ Centralizar, num só lugar, o controle de:
 
 - **equipamentos** (aparelhos de ar-condicionado e similares), com patrimônio, localização e garantia;
 - **peças** compradas, com nota fiscal e garantia;
-- **fornecedores** (prestadores de serviço e distribuidores);
+- **fornecedores** (prestadores de serviço e fornecedores de produtos / peças);
 - **contratos** de manutenção, com os equipamentos cobertos, os serviços, o checklist preventivo e o SLA;
 - **chamados**: os pedidos de manutenção corretiva abertos pelos usuários e as ordens de serviço (OS) preventivas geradas automaticamente a partir dos contratos.
 

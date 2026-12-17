@@ -636,7 +636,7 @@
         ${p.fornecedor
           ? '<p class="nf-xml-ok">✓ Já está no cadastro de fornecedores' + (p.fornecedor.nome !== x.fornecedorNome ? ' como "' + nfEsc(p.fornecedor.nome) + '"' : '') + '.</p>'
           : `<p class="nf-xml-aviso">Este fornecedor não está no cadastro de fornecedores.</p>
-             <label class="nf-xml-opcao"><input type="checkbox" id="nfXmlIncluirFornecedor" checked> Incluir no cadastro de fornecedores (distribuidor de produtos)${endereco ? ', com o endereço: ' + nfEsc(endereco) : ''}</label>`}
+             <label class="nf-xml-opcao"><input type="checkbox" id="nfXmlIncluirFornecedor" checked> Incluir no cadastro de fornecedores (fornecedor de produtos / peças)${endereco ? ', com o endereço: ' + nfEsc(endereco) : ''}</label>`}
       </div>
       <div class="nf-xml-bloco">
         <h4>Itens (${x.itens.length}) <small>— ${relacionados} já relacionado${relacionados === 1 ? '' : 's'} ao cadastro pelo código do fornecedor</small></h4>

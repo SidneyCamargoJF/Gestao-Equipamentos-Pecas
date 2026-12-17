@@ -411,7 +411,7 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 |---|---|
 | A | ID |
 | B | Prestador de serviço |
-| C | Distribuidor de produtos |
+| C | Fornecedor de produtos / peças |
 | D | Razão social |
 | E | Nome fantasia |
 | F | CNPJ |

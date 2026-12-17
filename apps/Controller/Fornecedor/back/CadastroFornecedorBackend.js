@@ -69,7 +69,7 @@ function salvarFornecedorBackend_(dados) {
   const status = "Ativo";
 
   if (!dados.prestadorServico && !dados.distribuidorProdutos && !dados.interno) {
-    return { sucesso: false, mensagem: 'ERRO: Selecione ao menos um: Prestador de Serviço, Distribuidor de Produtos ou Interno.' };
+    return { sucesso: false, mensagem: 'ERRO: Selecione ao menos um: Prestador de Serviço, Fornecedor de Produtos / Peças ou Interno.' };
   }
 
   // Validação de campos obrigatórios (repetida no servidor por segurança,

@@ -92,7 +92,7 @@ Menu **Compras** na barra principal, com **Notas fiscais** e **Itens x fornecedo
 
 **Cadastro (+ Nova nota):**
 - **📥 Importar XML da NF-e:** primeiro mostra um **resumo para confirmar** (nota, fornecedor, itens e quantos já vêm relacionados ao cadastro); nada é preenchido antes de clicar em **Importar**. Ao importar, preenche número, série, chave, emissão, valor, fornecedor (o do cadastro com o mesmo CNPJ) e os itens (código no fornecedor, descrição, NCM, quantidade e valores). O XML também fica guardado como anexo da nota.
-  - **Fornecedor fora do cadastro:** o resumo avisa e traz marcada a opção **Incluir no cadastro de fornecedores**, com razão social, fantasia, CNPJ, IE, telefone e endereço do XML (como distribuidor de produtos). Desmarcando, a nota fica só com o nome do XML.
+  - **Fornecedor fora do cadastro:** o resumo avisa e traz marcada a opção **Incluir no cadastro de fornecedores**, com razão social, fantasia, CNPJ, IE, telefone e endereço do XML (como fornecedor de produtos / peças). Desmarcando, a nota fica só com o nome do XML.
 - **Dados da nota:** número *, série, data de emissão *, valor total, fornecedor * (da lista de fornecedores ou digitado), CNPJ, chave de acesso (44 dígitos) e observação. Se o fornecedor digitado não estiver no cadastro, ao salvar o sistema pergunta se deve incluí-lo; sem a inclusão, a nota não é salva. O botão **+** ao lado do fornecedor abre o cadastro rápido de fornecedor (o mesmo de peças e equipamentos), já com o nome e o CNPJ digitados na nota; ao salvar, o fornecedor novo fica escolhido na nota.
 - **Garantia** (Geral / Por item e os campos de meses e data final na mesma linha):
   - **Geral:** vale para todos os itens; é obrigatória (meses ou data final; ao digitar os meses, a data final é calculada pela emissão).
@@ -189,7 +189,7 @@ Fica em **Cadastros → Lotações e Setores** (só administradores e diretores)
 ## Fornecedores
 
 **Campos:**
-- tipo (um ou mais): **Prestador de Serviço**, **Distribuidor de Produtos** e **Interno** (outra seção do próprio órgão; nos pedidos, os itens dele ficam em um pedido à parte);
+- tipo (um ou mais): **Prestador de Serviço**, **Fornecedor de Produtos / Peças** e **Interno** (outra seção do próprio órgão; nos pedidos, os itens dele ficam em um pedido à parte);
 - razão social, nome fantasia, CNPJ e inscrições estadual e municipal (as inscrições são opcionais);
 - nome do contato, e-mail, telefone, celular e WhatsApp;
 - endereço completo.
