@@ -437,7 +437,7 @@
             <td>${escapeHtml(p.lotacao) || '—'}</td>
             <td>${escapeHtml(p.localizacao)}</td>
             <td>${formatarValor(p.valor)}</td>
-            <td><span class="garantia-badge ${escapeHtml(p.garantia)}">${formatarGarantia(p.garantia)}</span></td>
+            <td>${p.garantia ? `<span class="garantia-badge ${escapeHtml(p.garantia)}">${formatarGarantia(p.garantia)}</span>` : escapeHtml(p.garantia_texto)}</td>
             <td>${escapeHtml(p.dt_garantia)}</td>
             <td>${escapeHtml(p.sei_num)}</td>
             <td style="min-width:6rem;">

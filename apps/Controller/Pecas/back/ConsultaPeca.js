@@ -54,7 +54,8 @@ function FiltrarPecas(criterios) {
       ? calculaDias(dtGarantiaData, new Date())
       : 0;
 
-    let garantiaStatus = (typeof statusGarantia === 'function') ? statusGarantia(diasGarantia) : '';
+    // sem data válida não há situação (antes contava 0 dias e aparecia "vencendo")
+    let garantiaStatus = (typeof statusGarantia === 'function' && dtGarantiaValida) ? statusGarantia(diasGarantia) : '';
     let colGarantia = String(garantiaStatus || '').trim().toLowerCase();
 
     let cNome        = (cNomeFiltro === ""        || colNome.includes(cNomeFiltro));
@@ -91,6 +92,7 @@ function FiltrarPecas(criterios) {
         lotacao: String(dados[l][partsLotacaoCol] || ''),
         localizacao: String(dados[l][partsLocalCol] || ''),
         garantia: garantiaStatus,
+        garantia_texto: String(dados[l][partsGarantiaCol] || '').trim(),   // prazo digitado no cadastro
         dt_garantia: dtGarantiaTexto,
         dias_garantia: diasGarantia,
         valor: dados[l][partsValueCol],
