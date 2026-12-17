@@ -294,7 +294,10 @@
         <div class="tab-panel" id="tabPanelChecklistChamado" style="display:none;">
           <div class="chamado-checklist-topo">
             <span id="chamadoChecklistResumo" class="chamado-checklist-resumo"></span>
-            <button type="button" class="btn-primary" id="btnSalvarChecklistChamado" style="width:auto;" onclick="salvarChecklistChamadoUI()">Salvar checklist</button>
+            <div class="chamado-checklist-acoes">
+              <button type="button" class="btn-secondary" id="btnTudoOkChecklistChamado" style="width:auto;" title="Marca OK em todos os itens de todos os equipamentos" onclick="marcarTudoOkChecklistChamado()">✔ Tudo OK em todos os equipamentos</button>
+              <button type="button" class="btn-primary" id="btnSalvarChecklistChamado" style="width:auto;" onclick="salvarChecklistChamadoUI()">Salvar checklist</button>
+            </div>
           </div>
           <div id="chamadoChecklistConteudo" class="chamado-checklist-conteudo"><!-- preenchido via JS: montarChecklistChamadoHtml() --></div>
         </div>

@@ -269,7 +269,7 @@ O botão **🗓️ Gerar preventivas** abre um modal com **contrato** (todos os 
 - **Movimentações:**
   - histórico automático, com linhas prefixadas por `[SISTEMA]`;
   - anotações livres, que podem ser editadas e excluídas.
-- **Checklist:** aparece só em chamado com itens.
+- **Checklist:** aparece só em chamado com itens. **Tudo OK em todos os equipamentos** marca OK em todos os itens do chamado de uma vez (se houver item como Não conforme ou N/A, pergunta antes); **Marcar todos OK** faz o mesmo só num equipamento. Nos dois casos, clique em **Salvar checklist** para gravar.
   - Para cada item e equipamento: resultado (pendente, ok, não conforme ou não aplicável) e observação.
   - Ao salvar, gravam-se a data/hora e o usuário que registrou.
   - Num item **não conforme**, o botão **Abrir corretiva** cria um chamado corretivo para o equipamento, já vinculado ao mesmo contrato. Ele não deixa abrir duas corretivas para o mesmo item.

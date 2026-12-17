@@ -1054,7 +1054,9 @@ function renderizarChecklistChamado() {
             r.pendente + ' pendentes' + (r.nao_aplicavel ? ', ' + r.nao_aplicavel + ' N/A' : '');
     }
     const leitura = checklistChamadoSomenteLeitura();
+    const btnTudoOk = document.getElementById('btnTudoOkChecklistChamado');
     if (btnSalvar) btnSalvar.style.display = leitura ? 'none' : '';
+    if (btnTudoOk) btnTudoOk.style.display = leitura ? 'none' : '';
 
     conteudo.innerHTML = (leitura ? '<p class="chamado-checklist-aviso">Chamado ' +
         (chamadoStatusAtualModal.toLowerCase() === 'concluido' ? 'concluído' : 'cancelado') +
@@ -1093,6 +1095,19 @@ function marcarTodosOkChecklistChamado(indiceGrupo) {
     const grupo = grupos[indiceGrupo];
     if (!grupo) return;
     grupo.querySelectorAll('select.chamado-checklist-resultado').forEach(sel => { sel.value = 'ok'; });
+}
+
+// Marca OK em todos os itens de todos os equipamentos (grava no Salvar
+// checklist). Itens já marcados como Não conforme ou N/A: confirma antes.
+async function marcarTudoOkChecklistChamado() {
+    const selects = Array.from(document.querySelectorAll('#chamadoChecklistConteudo select.chamado-checklist-resultado'));
+    const outros = selects.filter(sel => sel.value === 'nao_conforme' || sel.value === 'nao_aplicavel').length;
+    if (outros && !(await confirmarModal((outros === 1 ? '1 item está marcado' : outros + ' itens estão marcados') +
+        ' como Não conforme ou N/A e também ' + (outros === 1 ? 'vai' : 'vão') + ' passar para OK. Continuar?',
+        { titulo: 'Marcar tudo como OK', confirmar: 'Marcar tudo OK' }))) return;
+    selects.forEach(sel => { sel.value = 'ok'; });
+    const resumoEl = document.getElementById('chamadoChecklistResumo');
+    if (resumoEl) resumoEl.textContent = selects.length + ' itens marcados como OK. Clique em Salvar checklist para gravar.';
 }
 
 function lerChecklistChamadoDaTela() {
