@@ -101,7 +101,7 @@ function renderTabelaPedidos(lista) {
       '<td class="pedido-col-finalizado"><label class="pedido-check-finalizado" title="Marque quando não for mais usar esta lista">' +
         '<input type="checkbox"' + (finalizado ? ' checked' : '') + (p.desativado ? ' disabled' : '') + ' onchange="marcarPedidoFinalizadoUI(' + p.id + ', this.checked)">' +
         '<span>' + (finalizado ? 'Finalizado' : 'Em aberto') + '</span></label></td>' +
-      '<td class="pedido-col-data"><strong>nº ' + p.id + '</strong><br>' + escapeHtml(p.data) + (p.desativado ? '<br><span class="status-desativado">(Excluído)</span>' : '') + '</td>' +
+      '<td class="pedido-col-data"><strong>nº ' + p.id + '</strong><br>' + escapeHtml(p.data) + (p.categorias ? '<small class="pedido-categorias">' + escapeHtml(p.categorias) + '</small>' : '') + (p.desativado ? '<br><span class="status-desativado">(Excluído)</span>' : '') + '</td>' +
       '<td class="pedido-col-agendada">' + (p.dataAgendada
         ? (p.agendamentoVencido ? '<span class="pedido-agendamento-vencido" title="O dia agendado já passou">' + escapeHtml(p.dataAgendada) + '</span>' : escapeHtml(p.dataAgendada))
         : '<span class="pedido-cel-vazio">--</span>') + '</td>' +
@@ -142,9 +142,11 @@ async function unirPedidosUI() {
     return 'nº ' + p.id + ' — ' + p.data + ', ' + p.itens.length + (p.itens.length === 1 ? ' item' : ' itens') + (p.fornecedores ? ', ' + p.fornecedores : '');
   };
   const empresas = new Set();
+  const categorias = new Set(lista.map(function (p) { return p.categorias || ''; }).join(', ').split(', ').filter(Boolean));
   lista.forEach(function (p) { p.itens.forEach(function (it) { const k = chaveFornecedorPedido(it.fornecedor); if (k) empresas.add(k); }); });
   const destino = await pedirEscolhaModal('Pedidos selecionados:\n' + lista.map(function (p) { return '• ' + descricao(p); }).join('\n') +
     (empresas.size > 1 ? '\n\nAtenção: eles têm itens de ' + empresas.size + ' empresas diferentes.' : '') +
+    (categorias.size > 1 ? '\n\nAtenção: eles são de categorias diferentes (' + [...categorias].join(', ') + ').' : '') +
     '\n\nTodos os itens ficam em um pedido só, e os outros saem da lista (excluídos). Item repetido da mesma empresa tem a quantidade somada.', {
     titulo: 'Unir pedidos', confirmar: 'Unir', rotulo: 'Pedido que fica',
     opcoes: lista.map(function (p) { return { valor: String(p.id), texto: 'Pedido ' + descricao(p) }; })
@@ -391,6 +393,7 @@ async function renderPedidoForm(param) {
   limparFormularioItemPedido();
   renderizarItensPedido();
   carregarOpcoesItemPedido();
+  carregarFornecedoresPedido();
 
   if (param === 'gerar') {
     if (pedidoSugestaoPendente) {
@@ -458,6 +461,17 @@ async function carregarOpcoesItemPedido() {
     pedidoOpcoesErro = 'Erro ao carregar os itens: ' + ((e && e.message) || e);
   }
   if (document.getElementById('pedidoItemBuscaDropdown')?.classList.contains('visible')) renderizarOpcoesItemPedido();
+}
+
+// Sugestões do campo Fornecedor (o nome igual ao do cadastro é que
+// identifica o fornecedor interno); dá para digitar outro ou deixar vazio
+async function carregarFornecedoresPedido() {
+  const lista = document.getElementById('pedidoFornecedoresLista');
+  if (!lista) return;
+  try {
+    const r = await runServerFunction('listarFornecedoresNF');
+    lista.innerHTML = (r || []).map(function (f) { return '<option value="' + escapeHtml(f.nome) + '"></option>'; }).join('');
+  } catch (e) { console.error('Erro ao buscar fornecedores do pedido:', e); }
 }
 
 function rotuloItemPedido(it) {
@@ -705,32 +719,36 @@ function atualizarValorTotalPedido() {
   if (el) el.textContent = pedidoItens.length ? 'Valor total estimado: ' + formatarValorPedido(total) : '';
 }
 
-// Pedido novo: para cada fornecedor que já tem pedido em aberto, pergunta se
-// os itens dele entram nesse pedido. Devolve { fornecedor: nº do pedido } com
-// os que vão juntar, ou null se a pessoa cancelou (nada é salvo).
-async function escolherPedidosParaJuntar(itens) {
-  const nomes = [...new Set(itens.map(function (it) { return String(it.fornecedor || '').trim(); }).filter(Boolean))];
-  const destino = {};
-  if (!nomes.length) return destino;
+// Pedido novo: pergunta se os itens entram nos pedidos em aberto da mesma
+// categoria e fornecedor (marca juntarAo neles) e, se o resto virar mais de um
+// pedido, mostra a separação antes de gravar. Devolve false se a pessoa
+// cancelou (nada é salvo).
+async function confirmarSeparacaoPedido(itens) {
   let r;
   exibirModal('processando');
-  try { r = await runServerFunction('buscarPedidosAbertosFornecedores', nomes); }
+  try { r = await runServerFunction('prepararPedidoNovo', itens.map(function (it) { return { pecaId: it.pecaId, fornecedor: it.fornecedor }; })); }
   finally { fecharModal('processando'); }
   if (!r || r.sucesso === false) throw new Error((r && r.mensagem) || 'sem resposta');
-  for (const f of r.fornecedores || []) {
-    const chave = chaveFornecedorPedido(f.fornecedor);
-    const qtd = itens.filter(function (it) { return chaveFornecedorPedido(it.fornecedor) === chave; }).length;
-    const v = await pedirEscolhaModal(f.fornecedor + ' já tem ' + (f.pedidos.length === 1 ? 'o pedido nº ' + f.pedidos[0].id : f.pedidos.length + ' pedidos') + ' em aberto. Quer juntar ' +
-      (qtd === 1 ? 'o item dessa empresa' : 'os ' + qtd + ' itens dessa empresa') + ' em vez de fazer outro pedido? Item repetido tem a quantidade somada.', {
+  const plural = function (n) { return n + (n === 1 ? ' item' : ' itens'); };
+  for (const f of r.juntar || []) {
+    const qtd = f.indices.length;
+    const quem = f.grupo + (f.fornecedor ? ' / ' + f.fornecedor : '');
+    const v = await pedirEscolhaModal(quem + ': já há ' + (f.pedidos.length === 1 ? 'o pedido nº ' + f.pedidos[0].id : f.pedidos.length + ' pedidos') + ' em aberto. Quer juntar ' +
+      (qtd === 1 ? 'este item' : 'estes ' + qtd + ' itens') + ' em vez de fazer outro pedido? Item repetido tem a quantidade somada.', {
       titulo: 'Juntar ao pedido em aberto?', confirmar: 'Continuar', cancelar: 'Voltar', rotulo: 'O que fazer',
       opcoes: f.pedidos.map(function (p) {
-        return { valor: String(p.id), texto: 'Juntar ao pedido nº ' + p.id + ' (' + p.data + ', ' + p.qtdItens + (p.qtdItens === 1 ? ' item' : ' itens') + (p.dataAgendada ? ', agendado para ' + p.dataAgendada : '') + ')' };
+        return { valor: String(p.id), texto: 'Juntar ao pedido nº ' + p.id + ' (' + p.data + ', ' + plural(p.qtdItens) + (p.dataAgendada ? ', agendado para ' + p.dataAgendada : '') + ')' };
       }).concat([{ valor: '0', texto: 'Não juntar: fazer um pedido novo' }])
     });
-    if (v === null) return null;
-    if (Number(v)) destino[chave] = Number(v);
+    if (v === null) return false;
+    f.indices.forEach(function (i) { itens[i].juntarAo = Number(v) || 0; });
   }
-  return destino;
+  const novos = (r.grupos || []).map(function (g) { return { nome: g.nome, qtd: g.indices.filter(function (i) { return !itens[i].juntarAo; }).length }; })
+    .filter(function (g) { return g.qtd; });
+  if (novos.length < 2) return true;
+  return confirmarModal('Vão ser criados ' + novos.length + ' pedidos, um por categoria:\n\n' +
+    novos.map(function (g) { return '• ' + g.nome + ': ' + plural(g.qtd); }).join('\n') +
+    '\n\nA data, o agendamento e a observação valem para todos.', { titulo: 'Separar por categoria', confirmar: 'Salvar pedidos', cancelar: 'Voltar' });
 }
 
 function chaveFornecedorPedido(nome) {
@@ -756,9 +774,7 @@ async function salvarPedidoUI() {
 
   try {
     if (!dados.id) {
-      const destino = await escolherPedidosParaJuntar(dados.itens);
-      if (destino === null) return;
-      dados.itens.forEach(function (it) { it.juntarAo = destino[chaveFornecedorPedido(it.fornecedor)] || 0; });
+      if (!(await confirmarSeparacaoPedido(dados.itens))) return;
     }
     let r;
     exibirModal('processando');

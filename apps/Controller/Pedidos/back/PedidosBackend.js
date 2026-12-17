@@ -10,8 +10,11 @@
 //   quantidade e incluir outros itens na mão antes de salvar.
 // - Situação: em aberto ou finalizado. Um pedido em aberto pode ter data
 //   agendada (quando fazer a compra), que aparece na Agenda.
-// - Pedido novo com itens de um fornecedor que já tem pedido em aberto: a
-//   tela pergunta se junta (buscarPedidosAbertosFornecedores / juntarAo).
+// - Pedido novo vira um pedido por categoria; os itens de fornecedor interno
+//   (tipo "Interno" no cadastro) ficam juntos em um pedido à parte
+//   (grupoItemPedido_). O fornecedor do item é opcional.
+// - Já havendo pedido em aberto com a mesma categoria e o mesmo fornecedor, a
+//   tela pergunta se junta (prepararPedidoNovo / juntarAo).
 // =====================================================
 
 function garantirAbasPedidos_() {
@@ -26,6 +29,38 @@ function garantirAbasPedidos_() {
 // compara nomes de fornecedor sem acento, maiúsculas nem espaços a mais
 function chaveFornecedorPedido_(nome) {
   return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Nomes (chaveFornecedorPedido_) dos fornecedores do tipo Interno: razão social e nome fantasia. */
+function fornecedoresInternosPedido_() {
+  const internos = {};
+  ReadSuppliers().forEach(function (l) {
+    if (String(l[supplierInternoCol - 1] || '').trim().toLowerCase() !== 'sim') return;
+    [l[supplierRazaoSocialCol - 1], l[supplierNameCol - 1]].forEach(function (n) {
+      const k = chaveFornecedorPedido_(n);
+      if (k) internos[k] = true;
+    });
+  });
+  return internos;
+}
+
+/** Em que pedido o item entra: { chave, nome } -- "Interno" ou a categoria da peça/material. */
+function grupoItemPedido_(peca, fornecedor, internos) {
+  if (internos[chaveFornecedorPedido_(fornecedor)]) return { chave: 'interno', nome: 'Interno' };
+  const categoria = String((peca || {}).categoria || '').trim();
+  return { chave: 'categoria:' + chaveFornecedorPedido_(categoria), nome: categoria || 'Sem categoria' };
+}
+
+/** Separa os itens por grupo: categorias em ordem alfabética, depois sem categoria e Interno. */
+function agruparItensPedido_(itens, pecas, internos) {
+  const grupos = {};
+  itens.forEach(function (it) {
+    const g = grupoItemPedido_(pecas[Number(it.pecaId)], it.fornecedor, internos);
+    (grupos[g.chave] || (grupos[g.chave] = { chave: g.chave, nome: g.nome, itens: [] })).itens.push(it);
+  });
+  const peso = function (g) { return g.chave === 'interno' ? 2 : g.chave === 'categoria:' ? 1 : 0; };
+  return Object.keys(grupos).map(function (k) { return grupos[k]; })
+    .sort(function (a, b) { return peso(a) - peso(b) || a.nome.localeCompare(b.nome, 'pt-BR'); });
 }
 
 function pedidoEmAberto_(l) {
@@ -221,6 +256,7 @@ function listarPedidos(filtros) {
     const de = parseDataFlex(f.de), ate = parseDataFlex(f.ate);
     const pecas = mapaPecasPedido_();
     const todosItens = ReadPedidosItens();
+    const internos = fornecedoresInternosPedido_();
     const lista = ReadPedidos()
       .filter(function (l) { return String(l[pedidoIdCol] || '').trim() !== ''; })
       .map(function (l) {
@@ -236,15 +272,18 @@ function listarPedidos(filtros) {
           };
         });
         const nomes = itens.map(function (i) { return i.nome; });
+        const categorias = agruparItensPedido_(its.map(function (i) {
+          return { pecaId: Number(i[pedidoItemPecaIdCol]), fornecedor: i[pedidoItemFornecedorCol] };
+        }), pecas, internos).map(function (g) { return g.nome; }).join(', ');
         const status = statusPedido_(l[pedidoStatusCol]);
         return {
           id: id, data: String(l[pedidoDataCol] || ''), status: status, statusTexto: STATUS_PEDIDO[status],
           dataAgendada: String(l[pedidoDtAgendadaCol] || ''), agendamentoVencido: agendamentoVencidoPedido_(l),
           observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
           valorTotal: valorPecaPedido_(l[pedidoValorTotalCol]) || 0,
-          itens: itens, fornecedores: fornecedores.join(', '),
+          itens: itens, fornecedores: fornecedores.join(', '), categorias: categorias,
           desativado: String(l[pedidoDtExclusaoCol] || '').trim() !== '',
-          _busca: [l[pedidoObservacaoCol], fornecedores.join(' '), nomes.join(' ')].join(' ').toLowerCase()
+          _busca: [l[pedidoObservacaoCol], fornecedores.join(' '), categorias, nomes.join(' ')].join(' ').toLowerCase()
         };
       })
       .filter(function (p) {
@@ -332,27 +371,48 @@ function eventosAgendaPedidos_(inicio, fim) {
 }
 
 /**
- * Para a tela perguntar se junta: os pedidos em aberto que já têm itens de
- * cada fornecedor do pedido novo. Só devolve fornecedores com pedido.
+ * Antes de salvar um pedido novo: em que grupo cada item entra (categoria ou
+ * Interno; cada grupo vira um pedido) e os pedidos em aberto que podem
+ * recebê-lo -- os que já têm item do mesmo grupo e do mesmo fornecedor (item
+ * sem fornecedor: basta o grupo).
+ * itens: [{ pecaId, fornecedor }]. Retorna { grupos: [{ nome, indices }],
+ * juntar: [{ grupo, fornecedor, indices, pedidos }] } (indices = posição em itens).
  */
-function buscarPedidosAbertosFornecedores(fornecedores) {
+function prepararPedidoNovo(itens) {
   const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
   try {
-    const porChave = {};
-    (fornecedores || []).forEach(function (n) {
-      const k = chaveFornecedorPedido_(n);
-      if (k && !porChave[k]) porChave[k] = { fornecedor: String(n).trim(), pedidos: [] };
-    });
+    const pecas = mapaPecasPedido_();
+    const internos = fornecedoresInternosPedido_();
+    const lista = (itens || []).map(function (it, i) { return { pecaId: Number(it.pecaId), fornecedor: String(it.fornecedor || '').trim(), indice: i }; });
+    const indices = function (l) { return l.map(function (it) { return it.indice; }); };
+    const grupos = agruparItensPedido_(lista, pecas, internos);
+
     const todosItens = ReadPedidosItens();
-    ReadPedidos().forEach(function (l) {
-      const id = Number(l[pedidoIdCol]);
-      if (!id || !pedidoEmAberto_(l)) return;
-      const its = itensAtivosPedido_(id, todosItens);
-      new Set(its.map(function (i) { return chaveFornecedorPedido_(i[pedidoItemFornecedorCol]); })).forEach(function (k) {
-        if (porChave[k]) porChave[k].pedidos.push({ id: id, data: String(l[pedidoDataCol] || ''), dataAgendada: String(l[pedidoDtAgendadaCol] || ''), qtdItens: its.length });
+    const abertos = ReadPedidos().filter(function (l) { return Number(l[pedidoIdCol]) && pedidoEmAberto_(l); }).map(function (l) {
+      const its = itensAtivosPedido_(Number(l[pedidoIdCol]), todosItens);
+      const tem = {};
+      its.forEach(function (i) {
+        const g = grupoItemPedido_(pecas[Number(i[pedidoItemPecaIdCol])], i[pedidoItemFornecedorCol], internos).chave;
+        tem[g] = true;
+        tem[g + '|' + chaveFornecedorPedido_(i[pedidoItemFornecedorCol])] = true;
+      });
+      return { tem: tem, resumo: { id: Number(l[pedidoIdCol]), data: String(l[pedidoDataCol] || ''), dataAgendada: String(l[pedidoDtAgendadaCol] || ''), qtdItens: its.length } };
+    });
+
+    const juntar = [];
+    grupos.forEach(function (g) {
+      const porFornecedor = {};
+      g.itens.forEach(function (it) {
+        const k = chaveFornecedorPedido_(it.fornecedor);
+        (porFornecedor[k] || (porFornecedor[k] = { grupo: g.nome, fornecedor: it.fornecedor, itens: [] })).itens.push(it);
+      });
+      Object.keys(porFornecedor).forEach(function (k) {
+        const pedidos = abertos.filter(function (p) { return p.tem[k ? g.chave + '|' + k : g.chave]; }).map(function (p) { return p.resumo; });
+        const f = porFornecedor[k];
+        if (pedidos.length) juntar.push({ grupo: f.grupo, fornecedor: f.fornecedor, indices: indices(f.itens), pedidos: pedidos });
       });
     });
-    return { sucesso: true, fornecedores: Object.keys(porChave).map(function (k) { return porChave[k]; }).filter(function (f) { return f.pedidos.length; }) };
+    return { sucesso: true, grupos: grupos.map(function (g) { return { nome: g.nome, indices: indices(g.itens) }; }), juntar: juntar };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }
@@ -364,6 +424,9 @@ function buscarPedidosAbertosFornecedores(fornecedores) {
  * dados: { id, data, dataAgendada, observacao, itens: [{ pecaId, fornecedor,
  * quantidade, precoUnitario, observacao, juntarAo }] }
  * juntarAo (só em pedido novo): nº do pedido em aberto que recebe o item.
+ * Pedido novo: grava um pedido por grupo (agruparItensPedido_); a data, o
+ * agendamento e a observação se repetem em todos. Na edição não separa.
+ * Retorna { sucesso, mensagem, id, ids } (ids: os pedidos criados).
  */
 function salvarPedido(dados) {
   const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
@@ -410,35 +473,42 @@ function salvarPedido_(d) {
   const paraJuntar = itens.filter(function (it) { return it.juntarAo; });
   if (paraJuntar.length) return juntarItensPedidos_(d, paraJuntar, itens.filter(function (it) { return !it.juntarAo; }), observacao, agendadaTexto);
 
-  const valorTotal = totalItensPedido_(itens);
-
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const abaPedidos = ss.getSheetByName(pedidosTableName);
-  const pedidos = ReadPedidos();
+  const abaItens = ss.getSheetByName(pedidoItensTableName);
   const hoje = hojePedido_();
   const dataTexto = Utilities.formatDate(data, 'GMT-3', 'dd/MM/yyyy');
-  let pedidoId = Number(d.id) || 0;
+  const pedidoId = Number(d.id) || 0;
 
-  if (pedidoId) {
-    const idx = pedidos.findIndex(function (l) { return Number(l[pedidoIdCol]) === pedidoId; });
-    if (idx === -1) return { sucesso: false, mensagem: 'Pedido não encontrado.' };
-    const linha = idx + firstLinePedidos;
-    // o status (Finalizado) só muda pelo check da consulta
-    abaPedidos.getRange(linha, pedidoDataCol + 1).setValue(dataTexto);
-    abaPedidos.getRange(linha, pedidoObservacaoCol + 1).setValue(observacao);
-    abaPedidos.getRange(linha, pedidoValorTotalCol + 1).setValue(valorTotal);
-    abaPedidos.getRange(linha, pedidoDtAlteracaoCol + 1).setValue(hoje);
-    abaPedidos.getRange(linha, pedidoDtAgendadaCol + 1).setValue(agendadaTexto);
-  } else {
-    const pos = proximoIdTabela(abaPedidos, firstLinePedidos);
-    pedidoId = pos.novoId;
-    abaPedidos.getRange(pos.proximaLinha, 1, 1, numColumnsPedidos).setValues([[
-      pedidoId, dataTexto, 'aberto', observacao, nomeUsuarioLogado(), valorTotal, hoje, '', '', agendadaTexto
-    ]]);
+  if (!pedidoId) {
+    const usuario = nomeUsuarioLogado();
+    const criados = agruparItensPedido_(itens, pecas, fornecedoresInternosPedido_()).map(function (g) {
+      const pos = proximoIdTabela(abaPedidos, firstLinePedidos);
+      abaPedidos.getRange(pos.proximaLinha, 1, 1, numColumnsPedidos).setValues([[
+        pos.novoId, dataTexto, 'aberto', observacao, usuario, totalItensPedido_(g.itens), hoje, '', '', agendadaTexto
+      ]]);
+      incluirItensPedido_(abaItens, pos.novoId, g.itens);
+      return { id: pos.novoId, texto: 'nº ' + pos.novoId + ' — ' + g.nome + ' (' + g.itens.length + (g.itens.length === 1 ? ' item)' : ' itens)') };
+    });
+    return {
+      sucesso: true, id: criados[0].id, ids: criados.map(function (c) { return c.id; }),
+      mensagem: criados.length === 1 ? 'Pedido criado com sucesso!'
+        : 'Foram criados ' + criados.length + ' pedidos, separados por categoria:\n' + criados.map(function (c) { return '• ' + c.texto; }).join('\n')
+    };
   }
 
+  const pedidos = ReadPedidos();
+  const idx = pedidos.findIndex(function (l) { return Number(l[pedidoIdCol]) === pedidoId; });
+  if (idx === -1) return { sucesso: false, mensagem: 'Pedido não encontrado.' };
+  const linha = idx + firstLinePedidos;
+  // o status (Finalizado) só muda pelo check da consulta
+  abaPedidos.getRange(linha, pedidoDataCol + 1).setValue(dataTexto);
+  abaPedidos.getRange(linha, pedidoObservacaoCol + 1).setValue(observacao);
+  abaPedidos.getRange(linha, pedidoValorTotalCol + 1).setValue(totalItensPedido_(itens));
+  abaPedidos.getRange(linha, pedidoDtAlteracaoCol + 1).setValue(hoje);
+  abaPedidos.getRange(linha, pedidoDtAgendadaCol + 1).setValue(agendadaTexto);
+
   // itens: os anteriores saem (exclusão lógica) e entram os atuais
-  const abaItens = ss.getSheetByName(pedidoItensTableName);
   const todosItens = ReadPedidosItens();
   todosItens.forEach(function (l, i) {
     if (Number(l[pedidoItemPedidoIdCol]) === pedidoId && !String(l[pedidoItemDtExclusaoCol] || '').trim()) {
@@ -447,7 +517,7 @@ function salvarPedido_(d) {
   });
   incluirItensPedido_(abaItens, pedidoId, itens);
 
-  return { sucesso: true, mensagem: 'Pedido ' + (d.id ? 'atualizado' : 'criado') + ' com sucesso!', id: pedidoId };
+  return { sucesso: true, mensagem: 'Pedido atualizado com sucesso!', id: pedidoId, ids: [pedidoId] };
 }
 
 function totalItensPedido_(itens) {
@@ -571,7 +641,7 @@ function unirPedidos(idsInput, destinoInput) {
 /**
  * Pedido novo com itens que vão para pedidos em aberto do mesmo fornecedor:
  * item repetido soma a quantidade (o preço informado agora substitui o
- * anterior) e os demais itens (restantes) viram um pedido novo. Sem
+ * anterior) e os demais itens (restantes) viram pedido novo. Sem
  * restantes, a observação e a data agendada (se o pedido não tiver uma)
  * passam para os pedidos que receberam os itens.
  */
@@ -588,11 +658,12 @@ function juntarItensPedidos_(d, paraJuntar, restantes, observacao, agendadaTexto
   }
 
   // o pedido novo primeiro: se ele falhar, nada foi juntado ainda
-  let idNovo = 0;
+  let idNovo = 0, idsNovos = [];
   if (restantes.length) {
     const r = salvarPedido_({ data: d.data, dataAgendada: d.dataAgendada, observacao: observacao, itens: restantes });
     if (!r.sucesso) return r;
     idNovo = r.id;
+    idsNovos = r.ids;
   }
 
   const partes = ids.map(function (id) {
@@ -608,7 +679,8 @@ function juntarItensPedidos_(d, paraJuntar, restantes, observacao, agendadaTexto
     }
     return daqui.length + (daqui.length === 1 ? ' item incluído' : ' itens incluídos') + ' no pedido nº ' + id + '.';
   });
-  if (idNovo) partes.push('Pedido nº ' + idNovo + ' criado com os demais itens.');
+  if (idsNovos.length === 1) partes.push('Pedido nº ' + idNovo + ' criado com os demais itens.');
+  if (idsNovos.length > 1) partes.push('Pedidos nº ' + idsNovos.join(', ') + ' criados com os demais itens, separados por categoria.');
   return { sucesso: true, mensagem: partes.join(' '), id: idNovo || ids[0], juntados: ids };
 }
 

@@ -88,6 +88,7 @@
         <input type="hidden" id="pedidoId" value="">
         <p class="servico-spec-ajuda">
           Pedido é só o relatório/intenção de compra — não mexe no estoque sozinho. Quando a mercadoria chegar, lance a Nota Fiscal normalmente (Compras &gt; Notas fiscais) para dar entrada de verdade.
+          Ao salvar um pedido novo, os itens são separados em <strong>um pedido por categoria</strong>; os de fornecedor <strong>Interno</strong> ficam juntos em um pedido à parte.
         </p>
 
         <div class="form-grid-3">
@@ -131,8 +132,9 @@
               <div class="pedido-item-carregando" id="pedidoItemCarregando" style="display:none;"><span class="spinner"></span>Buscando fornecedor, saldo e preço do item...</div>
             </div>
             <div class="field">
-              <label class="field__label" for="pedidoItemFornecedor">Fornecedor</label>
-              <input class="field__input" type="text" id="pedidoItemFornecedor" autocomplete="off">
+              <label class="field__label" for="pedidoItemFornecedor">Fornecedor (opcional)</label>
+              <input class="field__input" type="text" id="pedidoItemFornecedor" list="pedidoFornecedoresLista" autocomplete="off">
+              <datalist id="pedidoFornecedoresLista"></datalist>
             </div>
             <div class="field">
               <label class="field__label" for="pedidoItemSaldo">Saldo atual</label>
