@@ -51,7 +51,7 @@ function cadastrarMarca_(nomeMarcaInput) {
     const abaConsultaMarca = planilha.getSheetByName(brandTableName);
 
     if (!abaConsultaMarca) {
-      return { sucesso: false, mensagem: "Aba '" + brandTableName + "' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba '" + brandTableName + "' não foi encontrada no Banco de Dados." };
     }
 
     const ultimaLinha = abaConsultaMarca.getLastRow();
@@ -122,7 +122,7 @@ function editarMarca(idMarcaInput, novoNome) {
     const abaConsultaMarca = planilha.getSheetByName('tbl_marca');
 
     if (!abaConsultaMarca) {
-      Logger.log("Aba 'tbl_marca' não foi encontrada na planilha.");
+      Logger.log("Aba 'tbl_marca' não foi encontrada no Banco de Dados.");
       return { sucesso: false, mensagem: "Aba 'tbl_marca' não encontrada." };
     }
 
@@ -151,7 +151,7 @@ function editarMarca(idMarcaInput, novoNome) {
       };
 
     } else {
-      return { sucesso: false, mensagem: "Marca não encontrada na planilha." };
+      return { sucesso: false, mensagem: "Marca não encontrada no Banco de Dados." };
     }
   } catch (e) {
     Logger.log("Erro no servidor ao editar marca: " + e.message);

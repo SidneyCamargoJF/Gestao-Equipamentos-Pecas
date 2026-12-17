@@ -55,11 +55,11 @@ function salvarChamadoBackend_(dados, opcoes) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const abaChamados = ss.getSheetByName(ticketsTableName);
     if (!abaChamados) {
-      return { sucesso: false, mensagem: "Aba 'tbl_chamados' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_chamados' não foi encontrada no Banco de Dados." };
     }
 
     if (idsInformados && idsInformados.length > 1 && !abaEquipamentosChamadoExiste_()) {
-      return { sucesso: false, mensagem: "Aba '" + ticketEquipTableName + "' não foi encontrada na planilha (necessária para mais de um equipamento)." };
+      return { sucesso: false, mensagem: "Aba '" + ticketEquipTableName + "' não foi encontrada no Banco de Dados (necessária para mais de um equipamento)." };
     }
 
     let equipamentoId = idsInformados && idsInformados.length ? idsInformados[0] : '';

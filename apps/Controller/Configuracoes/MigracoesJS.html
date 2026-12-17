@@ -17,7 +17,7 @@
 
   async function carregarPainelMigracoes() {
     const tb = document.getElementById('migEstruturaBody');
-    if (tb) tb.innerHTML = '<tr><td colspan="4" style="text-align:center;"><span class="spinner"></span>Conferindo a planilha...</td></tr>';
+    if (tb) tb.innerHTML = '<tr><td colspan="4" style="text-align:center;"><span class="spinner"></span>Conferindo o Banco de Dados...</td></tr>';
     let r;
     try { r = await runServerFunction('painelMigracoes'); } catch (e) { r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor.' }; }
     if (!r || !r.sucesso) {
@@ -33,7 +33,7 @@
     if (resumo) {
       resumo.textContent = (r.pendencias || pendDados)
         ? `Há pendências: ${r.pendencias} aba(s) com estrutura a completar ou aviso, ${pendDados} migração(ões) de dados pendente(s).`
-        : 'Planilha em dia: todas as abas completas e todas as migrações de dados aplicadas.';
+        : 'Banco de Dados em dia: todas as abas completas e todas as migrações de dados aplicadas.';
       resumo.className = 'mig-resumo ' + (r.pendencias || pendDados ? 'mig-resumo--pendente' : 'mig-resumo--ok');
     }
   }
@@ -64,7 +64,7 @@
 
   async function executarMigracoesUI() {
     const ok = await confirmarModal('Cria as abas que faltam, completa os cabeçalhos das colunas novas e roda as migrações de dados pendentes.\n\nNão renomeia, não reordena e não apaga nada.',
-      { titulo: 'Executar as migrações da planilha?', confirmar: 'Executar' });
+      { titulo: 'Executar as migrações do Banco de Dados?', confirmar: 'Executar' });
     if (!ok) return;
     exibirModal('processando');
     let r;

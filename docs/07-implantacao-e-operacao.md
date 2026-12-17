@@ -18,13 +18,13 @@ Se o `clasp push` falhar com `Syntax error`, nada é enviado. Causas comuns: cam
 
 ## Configuração inicial
 
-As migrações também podem ser feitas pelo sistema, em **Configuração → Migrações da planilha** (botões **Verificar estrutura** e **Executar migrações**; executar é só para administradores da propriedade `ADMINS`).
+As migrações também podem ser feitas pelo sistema, em **Configuração → Migrações do Banco de Dados** (botões **Verificar estrutura** e **Executar migrações**; executar é só para administradores da propriedade `ADMINS`).
 
 No editor do Apps Script (selecione a função e clique em **Executar**):
 
 | Função | Para quê |
 |---|---|
-| `executarMigracoes()` | **Migrações da planilha** ([Migracoes.js](../apps/01-Model/Migracoes.js)): cria as abas que faltam e completa os cabeçalhos das colunas novas de **todas** as tabelas, e roda as migrações de dados pendentes. Rode depois de cada publicação que mexa em tabelas; pode ser repetida |
+| `executarMigracoes()` | **Migrações do Banco de Dados** ([Migracoes.js](../apps/01-Model/Migracoes.js)): cria as abas que faltam e completa os cabeçalhos das colunas novas de **todas** as tabelas, e roda as migrações de dados pendentes. Rode depois de cada publicação que mexa em tabelas; pode ser repetida |
 | `verificarEstruturaTabelas()` | Só confere (não muda nada) e mostra no log, aba por aba, o que falta e os cabeçalhos com nome diferente do esperado |
 | `listarMigracoes()` | Mostra quais migrações de dados já rodaram e quando |
 | `instalarGatilhoPreventivas()` | Cria o gatilho diário (06h) de `gerarPreventivasDoMes`. Não duplica se já existir |
@@ -52,7 +52,7 @@ A aba legada `tab_materiais` (cadastro de materiais antigo, fora do menu) não e
 O sistema tem login próprio (usuário e senha) e grupos: Administrador, Diretor e Usuário (manual, documento [02](02-manual-de-uso.md)). O web app continua rodando como quem acessa (`USER_ACCESSING`): o login controla menus e telas, mas quem tem acesso à planilha ainda consegue editá-la direto.
 
 1. Em **Configurações do projeto → Propriedades do script**, crie a propriedade `ADMINS` com os e-mails (ou logins) dos administradores, separados por vírgula. Quem está nela e ainda não tem grupo definido entra como **Administrador**; os demais usuários já cadastrados, como **Usuário**.
-2. Rode **Configuração → Migrações da planilha** para criar as colunas novas de `tbl_usuarios` (K a Q). Sem elas o login também grava, mas os cabeçalhos ficam em branco.
+2. Rode **Configuração → Migrações do Banco de Dados** para criar as colunas novas de `tbl_usuarios` (K a Q). Sem elas o login também grava, mas os cabeçalhos ficam em branco.
 3. Cada administrador entra na tela de login, usa **Esqueci minha senha** e define a senha com o código recebido por e-mail (vai para o e-mail do cadastro; sem e-mail, para a conta Google da própria pessoa).
 4. Sem nenhum administrador (propriedade vazia e ninguém com grupo Administrador), a tela de login oferece o cadastro do primeiro administrador.
 

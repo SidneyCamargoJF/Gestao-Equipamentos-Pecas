@@ -147,7 +147,7 @@ function cadastrarUsuario_(matriculaInput, usuarioInput, nomeInput, lotacaoInput
     const aba = planilha.getSheetByName(userTableName);
 
     if (!aba) {
-      return { sucesso: false, mensagem: "Aba '" + userTableName + "' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba '" + userTableName + "' não foi encontrada no Banco de Dados." };
     }
 
     const jaExiste = ReadUsers().some(function (l) {

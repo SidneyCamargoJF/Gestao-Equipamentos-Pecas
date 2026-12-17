@@ -326,7 +326,7 @@ function salvarSlaContrato_(contratoId, listaNormalizada) {
   if (!aba) {
     return {
       sucesso: false,
-      mensagem: "Aba '" + contractsSlaTableName + "' não existe na planilha -- o SLA não foi salvo. " +
+      mensagem: "Aba '" + contractsSlaTableName + "' não existe no Banco de Dados -- o SLA não foi salvo. " +
         "Rode a função criarTabelasNovasSeNecessario() uma vez pelo editor do Apps Script (Extensões > Apps Script) pra criá-la."
     };
   }
@@ -461,7 +461,7 @@ function salvarContratoBackend_ (dados) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const abaContratos = ss.getSheetByName(contractTableName);
     if (!abaContratos) {
-      return { sucesso: false, mensagem: "Aba 'tbl_contratos' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_contratos' não foi encontrada no Banco de Dados." };
     }
 
     garantirColunasContratos_(abaContratos);

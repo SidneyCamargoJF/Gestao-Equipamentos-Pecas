@@ -64,7 +64,7 @@ function desativarMarca(idMarcaInput) {
     const abaConsultaMarca = planilha.getSheetByName('tbl_marca');
 
     if (!abaConsultaMarca) {
-      return { sucesso: false, mensagem: "Aba 'tbl_marca' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_marca' não foi encontrada no Banco de Dados." };
     }
 
     const dadosMarcas = ReadBrands();
@@ -108,7 +108,7 @@ function reativarMarca(idMarcaInput) {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const abaConsultaMarca = planilha.getSheetByName('tbl_marca');
     if (!abaConsultaMarca) {
-      return { sucesso: false, mensagem: "Aba 'tbl_marca' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_marca' não foi encontrada no Banco de Dados." };
     }
 
     const dadosMarcas = ReadBrands();

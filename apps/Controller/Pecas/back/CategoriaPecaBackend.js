@@ -41,7 +41,7 @@ function cadastrarCategoriaPeca_(nomeInput) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(categoriaPecaTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadCategoriasPeca();
     const dataHoje = Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy');
@@ -82,7 +82,7 @@ function editarCategoriaPeca(idInput, novoNome) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(categoriaPecaTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadCategoriasPeca();
     const idx = dados.findIndex(l => Number(l[categoriaPecaIdCol]) === id);
@@ -109,7 +109,7 @@ function desativarCategoriaPeca(idInput) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(categoriaPecaTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadCategoriasPeca();
     const idx = dados.findIndex(l => Number(l[categoriaPecaIdCol]) === id);
@@ -136,7 +136,7 @@ function reativarCategoriaPeca(idInput) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(categoriaPecaTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + categoriaPecaTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadCategoriasPeca();
     const idx = dados.findIndex(l => Number(l[categoriaPecaIdCol]) === id);

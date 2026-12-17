@@ -58,7 +58,7 @@ const MENUS_SISTEMA = [
   { id: 'nav-configuracoes-usuarios', rotulo: 'Usuários', secao: 'Configuração', gestao: true },
   { id: 'nav-configuracoes-permissoes', rotulo: 'Permissões dos grupos', secao: 'Configuração', gestao: true },
   { id: 'nav-configuracoes-modelos-email', rotulo: 'Modelos de e-mail', secao: 'Configuração' },
-  { id: 'nav-configuracoes-migracoes', rotulo: 'Migrações da planilha', secao: 'Configuração', sistema: true }
+  { id: 'nav-configuracoes-migracoes', rotulo: 'Migrações do Banco de Dados', secao: 'Configuração', sistema: true }
 ];
 
 // ===================== utilidades =====================

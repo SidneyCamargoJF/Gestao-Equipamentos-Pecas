@@ -103,17 +103,17 @@
           </table>
         </div>
       </div>
-      <!-- Migrações da planilha (MigracoesJS) -->
+      <!-- Migrações do Banco de Dados (MigracoesJS) -->
       <div class="panel config-secao" id="config-secao-migracoes" style="display:none;">
         <div class="nf-cabecalho">
-          <h2 style="font-size:1.0625rem; font-weight:700; margin:0; color:#0f172a;">Migrações da planilha</h2>
+          <h2 style="font-size:1.0625rem; font-weight:700; margin:0; color:#0f172a;">Migrações do Banco de Dados</h2>
           <div class="nf-cabecalho-botoes">
             <button type="button" class="btn-secondary" onclick="carregarPainelMigracoes()">🔍 Verificar estrutura</button>
             <button type="button" class="btn-primary" id="migBtnExecutar" onclick="executarMigracoesUI()">▶️ Executar migrações</button>
           </div>
         </div>
         <p class="nf-ajuda">
-          Confere se a planilha tem todas as abas e colunas que o sistema usa. <strong>Executar migrações</strong> cria as abas que faltam,
+          Confere se o Banco de Dados tem todas as abas e colunas que o sistema usa. <strong>Executar migrações</strong> cria as abas que faltam,
           completa os cabeçalhos das colunas novas (no fim das abas) e roda as migrações de dados pendentes. Não renomeia, não reordena e
           não apaga nada; pode ser executado de novo. Rode depois de cada atualização do sistema. Só administradores executam.
         </p>

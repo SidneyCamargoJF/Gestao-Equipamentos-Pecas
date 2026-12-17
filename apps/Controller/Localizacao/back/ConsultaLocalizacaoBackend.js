@@ -45,7 +45,7 @@ function cadastrarLocalizacaoCompleta_(nomeInput, observacaoInput) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(LocalTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadLocalizacoesCompleto();
     const idxExistente = dados.findIndex(l => String(l[localNameCol - 1] || '').trim().toLowerCase() === nome.toLowerCase());
@@ -94,7 +94,7 @@ function editarLocalizacao(idInput, novoNome, novaObservacao) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(LocalTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadLocalizacoesCompleto();
     const idx = dados.findIndex(l => Number(l[localIdCol - 1]) === id);
@@ -122,7 +122,7 @@ function desativarLocalizacao(idInput) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(LocalTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadLocalizacoesCompleto();
     const idx = dados.findIndex(l => Number(l[localIdCol - 1]) === id);
@@ -150,7 +150,7 @@ function reativarLocalizacao(idInput) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const aba = ss.getSheetByName(LocalTableName);
-    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada no Banco de Dados." };
 
     const dados = ReadLocalizacoesCompleto();
     const idx = dados.findIndex(l => Number(l[localIdCol - 1]) === id);

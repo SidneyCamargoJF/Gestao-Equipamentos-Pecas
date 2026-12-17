@@ -40,7 +40,7 @@ function salvarPeca_(dadosPeca) {
     let abaRegistroPecas = planilha.getSheetByName("tbl_pecas");
 
     if (!abaRegistroPecas) {
-      return { sucesso: false, mensagem: "Aba 'tbl_pecas' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_pecas' não foi encontrada no Banco de Dados." };
     }
 
     if (!dadosPeca.nome || dadosPeca.nome.trim() === "") {

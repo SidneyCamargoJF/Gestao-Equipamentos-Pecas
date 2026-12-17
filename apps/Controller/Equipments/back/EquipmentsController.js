@@ -211,7 +211,7 @@ function salvarEquipamento_(dados) {
 
     const model = new EquipmentsModel();
     const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('tbl_equipamentos');
-    if (!aba) return { sucesso: false, mensagem: "Aba 'tbl_equipamentos' não foi encontrada na planilha." };
+    if (!aba) return { sucesso: false, mensagem: "Aba 'tbl_equipamentos' não foi encontrada no Banco de Dados." };
 
     if (aba.getMaxColumns() < model.numColumns) aba.insertColumnsAfter(aba.getMaxColumns(), model.numColumns - aba.getMaxColumns());
     const linhas = ReadSheet('tbl_equipamentos', 3, model.numColumns);
@@ -358,7 +358,7 @@ function desfazerEquipamento_(idInput, dados) {
     const semColunasDesfazimento = aba.getMaxColumns() < model.colObsDesfazimento + 1 ||
       aba.getRange(1, model.colDataDesfazimento + 1, 2, 1).getValues().every(function (v) { return String(v[0] || '').trim() === ''; });
     if (semColunasDesfazimento) {
-      return { sucesso: false, mensagem: "A planilha ainda não tem as colunas do desfazimento. Peça a um administrador para rodar Configuração > Migrações da planilha." };
+      return { sucesso: false, mensagem: "O Banco de Dados ainda não tem as colunas do desfazimento. Peça a um administrador para rodar Configuração > Migrações do Banco de Dados." };
     }
 
     const linhas = ReadSheet('tbl_equipamentos', 3, model.numColumns);

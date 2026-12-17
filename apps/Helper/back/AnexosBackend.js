@@ -117,7 +117,7 @@ function adicionarAnexoGenerico_(config) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const abaAnexos = ss.getSheetByName(tabelaAnexos);
     if (!abaAnexos) {
-      return { sucesso: false, mensagem: "Aba '" + tabelaAnexos + "' não encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba '" + tabelaAnexos + "' não encontrada no Banco de Dados." };
     }
 
     const url = salvarArquivoAnexo_(arquivo);
@@ -181,7 +181,7 @@ function excluirAnexoGenerico_(tabelaAnexos, anexoId, firstLine, numColumns) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const abaAnexos = ss.getSheetByName(tabelaAnexos);
     if (!abaAnexos) {
-      return { sucesso: false, mensagem: "Aba '" + tabelaAnexos + "' não encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba '" + tabelaAnexos + "' não encontrada no Banco de Dados." };
     }
 
     const idBuscado = Number(anexoId);

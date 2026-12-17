@@ -225,7 +225,7 @@ function desativarContrato(idInput) {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const abaContratos = planilha.getSheetByName("tbl_contratos");
     if(!abaContratos) {
-      return { sucesso: false, mensagem:"Aba 'tbl_contratos' não foi encontrada na planilha."}
+      return { sucesso: false, mensagem:"Aba 'tbl_contratos' não foi encontrada no Banco de Dados."}
     }
 
     const dados = ReadContracts();
@@ -257,7 +257,7 @@ function reativarContrato(idInput) {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const abaContratos = planilha.getSheetByName("tbl_contratos");
     if (!abaContratos) {
-      return { sucesso: false, mensagem: "Aba 'tbl_contratos' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_contratos' não foi encontrada no Banco de Dados." };
     }
 
     const dados = ReadContracts();

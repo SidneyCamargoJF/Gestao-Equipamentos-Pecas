@@ -183,7 +183,7 @@ function cadastrarFornecedorRapido_(dados) {
     const abaTabelaFornecedor = ss.getSheetByName('tbl_fornecedor');
 
     if (!abaTabelaFornecedor) {
-      return { sucesso: false, mensagem: "Aba 'tbl_fornecedor' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_fornecedor' não foi encontrada no Banco de Dados." };
     }
 
     garantirColunasFornecedor_(abaTabelaFornecedor);

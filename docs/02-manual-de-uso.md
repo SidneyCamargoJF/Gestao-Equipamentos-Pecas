@@ -396,11 +396,11 @@ Use **Imprimir** para gerar a versão em papel ou PDF. As regras estão no docum
 
 ## Configuração
 
-O menu **Configuração** tem os itens **Usuários**, **Modelos de e-mail** e **Migrações da planilha**.
+O menu **Configuração** tem os itens **Usuários**, **Modelos de e-mail** e **Migrações do Banco de Dados**.
 
-### Configuração → Migrações da planilha
+### Configuração → Migrações do Banco de Dados
 
-Confere se a planilha tem todas as abas e colunas que o sistema usa.
+Confere se o Banco de Dados (planilha) tem todas as abas e colunas que o sistema usa.
 - **Estrutura das abas:** cada aba com a situação (OK, Aba não existe, Faltam colunas), as colunas a incluir e avisos de cabeçalho com nome diferente do esperado.
 - **Migrações de dados:** cada ajuste de dados com a data em que foi aplicado, ou Pendente.
 - **🔍 Verificar estrutura** só confere. **▶️ Executar migrações** cria as abas que faltam, completa os cabeçalhos das colunas novas e roda as migrações de dados pendentes, mostrando o relatório. Não renomeia, não reordena e não apaga nada, e pode ser executado de novo. Rode depois de cada atualização do sistema. Só administradores (propriedade `ADMINS`) executam.
@@ -428,7 +428,7 @@ O sistema abre na **tela de login** (usuário e senha); o resto só aparece depo
 
 | Grupo | Acesso |
 |---|---|
-| Administrador | Tudo, inclusive as configurações de sistema (Migrações da planilha) e os menus do diretor |
+| Administrador | Tudo, inclusive as configurações de sistema (Migrações do Banco de Dados) e os menus do diretor |
 | Diretor | Tudo menos as configurações de sistema; os menus são definidos pelo administrador. Libera usuários e define os menus do grupo Usuário |
 | Usuário | Os menus definidos pelo administrador ou pelo diretor (por padrão, tudo menos Configuração) |
 

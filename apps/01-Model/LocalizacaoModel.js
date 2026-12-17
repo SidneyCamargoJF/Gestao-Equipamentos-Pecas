@@ -51,7 +51,7 @@ function cadastrarLocalizacao_(nomeLocalizacaoInput) {
     const abaLocalizacao = planilha.getSheetByName(LocalTableName);
 
     if (!abaLocalizacao) {
-      return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba '" + LocalTableName + "' não foi encontrada no Banco de Dados." };
     }
 
     const dadosExistentes = ReadLocations();

@@ -207,7 +207,7 @@ function desativarChamado(idInput) {
         const planilha = SpreadsheetApp.getActiveSpreadsheet();
         const abaChamados = planilha.getSheetByName("tbl_chamados");
         if (!abaChamados) {
-        return { sucesso: false, mensagem: "Aba 'tbl_chamados' não encontrada na planilha." };
+        return { sucesso: false, mensagem: "Aba 'tbl_chamados' não encontrada no Banco de Dados." };
         }
 
         const dados = ReadTickets();
@@ -263,7 +263,7 @@ function alterarStatusChamado(idInput, novoStatus, motivo, observacoesEquip) {
         const planilha = SpreadsheetApp.getActiveSpreadsheet();
         const abaChamados = planilha.getSheetByName("tbl_chamados");
         if (!abaChamados) {
-            return { sucesso: false, mensagem: "Aba 'tbl_chamados' não encontrada na planilha." };
+            return { sucesso: false, mensagem: "Aba 'tbl_chamados' não encontrada no Banco de Dados." };
         }
 
         const dados = ReadTickets();
@@ -317,7 +317,7 @@ function reativarChamado(idInput, motivo) {
         const planilha = SpreadsheetApp.getActiveSpreadsheet();
         const abaChamados = planilha.getSheetByName("tbl_chamados");
         if (!abaChamados) {
-            return { sucesso: false, mensagem: "Aba 'tbl_chamados' não encontrada na planilha." };
+            return { sucesso: false, mensagem: "Aba 'tbl_chamados' não encontrada no Banco de Dados." };
         }
 
         const dados = ReadTickets();
@@ -401,7 +401,7 @@ function editarAnotacaoChamado(historicoId, novoTexto) {
         const dataAlt = Utilities.formatDate(new Date(), "GMT-3", "dd/MM/yyyy");
         const dados = ReadTicketHistorico();
         if (!abaHistorico) {
-            return {sucesso: false, mensagem: "Aba 'tbl_chamado_historico' não encontrada na planilha." };
+            return {sucesso: false, mensagem: "Aba 'tbl_chamado_historico' não encontrada no Banco de Dados." };
         }
 
         const textoLimpo = String (novoTexto || '').trim();
@@ -437,7 +437,7 @@ function excluirAnotacaoChamado(historicoId) {
         const ss = SpreadsheetApp.getActiveSpreadsheet();
         const abaHistorico = ss.getSheetByName(ticketHistoricoTableName);
         if (!abaHistorico) {
-            return { sucesso: false, mensagem: "Aba 'tbl_chamado_historico' não encontrada na planilha." };
+            return { sucesso: false, mensagem: "Aba 'tbl_chamado_historico' não encontrada no Banco de Dados." };
         }
 
         const idBuscado = Number(historicoId);

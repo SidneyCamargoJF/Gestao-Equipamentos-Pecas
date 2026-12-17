@@ -238,7 +238,7 @@ function desativarPeca(idInput) {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const abaRegistroPecas = planilha.getSheetByName("tbl_pecas");
     if (!abaRegistroPecas) {
-      return { sucesso: false, mensagem: "Aba 'tbl_pecas' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_pecas' não foi encontrada no Banco de Dados." };
     }
 
     return executarComLock(function () {
@@ -278,7 +278,7 @@ function reativarPeca(idInput) {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const abaRegistroPecas = planilha.getSheetByName("tbl_pecas");
     if (!abaRegistroPecas) {
-      return { sucesso: false, mensagem: "Aba 'tbl_pecas' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_pecas' não foi encontrada no Banco de Dados." };
     }
 
     const dados = ReadParts();

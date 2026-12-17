@@ -26,7 +26,7 @@ function preencherCamposNovosChamados_() {
   if (!aba) return { sucesso: false, mensagem: "Aba '" + ticketsTableName + "' não encontrada." };
 
   const linhas = ReadTickets();
-  if (!linhas.length) return { sucesso: true, mensagem: 'Nenhum chamado na planilha.', origem: 0, vinculados: 0 };
+  if (!linhas.length) return { sucesso: true, mensagem: 'Nenhum chamado no Banco de Dados.', origem: 0, vinculados: 0 };
 
   const cache = carregarCacheContratos_();
   const c = function (linha, col) { return linha[col - 1]; };

@@ -141,7 +141,7 @@ function desativarFornecedor(idInput) {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const abaTabelaFornecedor = planilha.getSheetByName(supplierTableName);
     if (!abaTabelaFornecedor) {
-      return { sucesso: false, mensagem: "Aba 'tbl_fornecedor' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_fornecedor' não foi encontrada no Banco de Dados." };
     }
 
     const dados = ReadSuppliers();
@@ -182,7 +182,7 @@ function reativarFornecedor(idInput) {
     const planilha = SpreadsheetApp.getActiveSpreadsheet();
     const abaTabelaFornecedor = planilha.getSheetByName(supplierTableName);
     if (!abaTabelaFornecedor) {
-      return { sucesso: false, mensagem: "Aba 'tbl_fornecedor' não foi encontrada na planilha." };
+      return { sucesso: false, mensagem: "Aba 'tbl_fornecedor' não foi encontrada no Banco de Dados." };
     }
 
     const dados = ReadSuppliers();
