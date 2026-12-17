@@ -8,14 +8,28 @@
 //   anotada na coluna "Qtd. a pedir" ou, sem anotação, a sugestão pronta com
 //   tudo que está abaixo do mínimo ou zerado; a pessoa pode tirar/ajustar
 //   quantidade e incluir outros itens na mão antes de salvar.
-// - Status: Aberto -> Enviado -> Recebido (ou Cancelado a qualquer momento).
+// - Situação: em aberto ou finalizado. Um pedido em aberto pode ter data
+//   agendada (quando fazer a compra), que aparece na Agenda.
+// - Pedido novo com itens de um fornecedor que já tem pedido em aberto: a
+//   tela pergunta se junta (buscarPedidosAbertosFornecedores / juntarAo).
 // =====================================================
 
 function garantirAbasPedidos_() {
-  return [
+  const r = [
     criarAbaSeNaoExistir_(pedidosTableName, CABECALHO_PEDIDOS),
     criarAbaSeNaoExistir_(pedidoItensTableName, CABECALHO_PEDIDOS_ITENS)
   ];
+  garantirColunasPedidos_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(pedidosTableName));
+  return r;
+}
+
+// compara nomes de fornecedor sem acento, maiúsculas nem espaços a mais
+function chaveFornecedorPedido_(nome) {
+  return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function pedidoEmAberto_(l) {
+  return !String(l[pedidoDtExclusaoCol] || '').trim() && statusPedido_(l[pedidoStatusCol]) === 'aberto';
 }
 
 function hojePedido_() { return Utilities.formatDate(new Date(), 'GMT-3', 'dd/MM/yyyy'); }
@@ -192,7 +206,7 @@ function itensAtivosPedido_(pedidoId, todos) {
   });
 }
 
-/** filtros: { texto, status, de, ate (yyyy-MM-dd) } */
+/** filtros: { texto, status ('aberto' | 'finalizado' | 'agendado'), de, ate (yyyy-MM-dd) } */
 function listarPedidos(filtros) {
   try {
     const f = filtros || {};
@@ -206,20 +220,30 @@ function listarPedidos(filtros) {
         const id = Number(l[pedidoIdCol]);
         const its = itensAtivosPedido_(id, todosItens);
         const fornecedores = [...new Set(its.map(function (i) { return String(i[pedidoItemFornecedorCol] || '').trim(); }).filter(Boolean))];
-        const nomes = its.map(function (i) { return (pecas[Number(i[pedidoItemPecaIdCol])] || {}).nome || ''; });
+        const itens = its.map(function (i) {
+          const p = pecas[Number(i[pedidoItemPecaIdCol])] || {};
+          return {
+            nome: p.nome || ('item ' + i[pedidoItemPecaIdCol]), descricao: [p.marca, p.modelo].filter(Boolean).join(' '),
+            fornecedor: String(i[pedidoItemFornecedorCol] || ''), quantidade: valorPecaPedido_(i[pedidoItemQuantidadeCol]) || 0,
+            precoUnitario: valorPecaPedido_(i[pedidoItemPrecoUnitCol])
+          };
+        });
+        const nomes = itens.map(function (i) { return i.nome; });
+        const status = statusPedido_(l[pedidoStatusCol]);
         return {
-          id: id, data: String(l[pedidoDataCol] || ''), status: statusPedido_(l[pedidoStatusCol]),
-          statusTexto: STATUS_PEDIDO[statusPedido_(l[pedidoStatusCol])],
+          id: id, data: String(l[pedidoDataCol] || ''), status: status, statusTexto: STATUS_PEDIDO[status],
+          dataAgendada: String(l[pedidoDtAgendadaCol] || ''), agendamentoVencido: agendamentoVencidoPedido_(l),
           observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
           valorTotal: valorPecaPedido_(l[pedidoValorTotalCol]) || 0,
-          qtdItens: its.length, nomesItens: nomes.filter(Boolean), fornecedores: fornecedores.join(', '),
+          itens: itens, fornecedores: fornecedores.join(', '),
           desativado: String(l[pedidoDtExclusaoCol] || '').trim() !== '',
           _busca: [l[pedidoObservacaoCol], fornecedores.join(' '), nomes.join(' ')].join(' ').toLowerCase()
         };
       })
       .filter(function (p) {
         if (p.desativado && !verExcluidos_({ incluirExcluidos: f.incluirDesativados || f.incluirExcluidos })) return false;   // excluídos: só administrador
-        if (f.status && p.status !== f.status) return false;
+        if (f.status === 'agendado') { if (p.status !== 'aberto' || !p.dataAgendada) return false; }
+        else if (f.status && p.status !== f.status) return false;
         if (texto && p._busca.indexOf(texto) === -1) return false;
         const d = parseDataFlex(p.data);
         if (de && (!d || d < de)) return false;
@@ -263,7 +287,8 @@ function buscarPedidoDetalhado(idInput) {
     return {
       sucesso: true,
       pedido: {
-        id: id, data: String(l[pedidoDataCol] || ''), dataInput: dataPedidoParaInput_(l[pedidoDataCol]), status: statusPedido_(l[pedidoStatusCol]),
+        id: id, data: String(l[pedidoDataCol] || ''), dataInput: dataPedidoParaInput_(l[pedidoDataCol]),
+        dataAgendada: String(l[pedidoDtAgendadaCol] || ''), dataAgendadaInput: dataPedidoParaInput_(l[pedidoDtAgendadaCol]), status: statusPedido_(l[pedidoStatusCol]),
         observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
         valorTotal: valorPecaPedido_(l[pedidoValorTotalCol]) || 0,
         desativado: String(l[pedidoDtExclusaoCol] || '').trim() !== '', itens: itens
@@ -274,11 +299,64 @@ function buscarPedidoDetalhado(idInput) {
   }
 }
 
+// em aberto e com o dia agendado já passado
+function agendamentoVencidoPedido_(l) {
+  const d = parseDataFlex(l[pedidoDtAgendadaCol]);
+  return !!d && pedidoEmAberto_(l) && inicioDoDia(d) < inicioDoDia(new Date());
+}
+
+/** Pedidos em aberto com data agendada no período (Agenda). */
+function eventosAgendaPedidos_(inicio, fim) {
+  const pedidos = ReadPedidos().filter(function (l) {
+    const d = parseDataFlex(l[pedidoDtAgendadaCol]);
+    return Number(l[pedidoIdCol]) && d && d >= inicio && d <= fim && pedidoEmAberto_(l);
+  });
+  if (!pedidos.length) return [];
+  const todosItens = ReadPedidosItens();
+  return pedidos.map(function (l) {
+    const id = Number(l[pedidoIdCol]);
+    const its = itensAtivosPedido_(id, todosItens);
+    const fornecedores = [...new Set(its.map(function (i) { return String(i[pedidoItemFornecedorCol] || '').trim(); }).filter(Boolean))];
+    return {
+      tipo: 'pedido', data: formatarDataISOAgenda_(parseDataFlex(l[pedidoDtAgendadaCol])), id: id,
+      titulo: 'Pedido nº ' + id + (fornecedores.length ? ' — ' + fornecedores.join(', ') : '') + ' (' + its.length + (its.length === 1 ? ' item)' : ' itens)')
+    };
+  });
+}
+
+/**
+ * Para a tela perguntar se junta: os pedidos em aberto que já têm itens de
+ * cada fornecedor do pedido novo. Só devolve fornecedores com pedido.
+ */
+function buscarPedidosAbertosFornecedores(fornecedores) {
+  const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
+  try {
+    const porChave = {};
+    (fornecedores || []).forEach(function (n) {
+      const k = chaveFornecedorPedido_(n);
+      if (k && !porChave[k]) porChave[k] = { fornecedor: String(n).trim(), pedidos: [] };
+    });
+    const todosItens = ReadPedidosItens();
+    ReadPedidos().forEach(function (l) {
+      const id = Number(l[pedidoIdCol]);
+      if (!id || !pedidoEmAberto_(l)) return;
+      const its = itensAtivosPedido_(id, todosItens);
+      new Set(its.map(function (i) { return chaveFornecedorPedido_(i[pedidoItemFornecedorCol]); })).forEach(function (k) {
+        if (porChave[k]) porChave[k].pedidos.push({ id: id, data: String(l[pedidoDataCol] || ''), dataAgendada: String(l[pedidoDtAgendadaCol] || ''), qtdItens: its.length });
+      });
+    });
+    return { sucesso: true, fornecedores: Object.keys(porChave).map(function (k) { return porChave[k]; }).filter(function (f) { return f.pedidos.length; }) };
+  } catch (e) {
+    return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
+  }
+}
+
 // ===== GRAVAÇÃO =====
 
 /**
- * dados: { id, data, observacao, itens: [{ pecaId, fornecedor,
- * quantidade, precoUnitario, observacao }] }
+ * dados: { id, data, dataAgendada, observacao, itens: [{ pecaId, fornecedor,
+ * quantidade, precoUnitario, observacao, juntarAo }] }
+ * juntarAo (só em pedido novo): nº do pedido em aberto que recebe o item.
  */
 function salvarPedido(dados) {
   const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
@@ -294,6 +372,10 @@ function salvarPedido_(d) {
   const data = d.data ? parseDataFlex(d.data) : new Date();
   if (!data) return { sucesso: false, mensagem: 'Data do pedido inválida.' };
   const observacao = String(d.observacao || '').trim();
+  const agendada = d.dataAgendada ? parseDataFlex(d.dataAgendada) : null;
+  if (d.dataAgendada && !agendada) return { sucesso: false, mensagem: 'Data agendada inválida.' };
+  if (agendada && inicioDoDia(agendada) < inicioDoDia(data)) return { sucesso: false, mensagem: 'A data agendada não pode ser antes da data do pedido.' };
+  const agendadaTexto = agendada ? Utilities.formatDate(agendada, 'GMT-3', 'dd/MM/yyyy') : '';
 
   const pecas = mapaPecasPedido_();
   const saldos = saldosEstoque_();
@@ -313,12 +395,15 @@ function salvarPedido_(d) {
     itens.push({
       pecaId: pecaId, fornecedor: String(it.fornecedor || '').trim(), quantidade: quantidade, precoUnitario: preco,
       saldoNoMomento: s.saldo, estoqueMinimoNoMomento: p.minimo === '' ? '' : p.minimo,
-      observacao: String(it.observacao || '').trim()
+      observacao: String(it.observacao || '').trim(), juntarAo: Number(d.id) ? 0 : Number(it.juntarAo) || 0
     });
   }
   if (!itens.length) return { sucesso: false, mensagem: 'Inclua pelo menos um item no pedido.' };
 
-  const valorTotal = Math.round(itens.reduce(function (s, it) { return s + (it.precoUnitario === '' ? 0 : it.precoUnitario * it.quantidade); }, 0) * 100) / 100;
+  const paraJuntar = itens.filter(function (it) { return it.juntarAo; });
+  if (paraJuntar.length) return juntarItensPedidos_(d, paraJuntar, itens.filter(function (it) { return !it.juntarAo; }), observacao, agendadaTexto);
+
+  const valorTotal = totalItensPedido_(itens);
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const abaPedidos = ss.getSheetByName(pedidosTableName);
@@ -336,11 +421,12 @@ function salvarPedido_(d) {
     abaPedidos.getRange(linha, pedidoObservacaoCol + 1).setValue(observacao);
     abaPedidos.getRange(linha, pedidoValorTotalCol + 1).setValue(valorTotal);
     abaPedidos.getRange(linha, pedidoDtAlteracaoCol + 1).setValue(hoje);
+    abaPedidos.getRange(linha, pedidoDtAgendadaCol + 1).setValue(agendadaTexto);
   } else {
     const pos = proximoIdTabela(abaPedidos, firstLinePedidos);
     pedidoId = pos.novoId;
     abaPedidos.getRange(pos.proximaLinha, 1, 1, numColumnsPedidos).setValues([[
-      pedidoId, dataTexto, 'aberto', observacao, nomeUsuarioLogado(), valorTotal, hoje, '', ''
+      pedidoId, dataTexto, 'aberto', observacao, nomeUsuarioLogado(), valorTotal, hoje, '', '', agendadaTexto
     ]]);
   }
 
@@ -352,13 +438,85 @@ function salvarPedido_(d) {
       abaItens.getRange(i + firstLinePedidoItens, pedidoItemDtExclusaoCol + 1).setValue(hoje);
     }
   });
-  const pos2 = proximoIdTabela(abaItens, firstLinePedidoItens);
-  abaItens.getRange(pos2.proximaLinha, 1, itens.length, numColumnsPedidoItens).setValues(itens.map(function (it, k) {
-    return [pos2.novoId + k, pedidoId, it.pecaId, it.fornecedor, it.quantidade, it.precoUnitario,
-      it.saldoNoMomento, it.estoqueMinimoNoMomento, it.observacao, ''];
-  }));
+  incluirItensPedido_(abaItens, pedidoId, itens);
 
   return { sucesso: true, mensagem: 'Pedido ' + (d.id ? 'atualizado' : 'criado') + ' com sucesso!', id: pedidoId };
+}
+
+function totalItensPedido_(itens) {
+  return Math.round(itens.reduce(function (s, it) { return s + (Number(it.precoUnitario) || 0) * (Number(it.quantidade) || 0); }, 0) * 100) / 100;
+}
+
+function incluirItensPedido_(abaItens, pedidoId, itens) {
+  if (!itens.length) return;
+  const pos = proximoIdTabela(abaItens, firstLinePedidoItens);
+  abaItens.getRange(pos.proximaLinha, 1, itens.length, numColumnsPedidoItens).setValues(itens.map(function (it, k) {
+    return [pos.novoId + k, pedidoId, it.pecaId, it.fornecedor, it.quantidade, it.precoUnitario,
+      it.saldoNoMomento, it.estoqueMinimoNoMomento, it.observacao, ''];
+  }));
+}
+
+/**
+ * Pedido novo com itens que vão para pedidos em aberto do mesmo fornecedor:
+ * item repetido soma a quantidade (o preço informado agora substitui o
+ * anterior) e os demais itens (restantes) viram um pedido novo. Sem
+ * restantes, a observação e a data agendada (se o pedido não tiver uma)
+ * passam para os pedidos que receberam os itens.
+ */
+function juntarItensPedidos_(d, paraJuntar, restantes, observacao, agendadaTexto) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const abaPedidos = ss.getSheetByName(pedidosTableName);
+  const abaItens = ss.getSheetByName(pedidoItensTableName);
+  const pedidos = ReadPedidos();
+  const todosItens = ReadPedidosItens();
+  const ids = [...new Set(paraJuntar.map(function (it) { return it.juntarAo; }))];
+  for (let k = 0; k < ids.length; k++) {
+    const l = pedidos.find(function (x) { return Number(x[pedidoIdCol]) === ids[k]; });
+    if (!l || !pedidoEmAberto_(l)) return { sucesso: false, mensagem: 'O pedido nº ' + ids[k] + ' não está mais em aberto. Salve de novo para escolher outro.' };
+  }
+
+  // o pedido novo primeiro: se ele falhar, nada foi juntado ainda
+  let idNovo = 0;
+  if (restantes.length) {
+    const r = salvarPedido_({ data: d.data, dataAgendada: d.dataAgendada, observacao: observacao, itens: restantes });
+    if (!r.sucesso) return r;
+    idNovo = r.id;
+  }
+
+  const partes = ids.map(function (id) {
+    const idx = pedidos.findIndex(function (x) { return Number(x[pedidoIdCol]) === id; });
+    const linha = idx + firstLinePedidos;
+    const daqui = paraJuntar.filter(function (it) { return it.juntarAo === id; });
+    const novos = [];
+    daqui.forEach(function (it) {
+      const i = todosItens.findIndex(function (l) {
+        return Number(l[pedidoItemPedidoIdCol]) === id && !String(l[pedidoItemDtExclusaoCol] || '').trim() &&
+          Number(l[pedidoItemPecaIdCol]) === it.pecaId && chaveFornecedorPedido_(l[pedidoItemFornecedorCol]) === chaveFornecedorPedido_(it.fornecedor);
+      });
+      if (i === -1) { novos.push(it); return; }
+      const l = todosItens[i];
+      l[pedidoItemQuantidadeCol] = Math.round(((valorPecaPedido_(l[pedidoItemQuantidadeCol]) || 0) + it.quantidade) * 10000) / 10000;
+      abaItens.getRange(i + firstLinePedidoItens, pedidoItemQuantidadeCol + 1).setValue(l[pedidoItemQuantidadeCol]);
+      if (it.precoUnitario !== '') {
+        l[pedidoItemPrecoUnitCol] = it.precoUnitario;
+        abaItens.getRange(i + firstLinePedidoItens, pedidoItemPrecoUnitCol + 1).setValue(it.precoUnitario);
+      }
+    });
+    incluirItensPedido_(abaItens, id, novos);
+    const atuais = itensAtivosPedido_(id, todosItens).map(function (l) {
+      return { quantidade: valorPecaPedido_(l[pedidoItemQuantidadeCol]), precoUnitario: valorPecaPedido_(l[pedidoItemPrecoUnitCol]) };
+    });
+    abaPedidos.getRange(linha, pedidoValorTotalCol + 1).setValue(totalItensPedido_(atuais.concat(novos)));
+    abaPedidos.getRange(linha, pedidoDtAlteracaoCol + 1).setValue(hojePedido_());
+    if (!idNovo) {
+      const obsAtual = String(pedidos[idx][pedidoObservacaoCol] || '').trim();
+      if (observacao && observacao !== obsAtual) abaPedidos.getRange(linha, pedidoObservacaoCol + 1).setValue(obsAtual ? obsAtual + '\n' + observacao : observacao);
+      if (agendadaTexto && !String(pedidos[idx][pedidoDtAgendadaCol] || '').trim()) abaPedidos.getRange(linha, pedidoDtAgendadaCol + 1).setValue(agendadaTexto);
+    }
+    return daqui.length + (daqui.length === 1 ? ' item incluído' : ' itens incluídos') + ' no pedido nº ' + id + '.';
+  });
+  if (idNovo) partes.push('Pedido nº ' + idNovo + ' criado com os demais itens.');
+  return { sucesso: true, mensagem: partes.join(' '), id: idNovo || ids[0], juntados: ids };
 }
 
 /** Check "Finalizado" da consulta: marcado = finalizado, desmarcado = volta a em aberto. */
@@ -443,7 +601,7 @@ function htmlPedido_(p) {
     '<body style="font-family:Arial,Helvetica,sans-serif;color:#1e293b;margin:24px;">' +
     '<h2 style="margin:0 0 12px;font-size:18px;">Pedido de compra #' + p.id + '</h2>' +
     '<table style="border-collapse:collapse;margin-bottom:12px;"><tr>' +
-      info('Data', p.data || '--') + info('Situação', STATUS_PEDIDO[p.status] || p.status) +
+      info('Data', p.data || '--') + (p.dataAgendada ? info('Agendado para', p.dataAgendada) : '') + info('Situação', STATUS_PEDIDO[p.status] || p.status) +
       info('Itens', String(p.itens.length)) + info('Valor total', moedaPedido_(total)) + info('Criado por', p.usuario || '--') +
     '</tr></table>' +
     (p.observacao ? '<p style="font-size:12px;margin:0 0 12px;white-space:pre-wrap;"><b>Observação:</b> ' + escHtmlPedido_(p.observacao) + '</p>' : '') +
@@ -459,7 +617,7 @@ function htmlPedido_(p) {
 
 function textoPedido_(p) {
   const total = p.itens.reduce(function (s, it) { return s + (Number(it.quantidade) || 0) * (Number(it.precoUnitario) || 0); }, 0);
-  return ['Pedido de compra #' + p.id, 'Data: ' + (p.data || '--') + ' | Situação: ' + (STATUS_PEDIDO[p.status] || p.status), '']
+  return ['Pedido de compra #' + p.id, 'Data: ' + (p.data || '--') + (p.dataAgendada ? ' | Agendado para: ' + p.dataAgendada : '') + ' | Situação: ' + (STATUS_PEDIDO[p.status] || p.status), '']
     .concat(p.itens.map(function (it) {
       return '- ' + it.nome + ' | Fornecedor: ' + (it.fornecedor || '--') + ' | Qtd: ' + qtdPedido_(it.quantidade) +
         ' | Preço: ' + (it.precoUnitario === '' ? '--' : moedaPedido_(it.precoUnitario));

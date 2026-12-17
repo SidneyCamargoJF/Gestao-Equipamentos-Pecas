@@ -388,6 +388,23 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 
 **tbl_estoque_parametros** (0-based): ID, ID da peça/material, estoque mínimo (vazio = sem mínimo), unidade, data de alteração.
 
+## tbl_pedidos — [PedidosModel.js](../apps/01-Model/PedidosModel.js) (0-based)
+
+| Col | Conteúdo |
+|---|---|
+| A | ID |
+| B | Data do pedido |
+| C | Situação: `aberto` ou `finalizado` |
+| D | Observação |
+| E | Usuário |
+| F | Valor total |
+| G | Data de cadastro |
+| H | Data de alteração |
+| I | Data de exclusão |
+| J | Data agendada (opcional; aparece na Agenda) |
+
+**tbl_pedidos_itens** (0-based): ID, ID do pedido, ID da peça/material, fornecedor, quantidade, preço unitário, saldo e estoque mínimo quando o pedido foi salvo, observação, data de exclusão.
+
 ## tbl_fornecedor — [FornecedorModel.js](../apps/01-Model/FornecedorModel.js) (1-based)
 
 | Col | Conteúdo |

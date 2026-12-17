@@ -9,7 +9,7 @@
 // ===== tbl_pedidos: cabeçalho do pedido =====
 let pedidosTableName = 'tbl_pedidos'
 let firstLinePedidos = 3
-let numColumnsPedidos = 9
+let numColumnsPedidos = 10
 
 let pedidoIdCol = 0
 let pedidoDataCol = 1            // dd/MM/yyyy
@@ -20,8 +20,9 @@ let pedidoValorTotalCol = 5
 let pedidoDtCadastroCol = 6
 let pedidoDtAlteracaoCol = 7
 let pedidoDtExclusaoCol = 8
+let pedidoDtAgendadaCol = 9      // dia marcado para fazer o pedido (opcional; aparece na Agenda)
 
-const CABECALHO_PEDIDOS = ['ID', 'DATA_PEDIDO', 'STATUS', 'OBSERVACAO', 'USUARIO', 'VALOR_TOTAL', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'DATA_EXCLUSAO']
+const CABECALHO_PEDIDOS = ['ID', 'DATA_PEDIDO', 'STATUS', 'OBSERVACAO', 'USUARIO', 'VALOR_TOTAL', 'DATA_CADASTRO', 'DATA_ALTERACAO', 'DATA_EXCLUSAO', 'DATA_AGENDADA']
 
 const STATUS_PEDIDO = { aberto: 'Em aberto', finalizado: 'Finalizado' }
 
@@ -43,6 +44,14 @@ let pedidoItemDtExclusaoCol = 9
 
 const CABECALHO_PEDIDOS_ITENS = ['ID', 'PEDIDO_ID', 'PECA_ID', 'FORNECEDOR', 'QUANTIDADE', 'PRECO_UNITARIO',
   'SALDO_NO_MOMENTO', 'ESTOQUE_MINIMO_NO_MOMENTO', 'OBSERVACAO', 'DATA_EXCLUSAO']
+
+// Aba criada antes da DATA_AGENDADA: completa o cabeçalho ao salvar
+function garantirColunasPedidos_(aba) {
+  if (!aba) return;
+  if (aba.getMaxColumns() < numColumnsPedidos) aba.insertColumnsAfter(aba.getMaxColumns(), numColumnsPedidos - aba.getMaxColumns());
+  const cab = aba.getRange(linhaCabecalhoAba_(aba, numColumnsPedidos), pedidoDtAgendadaCol + 1);
+  if (!String(cab.getValue() || '').trim()) cab.setValue(CABECALHO_PEDIDOS[pedidoDtAgendadaCol]);
+}
 
 function ReadPedidos() { return lerAbaDatas_(pedidosTableName, firstLinePedidos, numColumnsPedidos) }
 function ReadPedidosItens() { return lerAbaDatas_(pedidoItensTableName, firstLinePedidoItens, numColumnsPedidoItens) }

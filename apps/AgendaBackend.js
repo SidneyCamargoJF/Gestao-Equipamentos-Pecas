@@ -97,5 +97,8 @@ function eventosAgendaEntre_(inicio, fim) {
   // ===== Garantias em andamento: prazo de resposta do fornecedor =====
   eventosAgendaGarantias_(inicio, fim).forEach(ev => eventos.push(ev));
 
+  // ===== Pedidos de compra em aberto com data agendada =====
+  eventosAgendaPedidos_(inicio, fim).forEach(ev => eventos.push(ev));
+
   return eventos;
 }

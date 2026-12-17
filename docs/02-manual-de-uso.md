@@ -119,6 +119,17 @@ Excluir a nota tira as aquisições que ela gerou; reativar devolve.
 
 Lista como cada fornecedor identifica as peças/materiais do cadastro (código e descrição na nota). As relações são gravadas ao salvar as notas; dá também para incluir à mão (peça/material, fornecedor, CNPJ, código e descrição) e excluir. Se o mesmo fornecedor e código forem relacionados a outra peça, a relação é trocada.
 
+### Pedidos
+
+Menu **Compras → Pedidos**: a lista do que precisa ser comprado. O pedido não mexe no estoque; a entrada acontece ao lançar a nota fiscal.
+
+- **Consulta:** cada pedido ocupa uma linha, com a quantidade de itens. Clique em **▸ 3 itens** para mostrar os itens embaixo do pedido, e de novo para esconder. Em **Situação** dá para filtrar os em aberto, agendados e finalizados. **👁️** abre o pedido completo (e-mail, PDF e impressão).
+- **Finalizado:** marque quando o pedido não for mais usado; ele vai para o fim da lista.
+- **Agendar para (opcional):** o dia de fazer a compra. Até lá o pedido fica em aberto e pode receber mais itens; nesse dia ele aparece na **Agenda**. Se o dia passar com o pedido em aberto, a data fica em vermelho na consulta. Nenhum e-mail é enviado.
+- **Juntar pedidos:** ao salvar um pedido novo, se algum fornecedor dele já tiver pedido em aberto, o sistema pergunta se você quer **juntar** os itens desse fornecedor ao pedido existente ou fazer um pedido novo. **Voltar** não salva nada.
+  - Vão só os itens desse fornecedor; os demais ficam no pedido novo. Item repetido tem a quantidade somada, e o preço informado agora substitui o anterior.
+  - Se todos os itens forem juntados, a observação é acrescentada ao pedido existente e a data agendada só é usada se ele ainda não tiver uma.
+
 ## Estoque
 
 Menu **Estoque**, com **Saldo de estoque**, **Movimentações**, **Baixa rápida (celular)** e **Inventário rápido (celular)**. O saldo de cada peça/material do cadastro é a soma das movimentações.
@@ -330,6 +341,7 @@ Calendário com os eventos abaixo.
 | Contrato | data final de contratos ativos e não encerrados |
 | Peça | data final da garantia |
 | Garantia | prazo de resposta do fornecedor, nas garantias em andamento |
+| Pedido | data agendada dos pedidos de compra em aberto |
 
 ## Dashboard
 

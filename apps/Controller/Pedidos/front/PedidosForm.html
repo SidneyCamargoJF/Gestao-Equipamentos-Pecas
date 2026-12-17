@@ -24,6 +24,7 @@
             <select class="field__select" id="pedFiltroStatus">
               <option value="">Todos</option>
               <option value="aberto">Em aberto</option>
+              <option value="agendado">Agendados</option>
               <option value="finalizado">Finalizados</option>
             </select>
           </div>
@@ -49,7 +50,8 @@
             <thead>
               <tr>
                 <th class="pedido-col-finalizado">Finalizado</th>
-                <th class="pedido-col-data">Data</th>
+                <th class="pedido-col-data">Pedido</th>
+                <th class="pedido-col-agendada">Agendado para</th>
                 <th class="pedido-col-itens">Itens</th>
                 <th class="pedido-col-fornecedor">Fornecedor(es)</th>
                 <th class="pedido-col-valor">Valor total</th>
@@ -88,6 +90,10 @@
           <div class="field">
             <label class="field__label" for="pedidoData">Data do pedido</label>
             <input class="field__input" type="date" id="pedidoData">
+          </div>
+          <div class="field">
+            <label class="field__label" for="pedidoDataAgendada">Agendar para (opcional)</label>
+            <input class="field__input" type="date" id="pedidoDataAgendada" title="Dia de fazer a compra: até lá o pedido fica em aberto e pode receber mais itens; nesse dia ele aparece na Agenda">
           </div>
         </div>
         <div class="form-grid-3">
