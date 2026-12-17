@@ -946,6 +946,10 @@
           <video id="leitorVideo" playsinline muted autoplay></video>
           <div class="leitor-mira" aria-hidden="true"></div>
         </div>
+        <div class="leitor-opcoes">
+          <button type="button" class="btn-secondary" id="leitorTrocar" onclick="trocarCameraLeitor()" hidden>🔄 Trocar câmera</button>
+          <button type="button" class="btn-secondary" id="leitorLuz" onclick="alternarLuzLeitor()" aria-pressed="false" hidden>🔦 Luz</button>
+        </div>
         <p class="leitor-status" id="leitorStatus" role="status"></p>
         <label class="btn-primary leitor-foto">
           📸 Tirar foto do código

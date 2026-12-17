@@ -8,12 +8,21 @@
   //   ~0,3 s. Se o navegador não liberar a câmera, o modal oferece
   //   "Tirar foto do código" (abre a câmera do celular e lê a foto).
   // - Decodificador: o do próprio navegador (BarcodeDetector, Chrome no
-  //   Android) ou, sem ele (iPhone), a biblioteca ZXing, carregada do
-  //   servidor só na primeira leitura (bibliotecaLeitorCodigo).
+  //   Android) e a biblioteca ZXing, carregada do servidor quando precisa
+  //   (bibliotecaLeitorCodigo): sem o do navegador (iPhone), se ele falhar
+  //   ou se não ler nada em LEITOR_ESPERA_ZXING_MS. Os códigos de produto
+  //   (EAN/UPC) são lidos também pelo leitor próprio (LeitorEanJS), que
+  //   aceita imagem menos nítida e não depende da biblioteca.
+  // - "Trocar câmera" (aparelho com mais de uma; a escolha fica guardada: a
+  //   lente que o navegador abre pode não focar de perto) e "Luz".
   // =====================================================
 
   const LEITOR_FORMATOS = ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'upc_a', 'upc_e', 'itf', 'codabar', 'data_matrix'];
-  const LEITOR_INTERVALO_MS = 300;
+  const LEITOR_INTERVALO_MS = 200;
+  const LEITOR_TEMPO_QUADRO_MS = 350;      // quanto a ZXing pode gastar por quadro
+  const LEITOR_ESPERA_ZXING_MS = 2000;     // navegador sem ler: a ZXing entra junto
+  const LEITOR_ESPERA_DICA_MS = 7000;
+  const LEITOR_CHAVE_CAMERA = 'leitor:camera';
   let leitorResolver = null;
   let leitorStream = null;
   let leitorTimer = null;
@@ -22,6 +31,12 @@
   let leitorZX = null;            // ZXing.MultiFormatReader
   let leitorZXingPromessa = null;
   let leitorCanvas = null;
+  let leitorCameras = [];
+  let leitorInicio = 0;           // quando começou a ler (dica e entrada da ZXing)
+  let leitorTentativa = 0;        // próxima tentativa da ZXing no vídeo
+  let leitorTentativaEan = 0;     // próximo ângulo do leitor de EAN
+  let leitorRepetido = '';        // última leitura, para conferir
+  let leitorFalhasDetector = 0;
 
   function leitorStatus(texto, tipo) {
     const el = document.getElementById('leitorStatus');
@@ -47,8 +62,7 @@
   function cancelarLeitorCodigo() { terminarLeitor(null); }
 
   function terminarLeitor(valor) {
-    clearInterval(leitorTimer); leitorTimer = null;
-    if (leitorStream) { leitorStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* ignora */ } }); leitorStream = null; }
+    pararCameraLeitor();
     const video = document.getElementById('leitorVideo');
     if (video) { try { video.pause(); } catch (e) { /* ignora */ } video.srcObject = null; }
     fecharModal('modalLeitorCodigo');
@@ -57,31 +71,100 @@
     if (r) r(valor === undefined ? null : valor);
   }
 
+  // câmera pedida: a guardada em "Trocar câmera" ou a traseira
+  async function abrirStreamLeitor(deviceId) {
+    const tamanho = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    if (deviceId) {
+      try { return await navigator.mediaDevices.getUserMedia({ video: Object.assign({ deviceId: { exact: deviceId } }, tamanho), audio: false }); }
+      catch (e) { if (e && e.name === 'NotAllowedError') throw e; /* câmera não existe mais: usa a traseira */ }
+    }
+    return navigator.mediaDevices.getUserMedia({ video: Object.assign({ facingMode: { ideal: 'environment' } }, tamanho), audio: false });
+  }
+
+  function cameraGuardadaLeitor() {
+    try { return localStorage.getItem(LEITOR_CHAVE_CAMERA) || ''; } catch (e) { return ''; }
+  }
+
+  function pararCameraLeitor() {
+    clearInterval(leitorTimer); leitorTimer = null;
+    if (leitorStream) { leitorStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* ignora */ } }); leitorStream = null; }
+  }
+
   async function iniciarCameraLeitor() {
     const video = document.getElementById('leitorVideo');
     const box = document.getElementById('leitorVideoBox');
+    const vez = leitorResolver;   // cancelou ou abriu de novo: esta abertura não vale mais
     const semCamera = (msg) => {
       if (box) box.hidden = true;
       leitorStatus(msg || 'Não foi possível abrir a câmera aqui. Toque em "Tirar foto do código".', 'aviso');
     };
+    botoesCameraLeitor(null);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !video) { semCamera(); return; }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-      if (!leitorResolver) { stream.getTracks().forEach(t => t.stop()); return; }   // cancelou enquanto abria
+      const stream = await abrirStreamLeitor(cameraGuardadaLeitor());
+      if (!vez || leitorResolver !== vez) { stream.getTracks().forEach(t => t.stop()); return; }
       leitorStream = stream;
       video.setAttribute('playsinline', ''); video.muted = true;
       video.srcObject = stream;
       await video.play();
-      await prepararDecodificadorLeitor();
-      if (!leitorResolver) return;
-      leitorStatus('Aponte a câmera para o QR Code ou o código de barras.');
-      leitorTimer = setInterval(lerQuadroLeitor, LEITOR_INTERVALO_MS);
     } catch (e) {
       console.warn('Leitor: câmera indisponível', e);
-      if (leitorStream) { leitorStream.getTracks().forEach(t => t.stop()); leitorStream = null; }
+      if (leitorResolver !== vez) return;
+      pararCameraLeitor();
       const negou = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-      semCamera(negou ? 'A câmera não foi liberada. Toque em "Tirar foto do código" (ou libere a câmera para este site).' : undefined);
+      semCamera(negou ? 'A câmera não foi liberada. Toque em "Tirar foto do código" (ou libere a câmera para este site).'
+        : e && e.name === 'NotReadableError' ? 'A câmera está em uso por outro aplicativo. Feche-o e tente de novo, ou toque em "Tirar foto do código".' : undefined);
+      return;
     }
+    const trilha = leitorStream.getVideoTracks()[0];
+    botoesCameraLeitor(trilha);
+    // foco contínuo, onde o aparelho deixa escolher
+    try {
+      const cap = trilha.getCapabilities ? trilha.getCapabilities() : {};
+      if ((cap.focusMode || []).indexOf('continuous') !== -1) await trilha.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+    } catch (e) { /* segue com o foco do aparelho */ }
+    // sem esperar: o leitor de EAN já trabalha enquanto a ZXing carrega
+    prepararDecodificadorLeitor().catch(e => console.error('Leitor: biblioteca não carregou', e));
+    if (leitorResolver !== vez || !leitorStream) return;
+    leitorStatus('Encaixe o código na moldura, sem inclinar, e aproxime devagar até ficar nítido.');
+    leitorInicio = Date.now(); leitorTentativa = 0; leitorRepetido = '';
+    clearInterval(leitorTimer);
+    leitorTimer = setInterval(lerQuadroLeitor, LEITOR_INTERVALO_MS);
+  }
+
+  // "Trocar câmera" e "Luz": só aparecem quando o aparelho tem
+  async function botoesCameraLeitor(trilha) {
+    const trocar = document.getElementById('leitorTrocar');
+    const luz = document.getElementById('leitorLuz');
+    if (trocar) trocar.hidden = true;
+    if (luz) { luz.hidden = true; luz.setAttribute('aria-pressed', 'false'); }
+    if (!trilha) return;
+    try { if (luz && trilha.getCapabilities) luz.hidden = !trilha.getCapabilities().torch; } catch (e) { /* sem luz */ }
+    try {
+      leitorCameras = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId);
+      if (trocar && leitorStream) trocar.hidden = leitorCameras.length < 2;
+    } catch (e) { leitorCameras = []; }
+  }
+
+  function trocarCameraLeitor() {
+    if (!leitorStream || leitorCameras.length < 2) return;
+    const atual = (leitorStream.getVideoTracks()[0].getSettings() || {}).deviceId;
+    const i = leitorCameras.findIndex(c => c.deviceId === atual);
+    const proxima = leitorCameras[(i + 1) % leitorCameras.length].deviceId;
+    try { localStorage.setItem(LEITOR_CHAVE_CAMERA, proxima); } catch (e) { /* sem localStorage */ }
+    pararCameraLeitor();   // muitos celulares só abrem uma câmera por vez
+    leitorStatus('Trocando a câmera...');
+    iniciarCameraLeitor();
+  }
+
+  async function alternarLuzLeitor() {
+    const luz = document.getElementById('leitorLuz');
+    if (!leitorStream || !luz) return;
+    const ligar = luz.getAttribute('aria-pressed') !== 'true';
+    try {
+      await leitorStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: ligar }] });
+      luz.setAttribute('aria-pressed', String(ligar));
+    } catch (e) { luz.hidden = true; }
   }
 
   async function lerQuadroLeitor() {
@@ -89,11 +172,21 @@
     // fechado por fora (ex.: logout): para a câmera
     if (!modal || !modal.classList.contains('aberto')) { terminarLeitor(null); return; }
     const video = document.getElementById('leitorVideo');
-    if (leitorOcupado || !video || video.readyState < 2) return;
+    if (leitorOcupado || !video || video.readyState < 2 || !video.videoWidth) return;
     leitorOcupado = true;
+    const vez = leitorResolver;
     try {
-      const texto = await decodificarImagemLeitor(video, video.videoWidth, video.videoHeight);
-      if (texto && leitorResolver) {
+      const tempo = Date.now() - leitorInicio;
+      if (leitorDetector && !leitorZX && (tempo > LEITOR_ESPERA_ZXING_MS || leitorFalhasDetector > 2)) {
+        prepararZXingLeitor().catch(e => console.warn('Leitor: biblioteca não carregou', e));
+      }
+      if (tempo > LEITOR_ESPERA_DICA_MS) {
+        const trocar = document.getElementById('leitorTrocar');
+        leitorStatus('Ainda não consegui ler. Afaste um pouco se estiver embaçado' +
+          (trocar && !trocar.hidden ? ', toque em "Trocar câmera"' : '') + ' ou use "Tirar foto do código".', 'aviso');
+      }
+      const texto = await lerComDetectorLeitor(video) || lerEanVideoLeitor(video) || lerVideoZXingLeitor(video);
+      if (texto && vez && leitorResolver === vez) {
         if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) { /* ignora */ } }
         terminarLeitor(texto);
       }
@@ -112,8 +205,12 @@
       const img = new Image();
       img.src = url;
       await (img.decode ? img.decode() : new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; }));
-      await prepararDecodificadorLeitor();
-      const texto = await decodificarImagemLeitor(img, img.naturalWidth, img.naturalHeight);
+      await prepararDecodificadorLeitor().catch(e => console.error('Leitor: biblioteca não carregou', e));
+      let texto = await lerComDetectorLeitor(img) || lerEanFotoLeitor(img, img.naturalWidth, img.naturalHeight);
+      if (!texto) {
+        if (!leitorZX) await prepararZXingLeitor();
+        texto = lerFotoZXingLeitor(img, img.naturalWidth, img.naturalHeight);
+      }
       if (texto) { terminarLeitor(texto); return; }
       leitorStatus('Não encontrei código na foto. Tente de novo: mais perto, com luz e o código reto.', 'aviso');
     } catch (e) {
@@ -132,17 +229,25 @@
       try {
         const suportados = await window.BarcodeDetector.getSupportedFormats();
         const formatos = LEITOR_FORMATOS.filter(f => suportados.indexOf(f) !== -1);
-        if (formatos.length) { leitorDetector = new window.BarcodeDetector({ formats: formatos }); return; }
+        // só QR Code não serve: os códigos de barras ficam com a ZXing
+        if (formatos.indexOf('ean_13') !== -1) { leitorDetector = new window.BarcodeDetector({ formats: formatos }); return; }
       } catch (e) { /* usa a ZXing */ }
     }
+    await prepararZXingLeitor();
+  }
+
+  async function prepararZXingLeitor() {
+    if (leitorZX) return;
     await carregarZXingLeitor();
+    if (leitorZX) return;
     const Z = window.ZXing;
     const dicas = new Map();
     dicas.set(Z.DecodeHintType.TRY_HARDER, true);
     dicas.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128,
       Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.CODE_93, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.ITF, Z.BarcodeFormat.CODABAR, Z.BarcodeFormat.DATA_MATRIX]);
-    leitorZX = new Z.MultiFormatReader();
-    leitorZX.setHints(dicas);
+    const leitor = new Z.MultiFormatReader();
+    leitor.setHints(dicas);
+    leitorZX = leitor;
   }
 
   // A biblioteca vem do servidor (cópia no projeto) só na primeira vez
@@ -150,7 +255,6 @@
     if (window.ZXing) return Promise.resolve();
     if (!leitorZXingPromessa) {
       leitorZXingPromessa = (async () => {
-        leitorStatus('Preparando o leitor...');
         const html = await runServerFunction('bibliotecaLeitorCodigo');
         const m = String(html || '').match(/<script>([\s\S]*)<\/script>/);
         if (!m) throw new Error('Biblioteca do leitor não encontrada.');
@@ -163,32 +267,109 @@
     return leitorZXingPromessa;
   }
 
-  // fonte: <video> ou <img>. Devolve o texto lido ou null.
-  async function decodificarImagemLeitor(fonte, largura, altura) {
-    if (!largura || !altura) return null;
-    if (leitorDetector) {
-      try {
-        const r = await leitorDetector.detect(fonte);
-        return r && r.length ? String(r[0].rawValue || '') || null : null;
-      } catch (e) { return null; }
+  // Decodificador do navegador. Se ele falhar várias vezes (em alguns
+  // celulares existe, mas não funciona), sai de uso e fica a ZXing.
+  async function lerComDetectorLeitor(fonte) {
+    if (!leitorDetector) return null;
+    try {
+      const r = await leitorDetector.detect(fonte);
+      leitorFalhasDetector = 0;
+      return r && r.length ? String(r[0].rawValue || '') || null : null;
+    } catch (e) {
+      if (++leitorFalhasDetector > 2 && leitorZX) leitorDetector = null;
+      return null;
     }
+  }
+
+  // Pedaço { x, y, w, h } da imagem desenhado com a largura pedida
+  function desenharPedacoLeitor(fonte, p, largura) {
+    if (!leitorCanvas) leitorCanvas = document.createElement('canvas');
+    leitorCanvas.width = Math.round(largura);
+    leitorCanvas.height = Math.max(1, Math.round(largura * p.h / p.w));
+    const ctx = leitorCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(fonte, p.x, p.y, p.w, p.h, 0, 0, leitorCanvas.width, leitorCanvas.height);
+    return ctx;
+  }
+
+  function lerEanPedacoLeitor(fonte, p, largura, angulos) {
+    const ctx = desenharPedacoLeitor(fonte, p, largura);
+    return lerEanImagem(ctx.getImageData(0, 0, leitorCanvas.width, leitorCanvas.height), angulos);
+  }
+
+  // deitado em todo quadro; em pé e inclinado, um de cada vez
+  function lerEanVideoLeitor(video) {
+    const tela = regioesVideoLeitor(video.videoWidth, video.videoHeight).tela;
+    const outros = [90, 25, -25];
+    return lerEanPedacoLeitor(video, tela, Math.min(tela.w, 1100), [0, outros[leitorTentativaEan++ % outros.length]]);
+  }
+
+  function lerEanFotoLeitor(img, largura, altura) {
+    if (!largura || !altura) return null;
+    const inteira = { x: 0, y: 0, w: largura, h: altura };
+    const centro = { x: largura * 0.2, y: altura * 0.2, w: largura * 0.6, h: altura * 0.6 };
+    for (const t of [[inteira, 1000], [centro, 1200], [inteira, 2000]]) {
+      const texto = lerEanPedacoLeitor(img, t[0], Math.min(t[0].w, t[1]));
+      if (texto) return texto;
+    }
+    return null;
+  }
+
+  // Uma leitura da ZXing num pedaço da imagem ({ x, y, w, h }), desenhado com
+  // a largura pedida. binarizador: 'HybridBinarizer' (luz desigual) ou
+  // 'GlobalHistogramBinarizer' (código de barras pequeno ou sem foco).
+  function lerPedacoZXingLeitor(fonte, p, largura, binarizador) {
+    const Z = window.ZXing;
+    desenharPedacoLeitor(fonte, p, largura);
+    try {
+      const r = leitorZX.decodeWithState(new Z.BinaryBitmap(new Z[binarizador](new Z.HTMLCanvasElementLuminanceSource(leitorCanvas))));
+      return { texto: r.getText(), formato: r.getBarcodeFormat() };
+    } catch (e) {
+      return null;   // não achou
+    } finally {
+      try { leitorZX.reset(); } catch (e) { /* ignora */ }
+    }
+  }
+
+  // Parte do vídeo que aparece na tela (a caixa é 4:3 e corta o resto) e a
+  // faixa da moldura, com folga
+  function regioesVideoLeitor(L, A) {
+    const w = Math.min(L, A * 4 / 3), h = w * 3 / 4;
+    const tela = { x: (L - w) / 2, y: (A - h) / 2, w: w, h: h };
+    return { tela: tela, mira: { x: tela.x + w * 0.04, y: tela.y + h * 0.2, w: w * 0.92, h: h * 0.6 } };
+  }
+
+  // Vídeo: alterna as tentativas, sem passar do tempo de cada quadro. Os
+  // formatos sem dígito de conferência só valem lidos duas vezes iguais.
+  function lerVideoZXingLeitor(video) {
     if (!leitorZX) return null;
-    // foto grande: reduz (mais rápido); se não achar, tenta no tamanho maior
-    for (const max of [1280, 2000]) {
-      const escala = Math.min(1, max / Math.max(largura, altura));
-      if (!leitorCanvas) leitorCanvas = document.createElement('canvas');
-      leitorCanvas.width = Math.round(largura * escala);
-      leitorCanvas.height = Math.round(altura * escala);
-      const ctx = leitorCanvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(fonte, 0, 0, leitorCanvas.width, leitorCanvas.height);
-      try {
-        const Z = window.ZXing;
-        const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(leitorCanvas)));
-        return leitorZX.decodeWithState(bitmap).getText();
-      } catch (e) {
-        if (escala === 1) break;   // já estava no tamanho real
-      } finally {
-        try { leitorZX.reset(); } catch (e) { /* ignora */ }
+    const r = regioesVideoLeitor(video.videoWidth, video.videoHeight);
+    const tentativas = [
+      [r.mira, 1100, 'HybridBinarizer'], [r.mira, 1100, 'GlobalHistogramBinarizer'],
+      [r.tela, 1000, 'HybridBinarizer'], [r.mira, 1600, 'GlobalHistogramBinarizer']
+    ];
+    const F = window.ZXing.BarcodeFormat;
+    const confiaveis = [F.QR_CODE, F.DATA_MATRIX, F.EAN_13, F.CODE_128, F.CODE_93];
+    const fim = Date.now() + LEITOR_TEMPO_QUADRO_MS;
+    for (let i = 0; i < tentativas.length && Date.now() < fim; i++) {
+      const t = tentativas[leitorTentativa++ % tentativas.length];
+      const achou = lerPedacoZXingLeitor(video, t[0], t[1], t[2]);
+      if (!achou || !achou.texto) continue;
+      if (confiaveis.indexOf(achou.formato) !== -1 || leitorRepetido === achou.texto) return achou.texto;
+      leitorRepetido = achou.texto;
+    }
+    return null;
+  }
+
+  // Foto: insiste mais (inteira e só o centro, em vários tamanhos)
+  function lerFotoZXingLeitor(img, largura, altura) {
+    if (!leitorZX || !largura || !altura) return null;
+    const inteira = { x: 0, y: 0, w: largura, h: altura };
+    const centro = { x: largura * 0.15, y: altura * 0.2, w: largura * 0.7, h: altura * 0.6 };
+    const limite = (p, max) => Math.min(1, max / Math.max(p.w, p.h)) * p.w;
+    for (const t of [[inteira, 1280], [centro, 1280], [inteira, 2000], [centro, 2000]]) {
+      for (const b of ['HybridBinarizer', 'GlobalHistogramBinarizer']) {
+        const achou = lerPedacoZXingLeitor(img, t[0], limite(t[0], t[1]), b);
+        if (achou && achou.texto) return achou.texto;
       }
     }
     return null;

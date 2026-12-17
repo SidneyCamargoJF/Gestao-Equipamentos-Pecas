@@ -17,6 +17,11 @@
   box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.35);
 }
 
+.leitor-opcoes { display: flex; gap: 0.5rem; justify-content: center; }
+.leitor-opcoes button { width: auto; padding: 0.5rem 0.875rem; font-size: 0.875rem; }
+.leitor-opcoes button[hidden] { display: none; }
+.leitor-opcoes button[aria-pressed="true"] { background: #fef3c7; border-color: #d97706; }
+
 .leitor-status { margin: 0; font-size: 0.875rem; color: var(--color-slate-600, #475569); text-align: center; }
 .leitor-status--aviso { color: #b45309; font-weight: 600; }
 

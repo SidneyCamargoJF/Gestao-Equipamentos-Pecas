@@ -120,10 +120,13 @@
   // nº do item ("12", "#12" ou um QR com "peca=12" / "item:12"). Só devolve
   // se achar um único item; senão, null.
   function itemPorCodigoEstoqueRapido(codigo) {
+    // código só de números: ignora zeros à esquerda (UPC com 12 ou 13 números;
+    // a planilha também tira o zero do começo)
+    const chave = v => { const t = String(v || '').trim().toLowerCase(); return /^\d{7,}$/.test(t) ? t.replace(/^0+/, '') : t; };
     const c = String(codigo || '').trim().toLowerCase();
     if (!c) return null;
     const unico = lista => (lista.length === 1 ? lista[0] : null);
-    const porCodigo = erItens.filter(it => String(it.codigoBarras || '').trim().toLowerCase() === c);
+    const porCodigo = erItens.filter(it => it.codigoBarras && chave(it.codigoBarras) === chave(c));
     if (porCodigo.length) return unico(porCodigo);
     const porSerie = erItens.filter(it => String(it.numeroSerie || '').trim().toLowerCase() === c);
     if (porSerie.length) return unico(porSerie);
