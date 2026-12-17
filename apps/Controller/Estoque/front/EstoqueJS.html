@@ -31,8 +31,71 @@
   // ===================================================
   // SALDO
   // ===================================================
+  // Quantidades anotadas na coluna "Qtd. a pedir": { pecaId: quantidade }.
+  // Ficam guardadas no navegador até o pedido ser salvo ou a pessoa limpar.
+  const ESTOQUE_CHAVE_PEDIR = 'estoque:qtdPedir';
+  let estoqueAnotados = estLerAnotacoes();
+
+  function estLerAnotacoes() {
+    const limpo = {};
+    try {
+      const salvo = JSON.parse(localStorage.getItem(ESTOQUE_CHAVE_PEDIR) || '{}') || {};
+      Object.keys(salvo).forEach(id => { if (Number(id) > 0 && Number(salvo[id]) > 0) limpo[id] = Number(salvo[id]); });
+    } catch (e) { /* navegador sem localStorage */ }
+    return limpo;
+  }
+
+  function estGravarAnotacoes() {
+    try { localStorage.setItem(ESTOQUE_CHAVE_PEDIR, JSON.stringify(estoqueAnotados)); } catch (e) { /* ignora */ }
+    estMostrarAnotados();
+  }
+
+  function estMostrarAnotados() {
+    const n = Object.keys(estoqueAnotados).length;
+    const faixa = document.getElementById('estAnotados');
+    if (faixa) faixa.hidden = !n;
+    const texto = document.getElementById('estAnotadosTexto');
+    if (texto) texto.textContent = n === 1 ? '1 item anotado para pedir' : n + ' itens anotados para pedir';
+    const botao = document.getElementById('estBtnGerarPedido');
+    if (botao) botao.textContent = '📝 Gerar lista de pedidos' + (n ? ' (' + n + ')' : '');
+  }
+
+  function anotarQtdPedir(id, input) {
+    const q = Math.round(Number(input.value) * 10000) / 10000;
+    if (q > 0) estoqueAnotados[id] = q; else delete estoqueAnotados[id];
+    input.classList.toggle('est-pedir--anotado', q > 0);
+    estGravarAnotacoes();
+  }
+
+  // Ao sair do campo: o que não vale como quantidade (zero, negativo) sai da tela
+  function estConferirQtdPedir(id, input) {
+    input.value = estoqueAnotados[id] || '';
+  }
+
+  // Enter: vai para a quantidade do próximo item da página
+  function estProximaQtdPedir(ev) {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    const campos = Array.from(document.querySelectorAll('#estoqueTableBody tr:not(.pag-oculta) .est-pedir'));
+    const prox = campos[campos.indexOf(ev.target) + 1];
+    if (prox) { prox.focus(); prox.select(); } else ev.target.blur();
+  }
+
+  // ids dos itens; sem ids, apaga todas
+  function estApagarAnotacoes(ids) {
+    if (ids) ids.forEach(id => { delete estoqueAnotados[id]; });
+    else estoqueAnotados = {};
+    estGravarAnotacoes();
+    if (estoqueItens.length) renderTabelaEstoque();
+  }
+
+  async function limparAnotacoesPedidoUI() {
+    if (await confirmarModal('Apagar todas as quantidades anotadas para pedir?', { titulo: 'Limpar quantidades', confirmar: 'Limpar' })) estApagarAnotacoes();
+  }
+
   // situacao (do menu/dashboard): 'abaixo' | 'zerado' | ...
   async function renderEstoque(situacao) {
+    estMostrarAnotados();
     if (situacao !== undefined) {
       const sel = document.getElementById('estFiltroSituacao');
       if (sel) sel.value = typeof situacao === 'string' ? situacao : '';
@@ -44,7 +107,7 @@
   async function consultarEstoque() {
     registrarConsulta(consultarEstoque);
     const tbody = document.getElementById('estoqueTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
     const v = id => (document.getElementById(id) || {}).value || '';
     try {
       const r = await runServerFunction('listarEstoque', { texto: v('estFiltroTexto').trim(), tipo: v('estFiltroTipo'), situacao: v('estFiltroSituacao') });
@@ -56,7 +119,7 @@
       renderTabelaEstoque();
     } catch (e) {
       console.error('Erro ao consultar o estoque:', e);
-      if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Erro ao buscar o estoque.</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Erro ao buscar o estoque.</td></tr>';
     }
   }
 
@@ -75,7 +138,7 @@
     const tbody = document.getElementById('estoqueTableBody');
     if (!tbody) return;
     if (!estoqueItens.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Nenhum item encontrado.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Nenhum item encontrado.</td></tr>';
       return;
     }
     tbody.innerHTML = estoqueItens.map(it => {
@@ -90,6 +153,7 @@
         <td>${estEsc([it.marca, it.modelo].filter(Boolean).join(' / '))}</td>
         <td class="est-num"><strong>${estQtd(it.saldo)}</strong> <small>${estEsc(it.unidade)}</small></td>
         <td class="est-num">${it.minimo === '' ? '—' : estQtd(it.minimo)}</td>
+        <td><input type="number" min="0" step="any" inputmode="decimal" data-ignorar-alteracao class="est-pedir${estoqueAnotados[it.id] ? ' est-pedir--anotado' : ''}" value="${estoqueAnotados[it.id] || ''}" aria-label="Quantidade a pedir de ${estEsc(it.nome)}" oninput="anotarQtdPedir(${Number(it.id)}, this)" onchange="estConferirQtdPedir(${Number(it.id)}, this)" onkeydown="estProximaQtdPedir(event)"></td>
         <td>${badge}</td>
         <td>${estEsc(it.ultimaMovimentacao)}</td>
         <td class="acao-cell est-acoes">
@@ -318,12 +382,16 @@
   // ===================================================
   // "GERAR LISTA DE PEDIDOS" -- confirma com a pessoa quais itens (e a
   // quantidade atual deles) vão entrar no pedido antes de redirecionar.
+  // Com quantidades anotadas na lista, entram só os itens anotados; sem
+  // nenhuma, a sugestão com os que estão abaixo do mínimo.
   // ===================================================
   async function abrirConfirmacaoGerarPedidoUI() {
+    const anotados = Object.assign({}, estoqueAnotados);
+    const temAnotados = Object.keys(anotados).length > 0;
     exibirModal('processando');
     let r;
     try {
-      r = await runServerFunction('gerarSugestaoPedido');
+      r = await runServerFunction('gerarSugestaoPedido', temAnotados ? anotados : null);
     } catch (e) {
       r = { sucesso: false, mensagem: 'Erro ao conectar com o servidor: ' + ((e && e.message) || e) };
     } finally {
@@ -333,14 +401,18 @@
       alert((r && r.mensagem) || 'Erro ao buscar os itens para o pedido.');
       return;
     }
-    const itens = r.itens || [];
+    const itens = (r.itens || []).map(it => Object.assign(it, { anotado: temAnotados }));
     if (!itens.length) {
-      alert('Nenhum item está abaixo do mínimo no momento.');
+      alert(temAnotados ? 'Os itens anotados não estão mais no cadastro. Limpe as quantidades e anote de novo.'
+        : 'Nenhum item está abaixo do mínimo no momento. Para pedir outros itens, anote a quantidade na coluna "Qtd. a pedir".');
       return;
     }
-    const texto = 'Estes itens vão entrar no pedido, com a quantidade sugerida pra voltar ao mínimo:\n\n' +
+    const fora = temAnotados ? Object.keys(anotados).length - itens.length : 0;
+    const texto = (temAnotados ? 'Estes itens vão entrar no pedido, com a quantidade que você anotou:\n\n'
+      : 'Estes itens vão entrar no pedido, com a quantidade sugerida pra voltar ao mínimo:\n\n') +
       itens.map(it => '• ' + it.nome + (it.marca ? ' (' + [it.marca, it.modelo].filter(Boolean).join(' ') + ')' : '') +
-        ' — atual: ' + estQtd(it.saldoAtual) + ' ' + (it.unidade || 'UN') + ', sugestão: ' + estQtd(it.quantidade) + ' ' + (it.unidade || 'UN')).join('\n') +
+        ' — atual: ' + estQtd(it.saldoAtual) + ' ' + (it.unidade || 'UN') + (temAnotados ? ', pedir: ' : ', sugestão: ') + estQtd(it.quantidade) + ' ' + (it.unidade || 'UN')).join('\n') +
+      (fora > 0 ? '\n\nFora da lista: ' + fora + ' item(ns) anotado(s) que não estão mais no cadastro.' : '') +
       '\n\nPode ajustar quantidade, preço e incluir outros itens direto no cadastro do pedido.';
     const ok = await confirmarModal(texto, { titulo: '📝 Gerar lista de pedidos', confirmar: 'Seguir', cancelar: 'Cancelar' });
     if (!ok) return;

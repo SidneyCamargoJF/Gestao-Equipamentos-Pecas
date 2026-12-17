@@ -9,7 +9,7 @@
             <button type="button" class="btn-secondary" onclick="limparFiltrosEstoque()">Limpar</button>
             <button type="button" class="btn-success" onclick="abrirMovimentoEstoqueUI('saida')">+ Movimentação</button>
             <button type="button" class="btn-primary" onclick="consultarEstoque()">Consultar</button>
-            <button type="button" class="btn-primary" onclick="abrirConfirmacaoGerarPedidoUI()">📝 Gerar lista de pedidos</button>
+            <button type="button" class="btn-primary" id="estBtnGerarPedido" onclick="abrirConfirmacaoGerarPedidoUI()" title="Usa as quantidades anotadas em Qtd. a pedir; sem nenhuma, sugere os itens abaixo do mínimo">📝 Gerar lista de pedidos</button>
           </div>
         </div>
       </div>
@@ -61,10 +61,15 @@
           <button type="submit" style="display:none;"></button>
         </form>
 
+        <div class="est-anotados" id="estAnotados" hidden>
+          <span id="estAnotadosTexto"></span>
+          <button type="button" class="btn-secondary" onclick="limparAnotacoesPedidoUI()">Limpar quantidades</button>
+        </div>
+
         <div class="table-wrapper">
           <table class="data-table">
             <thead>
-              <tr><th>Item</th><th>Tipo</th><th>Categoria</th><th>Marca / modelo</th><th>Saldo</th><th>Mínimo</th><th>Situação</th><th>Última movimentação</th><th>Ações</th></tr>
+              <tr><th>Item</th><th>Tipo</th><th>Categoria</th><th>Marca / modelo</th><th>Saldo</th><th>Mínimo</th><th title="Anote quanto pedir e depois clique em Gerar lista de pedidos">Qtd. a pedir</th><th>Situação</th><th>Última movimentação</th><th>Ações</th></tr>
             </thead>
             <tbody id="estoqueTableBody"></tbody>
           </table>

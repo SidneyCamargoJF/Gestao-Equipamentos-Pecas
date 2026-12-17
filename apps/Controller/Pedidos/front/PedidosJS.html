@@ -295,6 +295,9 @@ let pedidoItemEditandoIdx = -1;    // >= 0: os campos estão editando essa linha
 // itens já mostrados pra pessoa antes do redirecionamento -- assim o pedido
 // vem com exatamente o que foi prometido no modal, sem buscar de novo.
 let pedidoSugestaoPendente = null;
+// true: o pedido em edição veio das quantidades anotadas no Saldo de estoque
+// (ao salvar, as anotações dos itens pedidos são apagadas)
+let pedidoDasAnotacoes = false;
 
 async function renderPedidoForm(param) {
   document.getElementById('pedidoId').value = '';
@@ -302,6 +305,7 @@ async function renderPedidoForm(param) {
   document.getElementById('pedidoObservacao').value = '';
   document.getElementById('pedidoFormTitulo').textContent = '📝 Novo pedido';
   pedidoItens = [];
+  pedidoDasAnotacoes = false;
 
   limparFormularioItemPedido();
   renderizarItensPedido();
@@ -310,6 +314,7 @@ async function renderPedidoForm(param) {
   if (param === 'gerar') {
     if (pedidoSugestaoPendente) {
       pedidoItens = pedidoSugestaoPendente;
+      pedidoDasAnotacoes = pedidoItens.some(function (it) { return it.anotado; });
       pedidoSugestaoPendente = null;
     } else {
       try {
@@ -636,6 +641,7 @@ async function salvarPedidoUI() {
     const r = await runServerFunction('salvarPedido', dados);
     if (r && r.sucesso === false) { alert(r.mensagem); return; }
     if (typeof marcarFormularioSalvo === 'function') marcarFormularioSalvo();
+    if (pedidoDasAnotacoes) { estApagarAnotacoes(dados.itens.map(function (it) { return it.pecaId; })); pedidoDasAnotacoes = false; }
     alert(r.mensagem);
     trocarPagina('pedidos-view');
   } catch (e) {

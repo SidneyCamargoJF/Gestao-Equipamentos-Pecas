@@ -4,7 +4,8 @@
 //   de verdade só acontece quando a nota fiscal da compra é lançada (ver
 //   EstoqueBackend.js / sincronizarEntradasNota_). Pedido aqui é só pra
 //   organizar "o que precisamos comprar" e guardar o histórico disso.
-// - "Gerar lista de pedidos" (tela de Estoque) traz sugestão pronta com
+// - "Gerar lista de pedidos" (tela de Estoque) traz os itens com quantidade
+//   anotada na coluna "Qtd. a pedir" ou, sem anotação, a sugestão pronta com
 //   tudo que está abaixo do mínimo ou zerado; a pessoa pode tirar/ajustar
 //   quantidade e incluir outros itens na mão antes de salvar.
 // - Status: Aberto -> Enviado -> Recebido (ou Cancelado a qualquer momento).
@@ -70,9 +71,13 @@ function mapaPecasPedido_() {
 /**
  * Itens abaixo do mínimo ou zerados, prontos pra virar um pedido novo:
  * quantidade sugerida = o que falta pra voltar ao mínimo (pelo menos 1).
+ * anotados (opcional): { pecaId: quantidade } da coluna "Qtd. a pedir" do
+ * Saldo -- com ele vêm só esses itens, com a quantidade anotada.
  */
-function gerarSugestaoPedido() {
+function gerarSugestaoPedido(anotados) {
   try {
+    const anotada = function (id) { return valorPecaPedido_((anotados || {})[id]) || 0; };
+    const comAnotacao = Object.keys(anotados || {}).length > 0;
     const r = listarEstoque({});
     if (!r.sucesso) return { sucesso: false, mensagem: r.mensagem, itens: [] };
     // mapaPecasPedido_() só pra fornecedor/preço (listarEstoque já traz o
@@ -82,7 +87,10 @@ function gerarSugestaoPedido() {
     const pecas = mapaPecasPedido_();
     const itens = r.itens
       // só itens controlados (com movimentação ou mínimo), como na tela de Saldo
-      .filter(function (it) { return (it.movimentado || it.minimo !== '') && (it.situacao === 'abaixo' || it.situacao === 'zerado'); })
+      .filter(function (it) {
+        if (comAnotacao) return anotada(it.id) > 0;
+        return (it.movimentado || it.minimo !== '') && (it.situacao === 'abaixo' || it.situacao === 'zerado');
+      })
       .map(function (it) {
         const minimo = it.minimo === '' ? 0 : Number(it.minimo);
         const faltam = Math.max(1, Math.round((minimo - it.saldo) * 10000) / 10000);
@@ -91,7 +99,7 @@ function gerarSugestaoPedido() {
           pecaId: it.id, nome: it.nome, marca: it.marca, modelo: it.modelo, tipo: it.tipo, categoria: it.categoria,
           fornecedor: p.fornecedor || '', precoUnitario: p.valor === undefined ? '' : p.valor,
           saldoAtual: it.saldo, estoqueMinimo: it.minimo, unidade: it.unidade || 'UN',
-          quantidade: faltam
+          quantidade: comAnotacao ? anotada(it.id) : faltam
         };
       });
     return { sucesso: true, itens: itens };

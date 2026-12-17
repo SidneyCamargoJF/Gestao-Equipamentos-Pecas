@@ -39,6 +39,32 @@
 .est-linha-alerta td { background: #fffbeb; }
 .est-acoes { white-space: nowrap; }
 
+/* quantidade anotada para o pedido */
+.est-pedir {
+  width: 5.5rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-slate-300, #cbd5e1);
+  border-radius: 0.375rem;
+  background: #fff;
+  font: inherit;
+  text-align: right;
+}
+
+.est-pedir--anotado { border-color: #4338ca; background: #eef2ff; font-weight: 700; }
+
+.est-anotados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #3730a3;
+}
+
+.est-anotados[hidden] { display: none; }
+
 .est-tipo {
   display: inline-block;
   padding: 0.0625rem 0.4375rem;
