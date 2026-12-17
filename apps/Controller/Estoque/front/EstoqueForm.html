@@ -61,9 +61,12 @@
           <button type="submit" style="display:none;"></button>
         </form>
 
-        <div class="est-anotados" id="estAnotados" hidden>
-          <span id="estAnotadosTexto"></span>
-          <button type="button" class="btn-secondary" onclick="limparAnotacoesPedidoUI()">Limpar quantidades</button>
+        <div class="est-barra-pedir">
+          <button type="button" class="btn-secondary" id="estBtnAbaixoMinimo" onclick="selecionarAbaixoMinimoUI()" title="Preenche a Qtd. a pedir dos itens da lista com o que falta para o estoque mínimo">☑️ Selecionar abaixo do mínimo</button>
+          <div class="est-anotados" id="estAnotados" hidden>
+            <span id="estAnotadosTexto"></span>
+            <button type="button" class="btn-secondary" onclick="limparAnotacoesPedidoUI()">Limpar quantidades</button>
+          </div>
         </div>
 
         <div class="table-wrapper">

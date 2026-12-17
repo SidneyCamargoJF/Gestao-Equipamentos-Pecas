@@ -89,6 +89,30 @@
     if (estoqueItens.length) renderTabelaEstoque();
   }
 
+  // "Selecionar abaixo do mínimo": anota em cada item da lista o que falta para
+  // chegar ao mínimo, descontando o que já está em pedido aberto. Não mexe no
+  // que já estava anotado.
+  async function selecionarAbaixoMinimoUI() {
+    if (!estoqueItens.length) await consultarEstoque();
+    let novos = 0, jaAnotados = 0, jaPedidos = 0;
+    estoqueItens.forEach(it => {
+      if (it.minimo === '') return;
+      const falta = Number(it.minimo) - Number(it.saldo);
+      if (!(falta > 0)) return;
+      if (estoqueAnotados[it.id]) { jaAnotados++; return; }
+      const pedir = Math.round((falta - (Number(it.emPedido) || 0)) * 10000) / 10000;
+      if (!(pedir > 0)) { jaPedidos++; return; }
+      estoqueAnotados[it.id] = pedir;
+      novos++;
+    });
+    if (novos) { estGravarAnotacoes(); renderTabelaEstoque(); }
+    const partes = [];
+    if (jaAnotados) partes.push(jaAnotados + (jaAnotados === 1 ? ' já estava anotado e não mudou.' : ' já estavam anotados e não mudaram.'));
+    if (jaPedidos) partes.push(jaPedidos + (jaPedidos === 1 ? ' já tem' : ' já têm') + ' em pedido aberto o que falta.');
+    mostrarMensagem((novos ? novos + (novos === 1 ? ' item selecionado' : ' itens selecionados') + ' com a quantidade que falta para o mínimo. Confira e clique em "Gerar lista de pedidos".'
+      : 'Nenhum item novo para selecionar na lista.') + (partes.length ? '\n' + partes.join('\n') : ''), novos ? 'sucesso' : 'aviso');
+  }
+
   async function limparAnotacoesPedidoUI() {
     if (await confirmarModal('Apagar todas as quantidades anotadas para pedir?', { titulo: 'Limpar quantidades', confirmar: 'Limpar' })) estApagarAnotacoes();
   }
