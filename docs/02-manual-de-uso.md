@@ -331,7 +331,7 @@ Calendário com os eventos abaixo.
 
 ## Dashboard
 
-As seções têm botão de exportação em CSV.
+O botão **Atualizar** (ícone de setas em círculo), no canto direito do título, busca todos os dados de novo sem sair da tela. As seções têm botão de exportação em CSV.
 
 ### Manutenção do mês
 

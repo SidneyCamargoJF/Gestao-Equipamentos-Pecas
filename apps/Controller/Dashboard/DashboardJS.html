@@ -1,17 +1,32 @@
 <script> // DashboardJS
 
-function renderDashboard() {
+// Roda ao entrar na tela e no botão Atualizar
+let dashboardCarga = 0;   // só a carga mais recente libera o botão
+async function renderDashboard() {
+  const carga = ++dashboardCarga;
+  botaoAtualizarDashboard(true);
   document.querySelectorAll('.data-hoje').forEach(el => {
     el.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   });
 
-  renderDashboardManutencao();
-  renderDashboardProximasManutencoes();
-  renderDashboardChamados();
-  renderDashboardContratos();
-  renderDashboardEquipamentos();
-  renderDashboardPecas();
-  renderDashboardFornecedores();
+  await Promise.allSettled([
+    renderDashboardManutencao(),
+    renderDashboardProximasManutencoes(),
+    renderDashboardChamados(),
+    renderDashboardContratos(),
+    renderDashboardEquipamentos(),
+    renderDashboardPecas(),
+    renderDashboardFornecedores()
+  ]);
+  if (carga === dashboardCarga) botaoAtualizarDashboard(false);
+}
+
+function botaoAtualizarDashboard(carregando) {
+  const btn = document.getElementById('btnAtualizarDashboard');
+  if (!btn) return;
+  btn.disabled = carregando;
+  btn.classList.toggle('carregando', carregando);
+  btn.title = carregando ? 'Atualizando...' : 'Atualizar';
 }
 
 // ===== FORNECEDORES =====
