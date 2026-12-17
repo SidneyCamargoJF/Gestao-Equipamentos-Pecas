@@ -51,6 +51,10 @@
 }
 
 .est-pedir--anotado { border-color: #4338ca; background: #eef2ff; font-weight: 700; }
+/* célula comum (e não flex), para acompanhar a altura da linha */
+#estoqueTableBody td.est-acoes { display: table-cell; white-space: nowrap; }
+#estoqueTableBody td.est-acoes .btn-acao { vertical-align: middle; }
+.est-em-pedido { display: block; margin-top: 0.25rem; color: #4338ca; white-space: nowrap; }
 
 .est-anotados {
   display: flex;

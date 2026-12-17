@@ -91,6 +91,7 @@ function listarEstoque(filtros) {
     const texto = String(f.texto || '').trim().toLowerCase();
     const saldos = saldosEstoque_();
     const params = parametrosEstoque_();
+    const emPedidos = quantidadeEmPedidosAbertos_();
     const lista = ReadParts()
       .filter(function (l) { return String(l[partsIdCol] || '').trim() !== '' && !String(l[partsDtExclusaoCol] || '').trim(); })
       .map(function (l) {
@@ -102,7 +103,8 @@ function listarEstoque(filtros) {
           modelo: String(l[partsModelCol] || ''), numeroSerie: String(l[partsNSCol] || ''), localizacao: String(l[partsLocalCol] || ''),
           categoria: String(l[partsCategoriaCol] || ''),
           saldo: s.saldo, ultimaMovimentacao: s.ultimaData, movimentado: !!saldos[id],
-          minimo: p.minimo, unidade: p.unidade || 'UN', situacao: situacaoEstoque_(s.saldo, p.minimo)
+          minimo: p.minimo, unidade: p.unidade || 'UN', situacao: situacaoEstoque_(s.saldo, p.minimo),
+          emPedido: emPedidos[id] ? emPedidos[id].quantidade : 0, pedidosAbertos: emPedidos[id] ? emPedidos[id].pedidos : []
         };
       })
       .filter(function (it) {

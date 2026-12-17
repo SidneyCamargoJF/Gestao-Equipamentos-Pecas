@@ -112,7 +112,7 @@ function gerarSugestaoPedido(anotados) {
         return {
           pecaId: it.id, nome: it.nome, marca: it.marca, modelo: it.modelo, tipo: it.tipo, categoria: it.categoria,
           fornecedor: p.fornecedor || '', precoUnitario: p.valor === undefined ? '' : p.valor,
-          saldoAtual: it.saldo, estoqueMinimo: it.minimo, unidade: it.unidade || 'UN',
+          saldoAtual: it.saldo, estoqueMinimo: it.minimo, unidade: it.unidade || 'UN', emPedido: it.emPedido || 0,
           quantidade: comAnotacao ? anotada(it.id) : faltam
         };
       });
@@ -196,6 +196,21 @@ function itensAtivosPedido_(pedidoId, todos) {
   return (todos || ReadPedidosItens()).filter(function (l) {
     return Number(l[pedidoItemPedidoIdCol]) === Number(pedidoId) && !String(l[pedidoItemDtExclusaoCol] || '').trim();
   });
+}
+
+/** Quantidade de cada peça/material nos pedidos em aberto: { pecaId: { quantidade, pedidos: [ids] } }. */
+function quantidadeEmPedidosAbertos_() {
+  const abertos = {};
+  ReadPedidos().forEach(function (l) { if (Number(l[pedidoIdCol]) && pedidoEmAberto_(l)) abertos[Number(l[pedidoIdCol])] = true; });
+  const porPeca = {};
+  ReadPedidosItens().forEach(function (l) {
+    const pedidoId = Number(l[pedidoItemPedidoIdCol]), pecaId = Number(l[pedidoItemPecaIdCol]);
+    if (!abertos[pedidoId] || !pecaId || String(l[pedidoItemDtExclusaoCol] || '').trim()) return;
+    const q = porPeca[pecaId] || (porPeca[pecaId] = { quantidade: 0, pedidos: [] });
+    q.quantidade = Math.round((q.quantidade + (valorPecaPedido_(l[pedidoItemQuantidadeCol]) || 0)) * 10000) / 10000;
+    if (q.pedidos.indexOf(pedidoId) === -1) q.pedidos.push(pedidoId);
+  });
+  return porPeca;
 }
 
 /** filtros: { texto, status ('aberto' | 'finalizado' | 'agendado'), de, ate (yyyy-MM-dd) } */

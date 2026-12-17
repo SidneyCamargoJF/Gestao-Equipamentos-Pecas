@@ -153,7 +153,7 @@
         <td>${estEsc([it.marca, it.modelo].filter(Boolean).join(' / '))}</td>
         <td class="est-num"><strong>${estQtd(it.saldo)}</strong> <small>${estEsc(it.unidade)}</small></td>
         <td class="est-num">${it.minimo === '' ? '—' : estQtd(it.minimo)}</td>
-        <td><input type="number" min="0" step="any" inputmode="decimal" data-ignorar-alteracao class="est-pedir${estoqueAnotados[it.id] ? ' est-pedir--anotado' : ''}" value="${estoqueAnotados[it.id] || ''}" aria-label="Quantidade a pedir de ${estEsc(it.nome)}" oninput="anotarQtdPedir(${Number(it.id)}, this)" onchange="estConferirQtdPedir(${Number(it.id)}, this)" onkeydown="estProximaQtdPedir(event)"></td>
+        <td><input type="number" min="0" step="any" inputmode="decimal" data-ignorar-alteracao class="est-pedir${estoqueAnotados[it.id] ? ' est-pedir--anotado' : ''}" value="${estoqueAnotados[it.id] || ''}" aria-label="Quantidade a pedir de ${estEsc(it.nome)}" oninput="anotarQtdPedir(${Number(it.id)}, this)" onchange="estConferirQtdPedir(${Number(it.id)}, this)" onkeydown="estProximaQtdPedir(event)">${it.emPedido > 0 ? `<small class="est-em-pedido" title="Já está em pedido de compra em aberto (nº ${estEsc((it.pedidosAbertos || []).join(', '))})">Em pedido: <strong>${estQtd(it.emPedido)}</strong> ${estEsc(it.unidade)}</small>` : ''}</td>
         <td>${badge}</td>
         <td>${estEsc(it.ultimaMovimentacao)}</td>
         <td class="acao-cell est-acoes">
@@ -411,7 +411,8 @@
     const texto = (temAnotados ? 'Estes itens vão entrar no pedido, com a quantidade que você anotou:\n\n'
       : 'Estes itens vão entrar no pedido, com a quantidade sugerida pra voltar ao mínimo:\n\n') +
       itens.map(it => '• ' + it.nome + (it.marca ? ' (' + [it.marca, it.modelo].filter(Boolean).join(' ') + ')' : '') +
-        ' — atual: ' + estQtd(it.saldoAtual) + ' ' + (it.unidade || 'UN') + (temAnotados ? ', pedir: ' : ', sugestão: ') + estQtd(it.quantidade) + ' ' + (it.unidade || 'UN')).join('\n') +
+        ' — atual: ' + estQtd(it.saldoAtual) + ' ' + (it.unidade || 'UN') + (temAnotados ? ', pedir: ' : ', sugestão: ') + estQtd(it.quantidade) + ' ' + (it.unidade || 'UN') +
+        (it.emPedido > 0 ? ' (já em pedido aberto: ' + estQtd(it.emPedido) + ' ' + (it.unidade || 'UN') + ')' : '')).join('\n') +
       (fora > 0 ? '\n\nFora da lista: ' + fora + ' item(ns) anotado(s) que não estão mais no cadastro.' : '') +
       '\n\nPode ajustar quantidade, preço e incluir outros itens direto no cadastro do pedido.';
     const ok = await confirmarModal(texto, { titulo: '📝 Gerar lista de pedidos', confirmar: 'Seguir', cancelar: 'Cancelar' });
