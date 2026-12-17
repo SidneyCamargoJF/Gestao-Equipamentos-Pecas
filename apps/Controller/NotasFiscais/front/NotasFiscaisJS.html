@@ -142,7 +142,7 @@
   // CONSULTA
   // ===================================================
   async function renderNotasFiscais() {
-    await consultarNotasFiscais();
+    await atualizarConsulta(consultarNotasFiscais);
   }
 
   function filtrosNotasFiscais() {
@@ -155,6 +155,7 @@
   }
 
   async function consultarNotasFiscais() {
+    registrarConsulta(consultarNotasFiscais);
     const tbody = document.getElementById('notasTableBody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
     try {
@@ -172,7 +173,7 @@
     ['nfFiltroTexto', 'nfFiltroFornecedor', 'nfFiltroDe', 'nfFiltroAte'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     const sit = document.getElementById('nfFiltroSituacao'); if (sit) sit.value = 'ativas';
     const sem = document.getElementById('nfFiltroSemRelacao'); if (sem) sem.checked = false;
-    consultarNotasFiscais();
+    atualizarConsulta(consultarNotasFiscais);
   }
 
   function renderTabelaNotasFiscais() {
@@ -225,6 +226,7 @@
     nfItens = [];
     nfAnexosPendentes = [];
     nfNotaAtual = null;
+    nfEstoqueCache = null;   // busca os itens de novo (podem ter mudado em outra tela)
     const form = document.getElementById('formNotaFiscal');
     if (form) form.reset();
     document.getElementById('nfId').value = id || '';
@@ -846,10 +848,11 @@
         .map(f => `<option value="${nfEsc(f.nome)}">${nfEsc(f.nome)}${f.fantasia && f.fantasia !== f.nome ? ' (' + nfEsc(f.fantasia) + ')' : ''}${f.cnpj ? ' — ' + nfEsc(nfFormatarCnpj(f.cnpj)) : ''}</option>`).join('');
       selF.value = atual;
     }
-    await consultarProdutoFornecedor();
+    await atualizarConsulta(consultarProdutoFornecedor);
   }
 
   async function consultarProdutoFornecedor() {
+    registrarConsulta(consultarProdutoFornecedor);
     const tbody = document.getElementById('pfTableBody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
     const r = await runServerFunction('listarProdutoFornecedor', { texto: ((document.getElementById('pfFiltroTexto') || {}).value || '').trim() });

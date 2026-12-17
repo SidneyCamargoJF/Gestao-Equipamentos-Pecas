@@ -61,10 +61,8 @@ async function renderDashboardFornecedores() {
 function irParaFornecedor(nome) {
   trocarPagina('fornecedor-view');
   const campoNome = document.getElementById('filtro-fornecedor-nome');
-  if (campoNome) {
-    campoNome.value = nome;
-    if (typeof consultarFornecedores === 'function') consultarFornecedores();
-  }
+  if (campoNome) campoNome.value = nome;
+  registrarConsulta(consultarFornecedores);   // a tela consulta ao abrir, já com o filtro
 }
 
 // ===== PEÇAS =====
@@ -129,21 +127,21 @@ function irParaPecasPorMarca(marca) {
   trocarPagina('pecas-view');
   const campo = document.getElementById('pecaMarcaSearch');
   if (campo) campo.value = marca;
-  if (typeof consultarPecas === 'function') consultarPecas();
+  registrarConsulta(consultarPecas);   // a tela consulta ao abrir, já com o filtro
 }
 
 function irParaPecasPorLocalizacao(local) {
   trocarPagina('pecas-view');
   const campo = document.getElementById('pecaLocalizacaoSearch');
   if (campo) campo.value = local;
-  if (typeof consultarPecas === 'function') consultarPecas();
+  registrarConsulta(consultarPecas);   // a tela consulta ao abrir, já com o filtro
 }
 
 function irParaPecasPorGarantiaVencendo() {
   trocarPagina('pecas-view');
   const campo = document.getElementById('filtro-garantia');
   if (campo) campo.value = 'vencendo';
-  if (typeof consultarPecas === 'function') consultarPecas();
+  registrarConsulta(consultarPecas);   // a tela consulta ao abrir, já com o filtro
 }
 
 // ===== EQUIPAMENTOS =====
@@ -410,7 +408,7 @@ function irParaChamadosManutencao(filtros) {
     const el = document.getElementById(id);
     if (el) el.value = valores[id];
   });
-  if (typeof consultarChamados === 'function') consultarChamados();
+  registrarConsulta(consultarChamados);   // a tela consulta ao abrir, já com os filtros
 }
 
 function irParaChamadoDash(id) {
@@ -458,7 +456,7 @@ function irParaContratosVencendo() {
   trocarPagina('contratos-view');
   const campo = document.getElementById('filtro-contrato-situacao');
   if (campo) campo.value = 'vencendo';
-  if (typeof consultarContratos === 'function') consultarContratos();
+  registrarConsulta(consultarContratos);   // a tela consulta ao abrir, já com o filtro
 }
 
 // ===== EXPORTAÇÃO CSV (genérica, usada pelo botão de cada panel-header) =====

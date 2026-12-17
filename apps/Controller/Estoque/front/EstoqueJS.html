@@ -36,11 +36,13 @@
     if (situacao !== undefined) {
       const sel = document.getElementById('estFiltroSituacao');
       if (sel) sel.value = typeof situacao === 'string' ? situacao : '';
+      registrarConsulta(consultarEstoque);   // atalho do Dashboard
     }
-    await consultarEstoque();
+    await atualizarConsulta(consultarEstoque);
   }
 
   async function consultarEstoque() {
+    registrarConsulta(consultarEstoque);
     const tbody = document.getElementById('estoqueTableBody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
     const v = id => (document.getElementById(id) || {}).value || '';
@@ -60,7 +62,7 @@
 
   function limparFiltrosEstoque() {
     ['estFiltroTexto', 'estFiltroTipo', 'estFiltroSituacao'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    consultarEstoque();
+    atualizarConsulta(consultarEstoque);
   }
 
   function filtrarEstoquePorSituacao(situacao) {
@@ -258,15 +260,18 @@
   async function renderMovimentosEstoque(pecaId) {
     const r = await runServerFunction('listarEstoque', {});
     const sel = document.getElementById('estMovFiltroItem');
+    if (pecaId) registrarConsulta(consultarMovimentosEstoque);
     if (sel) {
+      const atual = sel.value;
       sel.innerHTML = '<option value="">Todos os itens</option>' + ((r && r.itens) || []).filter(i => i.movimentado)
         .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(i => `<option value="${Number(i.id)}">${estEsc(i.nome)}</option>`).join('');
-      sel.value = pecaId ? String(pecaId) : '';
+      sel.value = pecaId ? String(pecaId) : atual;
     }
-    await consultarMovimentosEstoque();
+    await atualizarConsulta(consultarMovimentosEstoque);
   }
 
   async function consultarMovimentosEstoque() {
+    registrarConsulta(consultarMovimentosEstoque);
     const tbody = document.getElementById('estMovTableBody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
     const v = id => (document.getElementById(id) || {}).value || '';
@@ -294,7 +299,7 @@
   function limparFiltrosMovimentosEstoque() {
     ['estMovFiltroItem', 'estMovFiltroTipo', 'estMovFiltroOrigem', 'estMovFiltroDe', 'estMovFiltroAte', 'estMovFiltroTexto'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     const est = document.getElementById('estMovFiltroEstornados'); if (est) est.checked = false;
-    consultarMovimentosEstoque();
+    atualizarConsulta(consultarMovimentosEstoque);
   }
 
   // 🗑️ Excluir: exclusão lógica (estorno), com o motivo pedido no modal

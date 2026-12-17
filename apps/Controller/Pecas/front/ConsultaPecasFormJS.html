@@ -1,6 +1,8 @@
 <script>
       // ===== RENDERIZAÇÃO INICIAL DA PÁGINA =====
       async function renderPecas() {
+        // depois do código que abriu a tela: o Dashboard ainda vai preencher os filtros
+        setTimeout(() => atualizarConsulta(consultarPecas), 0);
         try {
           await inicializarPecas();
         } catch (error) {
@@ -11,7 +13,6 @@
         if (inputNome) {
           inputNome.focus();
         }
-        consultarPecas();
       }
 
       // ===== CARREGAR MARCAS =====
@@ -89,7 +90,7 @@
                 e.preventDefault();
                 input.value = o;
                 dropdown.classList.remove('visible', 'active');
-                consultarPecas();
+                atualizarConsulta(consultarPecas);
               });
               dropdown.appendChild(div);
             });
@@ -293,6 +294,7 @@
 
       // ===== CONSULTAR, FILTRAR E RENDERIZAR =====
       function consultarPecas() {
+        registrarConsulta(consultarPecas);
         const nome = document.getElementById('filtro-nome')?.value.trim() || '';
         const marca = document.getElementById('pecaMarcaSearch')?.value.trim() || '';
         const lotacao = document.getElementById('pecaLotacaoSearch')?.value.trim() || '';
@@ -462,7 +464,7 @@
 
         sortState = { coluna: null, direcao: 'asc' };
         atualizarIndicadores();
-        consultarPecas();
+        atualizarConsulta(consultarPecas);
 
         const inputNome = document.getElementById('filtro-nome');
         if (inputNome) inputNome.focus();

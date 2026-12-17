@@ -8,19 +8,9 @@ class MarcaController {
     this.sortState = { coluna: null, direcao: 'asc' };
   }
 
-  // ===== INICIALIZAÇÃO =====
-  init() {
-    this.bindEvents();
-    this.consultar();
-  }
-
-  bindEvents() {
-    const inputMarca = document.getElementById('marcaSearch');
-    if (inputMarca) inputMarca.focus();
-  }
-
   // ===== CONSULTA E FILTROS =====
   consultar() {
+    registrarConsulta(this);
     const marcaInput = document.getElementById('marcaSearch');
     const marca = marcaInput ? marcaInput.value.trim().toLowerCase() : '';
     const criterios = { marca, incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-marca-excluidos')) };
@@ -83,7 +73,7 @@ class MarcaController {
 
     this.sortState = { coluna: null, direcao: 'asc' };
     this.atualizarIndicadores();
-    this.consultar();
+    atualizarConsulta(this);
 
     if (inputMarca) inputMarca.focus();
   }
@@ -320,12 +310,9 @@ class LocalizacaoController {
     this.sortState = { coluna: null, direcao: 'asc' };
   }
 
-  init() {
-    this.consultar();
-  }
-
   // ===== CONSULTA E FILTROS =====
   consultar() {
+    registrarConsulta(this);
     const input = document.getElementById('localizacaoSearch');
     const nome = input ? input.value.trim().toLowerCase() : '';
 
@@ -382,7 +369,7 @@ class LocalizacaoController {
 
     this.sortState = { coluna: null, direcao: 'asc' };
     this.atualizarIndicadores();
-    this.consultar();
+    atualizarConsulta(this);
 
     if (input) input.focus();
   }
@@ -616,11 +603,8 @@ class CategoriaPecaController {
     this.sortState = { coluna: null, direcao: 'asc' };
   }
 
-  init() {
-    this.consultar();
-  }
-
   consultar() {
+    registrarConsulta(this);
     const input = document.getElementById('categoriaSearch');
     const nome = input ? input.value.trim().toLowerCase() : '';
 
@@ -677,7 +661,7 @@ class CategoriaPecaController {
 
     this.sortState = { coluna: null, direcao: 'asc' };
     this.atualizarIndicadores();
-    this.consultar();
+    atualizarConsulta(this);
 
     if (input) input.focus();
   }
@@ -901,12 +885,11 @@ function renderMarcasLocalizacoes(secao) {
   if (typeof ativarAba === 'function') ativarAba(parte);
   const titulo = document.getElementById('marcasLocalizacoesTitulo');
   if (titulo) titulo.textContent = parte === 'localizacoes' ? '📍 Localizações' : parte === 'categorias' ? '🗂️ Categorias de Peça' : '🏷️ Marcas';
+  // já consultada: atualiza a lista a cada entrada na tela
+  atualizarConsulta(parte === 'localizacoes' ? localizacaoController : parte === 'categorias' ? categoriaController : marcaController);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof initTabs === 'function') initTabs();
-  marcaController.init();
-  localizacaoController.init();
-  categoriaController.init();
 });
 </script>

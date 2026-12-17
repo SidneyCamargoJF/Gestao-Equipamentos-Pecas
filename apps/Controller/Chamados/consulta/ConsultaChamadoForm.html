@@ -42,7 +42,7 @@
 
                 <div class="field">
                     <label class="field__label" for="filtro-chamado-tipo">Tipo</label>
-                    <select class="field__select" id="filtro-chamado-tipo" onchange="consultarChamados()">
+                    <select class="field__select" id="filtro-chamado-tipo" onchange="atualizarConsulta(consultarChamados)">
                         <option value="">Todos</option>
                         <option value="corretiva">Corretiva</option>
                         <option value="preventiva">Preventiva</option>
@@ -69,7 +69,7 @@
                 <div class="field">
                     <label class="field__label" for="filtro-chamado-prioridade">Prioridade</label>
                     <select class="field__select" id="filtro-chamado-prioridade"
-                        onchange="consultarChamados()">
+                        onchange="atualizarConsulta(consultarChamados)">
                         <option value="">Todas</option>
                         <option value="baixa">Baixa</option>
                         <option value="media">Média</option>
@@ -81,7 +81,7 @@
                 <div class="field">
                     <label class="field__label" for="filtro-chamado-status">Status</label>
                     <select class="field__select" id="filtro-chamado-status"
-                        onchange="consultarChamados()">
+                        onchange="atualizarConsulta(consultarChamados)">
                         <option value="">Todos</option>
                         <option value="aberto">Aberto</option>
                         <option value="em andamento">Em Andamento</option>
@@ -92,14 +92,14 @@
 
                 <div class="field">
                     <label class="field__label" for="filtro-chamado-contrato">Contrato</label>
-                    <select class="field__select" id="filtro-chamado-contrato" onchange="consultarChamados()">
+                    <select class="field__select" id="filtro-chamado-contrato" onchange="atualizarConsulta(consultarChamados)">
                         <option value="">Todos</option>
                     </select>
                 </div>
 
                 <div class="field">
                     <label class="field__label" for="filtro-chamado-origem">Origem</label>
-                    <select class="field__select" id="filtro-chamado-origem" onchange="consultarChamados()">
+                    <select class="field__select" id="filtro-chamado-origem" onchange="atualizarConsulta(consultarChamados)">
                         <option value="">Todas</option>
                         <option value="manual">Manual</option>
                         <option value="automatica">Automática (preventiva)</option>
@@ -108,13 +108,13 @@
 
                 <div class="field">
                     <label class="field__label" for="filtro-chamado-atrasados">Prazo</label>
-                    <select class="field__select" id="filtro-chamado-atrasados" onchange="consultarChamados()">
+                    <select class="field__select" id="filtro-chamado-atrasados" onchange="atualizarConsulta(consultarChamados)">
                         <option value="">Todos</option>
                         <option value="1">Só atrasados</option>
                     </select>
                 </div>
             </div>
-          <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-chamado-excluidos" data-ignorar-alteracao onchange="consultarChamados()"> Mostrar excluídos</label>
+          <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-chamado-excluidos" data-ignorar-alteracao onchange="atualizarConsulta(consultarChamados)"> Mostrar excluídos</label>
         </form>
 
         <div id="resumoChamados" style="margin-bottom:0.75rem; font-size:0.875rem; font-weight:600; color:var(--color-slate-600,#475569);"></div>

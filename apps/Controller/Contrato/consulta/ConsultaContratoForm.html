@@ -60,7 +60,7 @@
 
                 <div class="field">
                     <label class="field__label" for="filtro-contrato-situacao">Situação</label>
-                    <select class="field__select" id="filtro-contrato-situacao" onchange="consultarContratos()">
+                    <select class="field__select" id="filtro-contrato-situacao" onchange="atualizarConsulta(consultarContratos)">
                         <option value="">Todas</option>
                         <option value="ativo">Ativo</option>
                         <option value="vencendo">Vencendo</option>
@@ -69,7 +69,7 @@
                     </select>
                 </div>
             </div>
-          <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-contrato-excluidos" data-ignorar-alteracao onchange="consultarContratos()"> Mostrar excluídos</label>
+          <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-contrato-excluidos" data-ignorar-alteracao onchange="atualizarConsulta(consultarContratos)"> Mostrar excluídos</label>
         </form>
 
         <div id="resumoContratos" style="margin-bottom:0.75rem; font-size:0.875rem; font-weight:600; color:var(--color-slate-600,#475569);"></div>

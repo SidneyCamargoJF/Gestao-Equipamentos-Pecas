@@ -21,6 +21,19 @@
     });
   }
 
+  // ===== CONSULTAS NA TELA =====
+  // A lista de uma consulta só aparece quando a pessoa clica em Consultar
+  // (ou abre a tela por um atalho já filtrado). Depois disso, voltar à tela,
+  // trocar um filtro ou Limpar atualiza a lista que está lá. A consulta é
+  // identificada pela função dela ou, em Marcas/Localizações/Categorias,
+  // pelo controller (que tem o método consultar).
+  const consultasNaTela = new Set();
+  function registrarConsulta(consulta) { consultasNaTela.add(consulta); }
+  function atualizarConsulta(consulta) {
+    if (!consultasNaTela.has(consulta)) return;
+    return typeof consulta === 'function' ? consulta() : consulta.consultar();
+  }
+
   function isEmpty(v) {
     if (v== "" || v === null) {
       return true

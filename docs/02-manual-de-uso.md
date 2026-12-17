@@ -10,6 +10,8 @@ Navegação: o menu superior troca de página sem recarregar. O botão **Voltar*
 
 **Janelas (modais):** só fecham pelos botões da própria janela (✕, Fechar, Cancelar...). Clicar fora ou apertar Esc não fecha, para não perder o que foi digitado. Nas mensagens e confirmações, Enter e Esc continuam valendo como OK/Confirmar e Cancelar.
 
+**Consultas e dados atualizados:** nas telas com o botão **Consultar**, a lista só aparece depois de clicar nele (ou de teclar Enter num campo de busca), com os filtros escolhidos. Os atalhos do Dashboard já abrem a lista filtrada. Com uma consulta na tela, clicar em **Limpar** (ou trocar um filtro que atualiza sozinho, como o tipo do chamado) refaz a lista, e ao sair e voltar a ela (pelo menu ou pelo Voltar) os dados são buscados de novo com os mesmos filtros. O **Dashboard** e as telas sem o botão Consultar buscam os dados sempre que você entra. Clicar no menu da tela em que você já está não recarrega.
+
 Padrões das consultas:
 
 - **Filtros e lista:** cada consulta tem filtros no topo e a lista de resultados abaixo. Os registros **excluídos** (desativados) **não aparecem**. Só **administradores** veem a opção **Mostrar excluídos** em cada consulta; com ela marcada, os excluídos aparecem por último, com fundo vermelho (e dá para reativar). O servidor confere: quem não é administrador não recebe excluídos mesmo pedindo.

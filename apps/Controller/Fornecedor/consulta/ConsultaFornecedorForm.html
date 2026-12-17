@@ -56,7 +56,7 @@
 
         <div class="field">
           <label class="field__label" for="filtro-fornecedor-tipo">Tipo</label>
-          <select class="field__select" id="filtro-fornecedor-tipo" onchange="consultarFornecedores()">
+          <select class="field__select" id="filtro-fornecedor-tipo" onchange="atualizarConsulta(consultarFornecedores)">
             <option value="">Todos</option>
             <option value="prestador">Prestador de Serviço</option>
             <option value="distribuidor">Distribuidor de Produtos</option>
@@ -64,7 +64,7 @@
         </div>
       </div>
 
-      <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-fornecedor-excluidos" data-ignorar-alteracao onchange="consultarFornecedores()"> Mostrar excluídos</label>
+      <label class="filtro-excluidos so-admin" title="Só administradores veem esta opção"><input type="checkbox" id="filtro-fornecedor-excluidos" data-ignorar-alteracao onchange="atualizarConsulta(consultarFornecedores)"> Mostrar excluídos</label>
     </form>
 
     <div id="resumoFornecedores" style="margin-bottom:0.75rem; font-size:0.875rem; font-weight:600; color:var(--color-slate-600,#475569);"></div>

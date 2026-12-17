@@ -4,23 +4,16 @@
 
   // ===== RENDERIZAÇÃO INICIAL DA PÁGINA =====
   // Nome exigido pelo roteador da SPA (js/IndexSPAJS.html: trocarPagina).
-  // false na primeira visualização da tela (não dispara busca sozinha);
-  // vira true depois disso, então voltar de um salvar/editar já busca os
-  // dados atualizados automaticamente.
-  let fornecedoresJaVisualizado = false;
-
   async function renderFornecedorView() {
     const inputNome = document.getElementById('filtro-fornecedor-nome');
     if (inputNome) inputNome.focus();
-    if (fornecedoresJaVisualizado) {
-      consultarFornecedores();
-    } else {
-      fornecedoresJaVisualizado = true;
-    }
+    // depois do código que abriu a tela: o Dashboard ainda vai preencher os filtros
+    setTimeout(() => atualizarConsulta(consultarFornecedores), 0);
   }
 
   // ===== CONSULTAR, FILTRAR E RENDERIZAR =====
   function consultarFornecedores() {
+    registrarConsulta(consultarFornecedores);
     const nome = document.getElementById('filtro-fornecedor-nome')?.value.trim() || '';
     const cnpj = document.getElementById('filtro-fornecedor-cnpj')?.value.trim() || '';
     const estado = document.getElementById('filtro-fornecedor-estado')?.value || '';
@@ -122,7 +115,7 @@
   function atualizarCidadesPorEstado() {
     const estado = document.getElementById('filtro-fornecedor-estado')?.value || '';
     popularSelectCidades(estado);
-    consultarFornecedores();
+    atualizarConsulta(consultarFornecedores);
   }
 
   function popularSelectCidades(estado) {
@@ -335,7 +328,7 @@
 
     sortStateFornecedor = { coluna: null, direcao: 'asc' };
     atualizarIndicadoresFornecedor();
-    consultarFornecedores();
+    atualizarConsulta(consultarFornecedores);
 
     const inputNome = document.getElementById('filtro-fornecedor-nome');
     if (inputNome) inputNome.focus();

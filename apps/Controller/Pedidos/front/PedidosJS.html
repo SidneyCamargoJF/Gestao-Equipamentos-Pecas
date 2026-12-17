@@ -4,16 +4,8 @@
 // no estoque sozinho (a entrada de verdade vem da Nota Fiscal).
 // =====================================================
 
-// false na primeira visualização (não dispara busca sozinha); depois de
-// voltar de um salvamento, já busca os dados atualizados sozinho.
-let pedidosJaVisualizado = false;
-
 async function renderPedidos() {
-  if (pedidosJaVisualizado) {
-    consultarPedidos();
-  } else {
-    pedidosJaVisualizado = true;
-  }
+  await atualizarConsulta(consultarPedidos);
 }
 
 function limparFiltrosPedidos() {
@@ -21,7 +13,7 @@ function limparFiltrosPedidos() {
   document.getElementById('pedFiltroStatus').value = '';
   document.getElementById('pedFiltroDe').value = '';
   document.getElementById('pedFiltroAte').value = '';
-  consultarPedidos();
+  atualizarConsulta(consultarPedidos);
 }
 
 function montarBadgeStatusPedido(status) {
@@ -38,6 +30,7 @@ function formatarValorPedido(v) {
 }
 
 async function consultarPedidos() {
+  registrarConsulta(consultarPedidos);
   const criterios = {
     incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('pedFiltroExcluidos')),
     texto: document.getElementById('pedFiltroTexto')?.value.trim() || '',

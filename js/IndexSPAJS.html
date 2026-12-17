@@ -168,6 +168,15 @@
     trocarPagina(anterior);
   }
 
+  // Itens do menu: abre a tela com os dados atualizados (cada render...
+  // busca no servidor). Se a pessoa já está nela, não faz nada. param é a
+  // parte da tela (Relatórios, Configuração, Marcas/Localizações...).
+  let paginaParamAtual = null;
+  function abrirPeloMenu(paginaId, param) {
+    if (paginaAtivaId_() === paginaId && (!param || param === paginaParamAtual)) return;
+    trocarPagina(paginaId, param);
+  }
+
   // SPA View Switcher
   function trocarPagina(paginaId, param) {
     // tela que o grupo do usuário não tem (login: paginaPermitidaSessao)
@@ -182,6 +191,7 @@
       return;
     }
     baseFormulario = null;
+    paginaParamAtual = param || null;
 
     const paginaAtivaAntes = document.querySelector('.spa-page.active');
     const idAtual = paginaAtivaAntes ? paginaAtivaAntes.id.replace('page-', '') : null;

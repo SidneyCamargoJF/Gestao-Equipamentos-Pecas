@@ -361,7 +361,7 @@ function irParaEventoAgenda(tipo, id) {
         trocarPagina('pecas-view');
         const campo = document.getElementById('filtro-garantia');
         if (campo) campo.value = 'vencendo';
-        if (typeof consultarPecas === 'function') consultarPecas();
+        registrarConsulta(consultarPecas);   // a tela consulta ao abrir, já com o filtro
     }
 }
 

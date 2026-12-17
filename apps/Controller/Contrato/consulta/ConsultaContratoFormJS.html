@@ -1,24 +1,17 @@
 <script>
 
-// false na primeira visualização da tela (não dispara busca sozinha);
-// vira true depois disso, então voltar de um salvar/editar já busca os
-// dados atualizados automaticamente.
-let contratosJaVisualizado = false;
-
 function renderConsultaContratos() {
     const resumo = document.getElementById('resumoContratos');
     if (resumo) resumo.textContent = '';
-    if (contratosJaVisualizado) {
-      consultarContratos();
-    } else {
-      contratosJaVisualizado = true;
-    }
+    // depois do código que abriu a tela: o Dashboard ainda vai preencher os filtros
+    setTimeout(() => atualizarConsulta(consultarContratos), 0);
 }
 
 let contratos = [];
 let sortStateContrato = { coluna: null, direcao: 'asc' };
 
 function consultarContratos() {
+    registrarConsulta(consultarContratos);
     const numero = document.getElementById('filtro-contrato-numero').value.trim();
     const contrato = document.getElementById('filtro-contrato-nome').value.trim();
     const sei = document.getElementById('filtro-contrato-sei').value.trim();
@@ -153,7 +146,7 @@ function limparFiltrosContrato() {
     document.getElementById('empresaContratoSearch').value = '';
     document.getElementById('filtro-contrato-situacao').value = '';
     sortStateContrato = { coluna: null, direcao: 'asc' };
-    consultarContratos();
+    atualizarConsulta(consultarContratos);
 }
 
 function formatarValorContrato(v) {

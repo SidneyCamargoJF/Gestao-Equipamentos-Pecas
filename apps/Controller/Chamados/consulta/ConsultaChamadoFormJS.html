@@ -1,19 +1,11 @@
 <script>
-// false na primeira visualização da tela (não dispara busca sozinha);
-// vira true depois disso, então voltar de um salvar/editar já busca os
-// dados atualizados automaticamente.
-let chamadosJaVisualizado = false;
-
 async function renderConsultaChamados() {
     mostrarBotaoGerarPreventivas();
     carregarContratosFiltroChamado();
+    // depois do código que abriu a tela: o Dashboard ainda vai preencher os filtros
+    setTimeout(() => atualizarConsulta(consultarChamados), 0);
     const motivos = await carregarMotivosChamado();
     initSearchChamado('motivoChamadoSearch', 'motivoChamadoDropdown', 'motivoChamadoWrapper', motivos);
-    if (chamadosJaVisualizado) {
-      consultarChamados();
-    } else {
-      chamadosJaVisualizado = true;
-    }
 }
 
 // ===== FILTRO POR CONTRATO =====
@@ -118,6 +110,7 @@ try {
 }
 
 function consultarChamados() {
+    registrarConsulta(consultarChamados);
     const equipamento = document.getElementById('filtro-chamado-equipamento').value.trim();
     const motivo = document.getElementById('motivoChamadoSearch').value.trim();
     const tipo = document.getElementById('filtro-chamado-tipo').value.trim();
@@ -259,7 +252,7 @@ function limparFiltrosChamado() {
         if (el) el.value = '';
     });
     sortStateChamado = { coluna: null, direcao: 'asc' };
-    consultarChamados();
+    atualizarConsulta(consultarChamados);
 }
 
 function renderTabelaChamados(lista) {

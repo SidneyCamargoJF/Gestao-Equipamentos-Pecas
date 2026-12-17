@@ -2,20 +2,11 @@
   let listaEquipamentosConsulta = [];
   let sortStateEquipamento = { coluna: null, direcao: 'asc' };
 
-  // false na primeira visualização da tela (não dispara busca sozinha);
-  // vira true depois disso, então voltar de um salvar/editar (ou qualquer
-  // navegação seguinte) já busca os dados atualizados automaticamente.
-  let equipamentosJaVisualizado = false;
-
   async function renderEquipamentos() {
     const inputBusca = document.getElementById('equipmentSearch');
     if (inputBusca) inputBusca.focus();
     carregarFiltrosListaEquip();
-    if (equipamentosJaVisualizado) {
-      consultarEquipamentos();
-    } else {
-      equipamentosJaVisualizado = true;
-    }
+    atualizarConsulta(consultarEquipamentos);
   }
 
   // ===== Filtros Marca, Lotação e Localização: texto com a lista de busca =====
@@ -60,7 +51,7 @@
           e.preventDefault();
           input.value = o;
           fechar();
-          consultarEquipamentos();
+          atualizarConsulta(consultarEquipamentos);
         });
         dropdown.appendChild(div);
       });
@@ -77,6 +68,7 @@
   }
 
   function consultarEquipamentos() {
+    registrarConsulta(consultarEquipamentos);
     const criterios = {
       incluirExcluidos: (typeof filtroMostrarExcluidos === 'function' && filtroMostrarExcluidos('filtro-equipamento-excluidos')),
       incluirDesfeitos: !!document.getElementById('filtro-equipamento-desfeitos')?.checked,
@@ -338,7 +330,7 @@
 
     sortStateEquipamento = { coluna: null, direcao: 'asc' };
     atualizarIndicadoresEquipamento();
-    consultarEquipamentos();
+    atualizarConsulta(consultarEquipamentos);
 
     if (inputBusca) inputBusca.focus();
   }
