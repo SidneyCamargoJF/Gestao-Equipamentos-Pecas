@@ -13,8 +13,9 @@
 // - Pedido novo vira um pedido por categoria; os itens de fornecedor interno
 //   (tipo "Interno" no cadastro) ficam juntos em um pedido à parte
 //   (grupoItemPedido_). O fornecedor do item é opcional.
-// - Já havendo pedido em aberto com a mesma categoria e o mesmo fornecedor, a
-//   tela pergunta se junta (prepararPedidoNovo / juntarAo).
+// - Já havendo pedido em aberto do mesmo grupo (categoria ou Interno), os
+//   itens entram nele, depois que a pessoa confirma o resumo na tela
+//   (prepararPedidoNovo / juntarAo).
 // =====================================================
 
 function garantirAbasPedidos_() {
@@ -372,11 +373,10 @@ function eventosAgendaPedidos_(inicio, fim) {
 
 /**
  * Antes de salvar um pedido novo: em que grupo cada item entra (categoria ou
- * Interno; cada grupo vira um pedido) e os pedidos em aberto que podem
- * recebê-lo -- os que já têm item do mesmo grupo e do mesmo fornecedor (item
- * sem fornecedor: basta o grupo).
- * itens: [{ pecaId, fornecedor }]. Retorna { grupos: [{ nome, indices }],
- * juntar: [{ grupo, fornecedor, indices, pedidos }] } (indices = posição em itens).
+ * Interno) e o pedido em aberto que recebe o grupo: o mais recente que só tem
+ * itens desse grupo, de qualquer fornecedor. Sem um, o grupo vira pedido novo.
+ * itens: [{ pecaId, fornecedor }]. Retorna { grupos: [{ nome, indices,
+ * pedido: { id, data, dataAgendada, qtdItens } | null }] } (indices = posição em itens).
  */
 function prepararPedidoNovo(itens) {
   const semAcesso = semPermissao_('nav-pedidos-view'); if (semAcesso) return semAcesso;
@@ -384,35 +384,26 @@ function prepararPedidoNovo(itens) {
     const pecas = mapaPecasPedido_();
     const internos = fornecedoresInternosPedido_();
     const lista = (itens || []).map(function (it, i) { return { pecaId: Number(it.pecaId), fornecedor: String(it.fornecedor || '').trim(), indice: i }; });
-    const indices = function (l) { return l.map(function (it) { return it.indice; }); };
     const grupos = agruparItensPedido_(lista, pecas, internos);
 
     const todosItens = ReadPedidosItens();
     const abertos = ReadPedidos().filter(function (l) { return Number(l[pedidoIdCol]) && pedidoEmAberto_(l); }).map(function (l) {
       const its = itensAtivosPedido_(Number(l[pedidoIdCol]), todosItens);
-      const tem = {};
-      its.forEach(function (i) {
-        const g = grupoItemPedido_(pecas[Number(i[pedidoItemPecaIdCol])], i[pedidoItemFornecedorCol], internos).chave;
-        tem[g] = true;
-        tem[g + '|' + chaveFornecedorPedido_(i[pedidoItemFornecedorCol])] = true;
-      });
-      return { tem: tem, resumo: { id: Number(l[pedidoIdCol]), data: String(l[pedidoDataCol] || ''), dataAgendada: String(l[pedidoDtAgendadaCol] || ''), qtdItens: its.length } };
-    });
-
-    const juntar = [];
-    grupos.forEach(function (g) {
-      const porFornecedor = {};
-      g.itens.forEach(function (it) {
-        const k = chaveFornecedorPedido_(it.fornecedor);
-        (porFornecedor[k] || (porFornecedor[k] = { grupo: g.nome, fornecedor: it.fornecedor, itens: [] })).itens.push(it);
-      });
-      Object.keys(porFornecedor).forEach(function (k) {
-        const pedidos = abertos.filter(function (p) { return p.tem[k ? g.chave + '|' + k : g.chave]; }).map(function (p) { return p.resumo; });
-        const f = porFornecedor[k];
-        if (pedidos.length) juntar.push({ grupo: f.grupo, fornecedor: f.fornecedor, indices: indices(f.itens), pedidos: pedidos });
-      });
-    });
-    return { sucesso: true, grupos: grupos.map(function (g) { return { nome: g.nome, indices: indices(g.itens) }; }), juntar: juntar };
+      const chaves = new Set(its.map(function (i) {
+        return grupoItemPedido_(pecas[Number(i[pedidoItemPecaIdCol])], i[pedidoItemFornecedorCol], internos).chave;
+      }));
+      return {
+        grupo: chaves.size === 1 ? [...chaves][0] : '',   // pedido antigo com categorias misturadas não recebe itens
+        resumo: { id: Number(l[pedidoIdCol]), data: String(l[pedidoDataCol] || ''), dataAgendada: String(l[pedidoDtAgendadaCol] || ''), qtdItens: its.length }
+      };
+    }).sort(function (a, b) { return b.resumo.id - a.resumo.id; });
+    return {
+      sucesso: true,
+      grupos: grupos.map(function (g) {
+        const aberto = abertos.find(function (p) { return p.grupo === g.chave; });
+        return { nome: g.nome, indices: g.itens.map(function (it) { return it.indice; }), pedido: aberto ? aberto.resumo : null };
+      })
+    };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }
@@ -639,7 +630,7 @@ function unirPedidos(idsInput, destinoInput) {
 }
 
 /**
- * Pedido novo com itens que vão para pedidos em aberto do mesmo fornecedor:
+ * Pedido novo com itens que vão para pedidos em aberto do mesmo grupo:
  * item repetido soma a quantidade (o preço informado agora substitui o
  * anterior) e os demais itens (restantes) viram pedido novo. Sem
  * restantes, a observação e a data agendada (se o pedido não tiver uma)

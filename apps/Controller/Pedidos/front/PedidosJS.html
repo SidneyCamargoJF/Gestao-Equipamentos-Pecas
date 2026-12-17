@@ -719,10 +719,10 @@ function atualizarValorTotalPedido() {
   if (el) el.textContent = pedidoItens.length ? 'Valor total estimado: ' + formatarValorPedido(total) : '';
 }
 
-// Pedido novo: pergunta se os itens entram nos pedidos em aberto da mesma
-// categoria e fornecedor (marca juntarAo neles) e, se o resto virar mais de um
-// pedido, mostra a separação antes de gravar. Devolve false se a pessoa
-// cancelou (nada é salvo).
+// Pedido novo: cada categoria (e o grupo Interno) entra no pedido em aberto
+// que já existe para ela (marca juntarAo) ou vira um pedido novo. Havendo
+// junção ou mais de um pedido, mostra o resumo antes de gravar. Devolve false
+// se a pessoa cancelou (nada é salvo).
 async function confirmarSeparacaoPedido(itens) {
   let r;
   exibirModal('processando');
@@ -730,25 +730,19 @@ async function confirmarSeparacaoPedido(itens) {
   finally { fecharModal('processando'); }
   if (!r || r.sucesso === false) throw new Error((r && r.mensagem) || 'sem resposta');
   const plural = function (n) { return n + (n === 1 ? ' item' : ' itens'); };
-  for (const f of r.juntar || []) {
-    const qtd = f.indices.length;
-    const quem = f.grupo + (f.fornecedor ? ' / ' + f.fornecedor : '');
-    const v = await pedirEscolhaModal(quem + ': já há ' + (f.pedidos.length === 1 ? 'o pedido nº ' + f.pedidos[0].id : f.pedidos.length + ' pedidos') + ' em aberto. Quer juntar ' +
-      (qtd === 1 ? 'este item' : 'estes ' + qtd + ' itens') + ' em vez de fazer outro pedido? Item repetido tem a quantidade somada.', {
-      titulo: 'Juntar ao pedido em aberto?', confirmar: 'Continuar', cancelar: 'Voltar', rotulo: 'O que fazer',
-      opcoes: f.pedidos.map(function (p) {
-        return { valor: String(p.id), texto: 'Juntar ao pedido nº ' + p.id + ' (' + p.data + ', ' + plural(p.qtdItens) + (p.dataAgendada ? ', agendado para ' + p.dataAgendada : '') + ')' };
-      }).concat([{ valor: '0', texto: 'Não juntar: fazer um pedido novo' }])
-    });
-    if (v === null) return false;
-    f.indices.forEach(function (i) { itens[i].juntarAo = Number(v) || 0; });
-  }
-  const novos = (r.grupos || []).map(function (g) { return { nome: g.nome, qtd: g.indices.filter(function (i) { return !itens[i].juntarAo; }).length }; })
-    .filter(function (g) { return g.qtd; });
-  if (novos.length < 2) return true;
-  return confirmarModal('Vão ser criados ' + novos.length + ' pedidos, um por categoria:\n\n' +
-    novos.map(function (g) { return '• ' + g.nome + ': ' + plural(g.qtd); }).join('\n') +
-    '\n\nA data, o agendamento e a observação valem para todos.', { titulo: 'Separar por categoria', confirmar: 'Salvar pedidos', cancelar: 'Voltar' });
+  const grupos = r.grupos || [];
+  grupos.forEach(function (g) { g.indices.forEach(function (i) { itens[i].juntarAo = g.pedido ? g.pedido.id : 0; }); });
+  const novos = grupos.filter(function (g) { return !g.pedido; }).length;
+  if (grupos.length < 2 && novos === grupos.length) return true;
+  return confirmarModal('Os itens serão separados por categoria, e os de fornecedor interno ficam juntos:\n\n' +
+    grupos.map(function (g) {
+      return '• ' + g.nome + ': ' + plural(g.indices.length) + ' → ' + (g.pedido
+        ? 'junta ao pedido nº ' + g.pedido.id + ', em aberto (' + g.pedido.data + ', ' + plural(g.pedido.qtdItens) + (g.pedido.dataAgendada ? ', agendado para ' + g.pedido.dataAgendada : '') + ')'
+        : 'pedido novo');
+    }).join('\n') +
+    (novos < grupos.length ? '\n\nItem repetido do mesmo fornecedor tem a quantidade somada no pedido em aberto.' : '') +
+    (novos ? '\n\nA data, o agendamento e a observação valem para ' + (novos === 1 ? 'o pedido novo.' : 'todos os pedidos novos.') : ''),
+    { titulo: 'Salvar por categoria', confirmar: 'Salvar', cancelar: 'Voltar' });
 }
 
 function chaveFornecedorPedido(nome) {
