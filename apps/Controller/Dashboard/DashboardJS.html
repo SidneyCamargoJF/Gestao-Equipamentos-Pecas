@@ -303,6 +303,8 @@ function filtrarProximasDash(modo) {
   document.querySelectorAll('[data-prox-modo]').forEach(b => b.classList.toggle('ativo', b.getAttribute('data-prox-modo') === modo));
 }
 
+let proximasDash = { abrir: [], agendar: [], admin: false };   // última carga do painel
+
 async function renderDashboardProximasManutencoes() {
   const abrirEl = document.getElementById('dashProxAbrir');
   const agendarEl = document.getElementById('dashProxAgendar');
@@ -310,6 +312,7 @@ async function renderDashboardProximasManutencoes() {
   try {
     const d = await runServerFunction('buscarProximasManutencoes');
     if (!d || d.sucesso === false) throw new Error(d ? d.mensagem : 'sem resposta');
+    proximasDash = d;
     const comps = d.competencias || [];
     const sub = document.getElementById('dashProxCompetencias');
     if (sub) sub.textContent = (comps.length ? '(' + comps.map(competenciaTextoDash).join(' e ') + ')' : '') +
@@ -330,10 +333,12 @@ async function renderDashboardProximasManutencoes() {
           const texto = 'Contrato <strong>' + escapeHtml(p.numero) + '</strong> — ' + escapeHtml(p.empresa) + ' · ' + p.equipamentos + ' equipamento' +
             (p.equipamentos === 1 ? '' : 's') + ' · prevista ' + (p.prazo === 'data_base' ? 'para ' : 'até ') + escapeHtml(p.dataPrevista) +
             (p.atrasado ? ' <strong class="dash-prox-alerta">sem chamado</strong>' : '');
-          // administrador escolhe para quais contratos gerar
+          // administrador/diretor: a caixa escolhe para o "Gerar chamados";
+          // clicar no texto cria e abre o chamado só daquele contrato
           return d.admin
-            ? '<li><label class="dash-prox-sel"><input type="checkbox" checked data-comp="' + comp + '" value="' + Number(p.contratoId) + '" data-numero="' +
-              escapeHtml(p.numero) + '" onchange="atualizarSelecaoPreventivasDash(\'' + comp + '\')"> <span>' + texto + '</span></label></li>'
+            ? '<li><div class="dash-prox-sel"><input type="checkbox" checked data-comp="' + comp + '" value="' + Number(p.contratoId) + '" data-numero="' +
+              escapeHtml(p.numero) + '" aria-label="Selecionar o contrato ' + escapeHtml(p.numero) + '" onchange="atualizarSelecaoPreventivasDash(\'' + comp + '\')"> ' +
+              '<button type="button" class="dash-prox-link" title="Criar e abrir o chamado desta preventiva" onclick="abrirPreventivaDash(' + Number(p.contratoId) + ', \'' + comp + '\')">' + texto + '</button></div></li>'
             : '<li>' + texto + '</li>';
         }).join('') + '</ul>' +
         (d.admin ? '<div class="dash-prox-rodape">' +
@@ -350,12 +355,12 @@ async function renderDashboardProximasManutencoes() {
     // agendar: cada chamado aberto, com o último contato e os botões
     agendarEl.innerHTML = d.agendar.length ? '<ul class="dash-lista-simples dash-prox-lista">' + d.agendar.map(c =>
       '<li class="' + (c.atrasado ? 'dash-prox-atrasado' : '') + '">' +
-        '<span class="dash-prox-texto"><strong>#' + Number(c.id) + '</strong> ' + escapeHtml(c.assunto) +
+        '<button type="button" class="dash-prox-link dash-prox-texto" title="E-mail de agendamento para a empresa" onclick="agendarManutencaoDash(' + Number(c.id) + ')"><strong>#' + Number(c.id) + '</strong> ' + escapeHtml(c.assunto) +
         (c.empresa ? ' — ' + escapeHtml(c.empresa) : '') + '<br><small>' +
         (c.dataPrevista ? 'Prevista até ' + escapeHtml(c.dataPrevista) + (c.atrasado ? ' <strong class="dash-prox-alerta">atrasada</strong>' : '') : 'Sem data prevista') +
         (c.emAndamento ? ' · <strong>em andamento</strong>' : '') +
         ' · ' + (c.ultimoEmail ? '📧 e-mail enviado em ' + escapeHtml(c.ultimoEmail.enviadoEm) : '<span class="dash-prox-alerta">sem contato com a empresa</span>') +
-        '</small></span>' +
+        '</small></button>' +
         '<span class="dash-prox-acoes">' +
           '<button type="button" class="dash-prox-acao" title="E-mail de agendamento para a empresa" onclick="agendarManutencaoDash(' + Number(c.id) + ')">' + DASH_ICONE_EMAIL + '</button>' +
           '<button type="button" class="dash-prox-acao" title="Ver o chamado" onclick="irParaChamadoDash(' + Number(c.id) + ')">' + DASH_ICONE_VER + '</button>' +
@@ -404,6 +409,48 @@ async function gerarPreventivasDash(competencia) {
   }
   renderDashboardManutencao();
   renderDashboardProximasManutencoes();
+}
+
+// Clique num contrato de "Abrir chamado": cria o chamado da preventiva
+// daquele mês (a mesma geração, com equipamentos e checklist) e abre ele.
+// confirmado: a escolha pelo título já serve de confirmação.
+async function abrirPreventivaDash(contratoId, competencia, confirmado) {
+  const p = proximasDash.abrir.find(x => Number(x.contratoId) === Number(contratoId) && x.competencia === competencia);
+  if (!p) return;
+  if (!confirmado && !(await confirmarModal('Contrato ' + p.numero + (p.empresa ? ' — ' + p.empresa : '') + ', preventiva de ' + competenciaTextoDash(competencia) +
+    ' (' + p.equipamentos + ' equipamento' + (p.equipamentos === 1 ? '' : 's') + ').', { titulo: 'Criar o chamado desta preventiva?', confirmar: 'Criar chamado' }))) return;
+  let r = null;
+  try { r = await runServerFunction('gerarPreventivasDoMesManual', competencia, [Number(contratoId)]); }
+  catch (e) { alert('Erro ao conectar com o servidor.'); return; }
+  const criado = r && r.sucesso && (r.detalhes || []).find(x => x.chamadoId);
+  if (criado) { irParaChamadoDash(criado.chamadoId); return; }
+  const motivo = r && r.sucesso && r.detalhes && r.detalhes[0] ? 'Nenhum chamado criado: ' + r.detalhes[0].situacao + '.' : '';
+  mostrarMensagem(motivo || (r && r.mensagem) || 'Não foi possível criar o chamado.', r && r.sucesso ? 'aviso' : 'erro');
+  renderDashboardManutencao();
+  renderDashboardProximasManutencoes();
+}
+
+// Título "Abrir chamado": escolhe o contrato na lista
+async function abrirPreventivaTituloDash() {
+  const lista = proximasDash.abrir;
+  if (!lista.length) { mostrarMensagem('Nenhuma preventiva prevista sem chamado.', 'info'); return; }
+  if (!proximasDash.admin) { mostrarMensagem('Somente administradores e diretores podem criar os chamados de preventiva.', 'aviso'); return; }
+  const v = await pedirEscolhaModal('O chamado é criado com os equipamentos e o checklist do contrato.', {
+    titulo: 'Abrir chamado de preventiva', confirmar: 'Criar chamado', rotulo: 'Preventiva',
+    opcoes: lista.map((p, i) => ({ valor: String(i), texto: competenciaTextoDash(p.competencia) + ' — ' + p.numero + (p.empresa ? ' — ' + p.empresa : '') + (p.atrasado ? ' (atrasada)' : '') }))
+  });
+  if (v !== null && lista[v]) abrirPreventivaDash(lista[v].contratoId, lista[v].competencia, true);
+}
+
+// Título "Agendar com a empresa": escolhe o chamado na lista
+async function agendarTituloDash() {
+  const lista = proximasDash.agendar;
+  if (!lista.length) { mostrarMensagem('Nenhuma preventiva aberta aguardando agendamento.', 'info'); return; }
+  const v = await pedirEscolhaModal('Abre o e-mail de agendamento para a empresa; nada é enviado antes de você conferir.', {
+    titulo: 'Agendar com a empresa', confirmar: 'Abrir e-mail', rotulo: 'Chamado',
+    opcoes: lista.map(c => ({ valor: String(c.id), texto: '#' + c.id + ' ' + c.assunto + (c.empresa ? ' — ' + c.empresa : '') + (c.atrasado ? ' (atrasada)' : '') }))
+  });
+  if (v) agendarManutencaoDash(Number(v));
 }
 
 // E-mail para a empresa já com o modelo de agendamento

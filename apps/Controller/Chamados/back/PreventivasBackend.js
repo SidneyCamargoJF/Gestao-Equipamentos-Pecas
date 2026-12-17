@@ -165,7 +165,7 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
     if (!contratosComPreventiva.has(contratoId)) return;
 
     const numero = String(c[contractNumberCol] || '');
-    const registrar = function (situacao) { detalhes.push({ contratoId: contratoId, numero: numero, situacao: situacao }); };
+    const registrar = function (situacao, idGerado) { detalhes.push({ contratoId: contratoId, numero: numero, situacao: situacao, chamadoId: idGerado || null }); };
 
     const dataBase = parseDataFlex(c[contractDataBasePreventivaCol]) || ini;
     const m = mesesDesdeBase(dataBase, comp.ano, comp.mes);
@@ -228,7 +228,7 @@ function gerarPreventivasDoMes_(competenciaInformada, contratoIds) {
         ]);
       });
     });
-    registrar('gerada: chamado ' + chamadoId + ', ' + equipComItens.length + ' equipamento(s), ' + totalItens + ' item(ns)');
+    registrar('gerada: chamado ' + chamadoId + ', ' + equipComItens.length + ' equipamento(s), ' + totalItens + ' item(ns)', chamadoId);
   });
 
   // ---- gravação em lote
