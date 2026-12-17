@@ -9,7 +9,7 @@
             <button type="button" class="btn-secondary" onclick="limparFiltrosEstoque()">Limpar</button>
             <button type="button" class="btn-success" onclick="abrirMovimentoEstoqueUI('saida')">+ Movimentação</button>
             <button type="button" class="btn-primary" onclick="consultarEstoque()">Consultar</button>
-            <button type="button" class="btn-primary" id="estBtnGerarPedido" onclick="abrirConfirmacaoGerarPedidoUI()" title="Usa as quantidades anotadas em Qtd. a pedir; sem nenhuma, sugere os itens abaixo do mínimo">📝 Gerar lista de pedidos</button>
+            <button type="button" class="btn-primary" id="estBtnGerarPedido" onclick="abrirConfirmacaoGerarPedidoUI()" title="Usa as quantidades anotadas em Qtd. a pedir; sem nenhuma, sugere os itens abaixo do mínimo, até a quantidade ideal">📝 Gerar lista de pedidos</button>
           </div>
         </div>
       </div>
@@ -62,7 +62,7 @@
         </form>
 
         <div class="est-barra-pedir">
-          <button type="button" class="btn-secondary" id="estBtnAbaixoMinimo" onclick="selecionarAbaixoMinimoUI()" title="Preenche a Qtd. a pedir dos itens da lista com o que falta para o estoque mínimo">☑️ Selecionar abaixo do mínimo</button>
+          <button type="button" class="btn-secondary" id="estBtnAbaixoIdeal" onclick="selecionarAbaixoIdealUI()" title="Preenche a Qtd. a pedir dos itens da lista com o que falta para a quantidade ideal (sem ela, para o estoque mínimo)">☑️ Selecionar abaixo do ideal</button>
           <div class="est-anotados" id="estAnotados" hidden>
             <span id="estAnotadosTexto"></span>
             <button type="button" class="btn-secondary" onclick="limparAnotacoesPedidoUI()">Limpar quantidades</button>
@@ -72,7 +72,7 @@
         <div class="table-wrapper">
           <table class="data-table">
             <thead>
-              <tr><th>Item</th><th>Tipo</th><th>Categoria</th><th>Marca / modelo</th><th>Saldo</th><th>Mínimo</th><th title="Anote quanto pedir e depois clique em Gerar lista de pedidos">Qtd. a pedir</th><th>Situação</th><th>Última movimentação</th><th>Ações</th></tr>
+              <tr><th>Item</th><th>Tipo</th><th>Categoria</th><th>Marca / modelo</th><th>Saldo</th><th>Mínimo</th><th title="Até onde o pedido repõe o item; vazio = usa o mínimo">Ideal</th><th title="Anote quanto pedir e depois clique em Gerar lista de pedidos">Qtd. a pedir</th><th>Situação</th><th>Última movimentação</th><th>Ações</th></tr>
             </thead>
             <tbody id="estoqueTableBody"></tbody>
           </table>

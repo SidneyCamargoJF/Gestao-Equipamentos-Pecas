@@ -89,15 +89,16 @@
     if (estoqueItens.length) renderTabelaEstoque();
   }
 
-  // "Selecionar abaixo do mínimo": anota em cada item da lista o que falta para
-  // chegar ao mínimo, descontando o que já está em pedido aberto. Não mexe no
+  // "Selecionar abaixo do ideal": anota em cada item da lista o que falta para a
+  // quantidade ideal (sem ela, para o mínimo), descontando o que já está em pedido aberto. Não mexe no
   // que já estava anotado.
-  async function selecionarAbaixoMinimoUI() {
+  async function selecionarAbaixoIdealUI() {
     if (!estoqueItens.length) await consultarEstoque();
     let novos = 0, jaAnotados = 0, jaPedidos = 0;
     estoqueItens.forEach(it => {
-      if (it.minimo === '') return;
-      const falta = Number(it.minimo) - Number(it.saldo);
+      const alvo = it.ideal !== '' && it.ideal !== undefined ? it.ideal : it.minimo;
+      if (alvo === '') return;
+      const falta = Number(alvo) - Number(it.saldo);
       if (!(falta > 0)) return;
       if (estoqueAnotados[it.id]) { jaAnotados++; return; }
       const pedir = Math.round((falta - (Number(it.emPedido) || 0)) * 10000) / 10000;
@@ -109,7 +110,7 @@
     const partes = [];
     if (jaAnotados) partes.push(jaAnotados + (jaAnotados === 1 ? ' já estava anotado e não mudou.' : ' já estavam anotados e não mudaram.'));
     if (jaPedidos) partes.push(jaPedidos + (jaPedidos === 1 ? ' já tem' : ' já têm') + ' em pedido aberto o que falta.');
-    mostrarMensagem((novos ? novos + (novos === 1 ? ' item selecionado' : ' itens selecionados') + ' com a quantidade que falta para o mínimo. Confira e clique em "Gerar lista de pedidos".'
+    mostrarMensagem((novos ? novos + (novos === 1 ? ' item selecionado' : ' itens selecionados') + ' com a quantidade que falta para o ideal. Confira e clique em "Gerar lista de pedidos".'
       : 'Nenhum item novo para selecionar na lista.') + (partes.length ? '\n' + partes.join('\n') : ''), novos ? 'sucesso' : 'aviso');
   }
 
@@ -131,7 +132,7 @@
   async function consultarEstoque() {
     registrarConsulta(consultarEstoque);
     const tbody = document.getElementById('estoqueTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;"><span class="spinner"></span>Carregando...</td></tr>';
     const v = id => (document.getElementById(id) || {}).value || '';
     try {
       const r = await runServerFunction('listarEstoque', { texto: v('estFiltroTexto').trim(), tipo: v('estFiltroTipo'), situacao: v('estFiltroSituacao') });
@@ -143,7 +144,7 @@
       renderTabelaEstoque();
     } catch (e) {
       console.error('Erro ao consultar o estoque:', e);
-      if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Erro ao buscar o estoque.</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;">Erro ao buscar o estoque.</td></tr>';
     }
   }
 
@@ -162,7 +163,7 @@
     const tbody = document.getElementById('estoqueTableBody');
     if (!tbody) return;
     if (!estoqueItens.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Nenhum item encontrado.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;">Nenhum item encontrado.</td></tr>';
       return;
     }
     tbody.innerHTML = estoqueItens.map(it => {
@@ -177,6 +178,7 @@
         <td>${estEsc([it.marca, it.modelo].filter(Boolean).join(' / '))}</td>
         <td class="est-num"><strong>${estQtd(it.saldo)}</strong> <small>${estEsc(it.unidade)}</small></td>
         <td class="est-num">${it.minimo === '' ? '—' : estQtd(it.minimo)}</td>
+        <td class="est-num">${it.ideal === '' || it.ideal === undefined ? '—' : estQtd(it.ideal)}</td>
         <td><input type="number" min="0" step="any" inputmode="decimal" data-ignorar-alteracao class="est-pedir${estoqueAnotados[it.id] ? ' est-pedir--anotado' : ''}" value="${estoqueAnotados[it.id] || ''}" aria-label="Quantidade a pedir de ${estEsc(it.nome)}" oninput="anotarQtdPedir(${Number(it.id)}, this)" onchange="estConferirQtdPedir(${Number(it.id)}, this)" onkeydown="estProximaQtdPedir(event)">${it.emPedido > 0 ? `<small class="est-em-pedido" title="Já está em pedido de compra em aberto (nº ${estEsc((it.pedidosAbertos || []).join(', '))})">Em pedido: <strong>${estQtd(it.emPedido)}</strong> ${estEsc(it.unidade)}</small>` : ''}</td>
         <td>${badge}</td>
         <td>${estEsc(it.ultimaMovimentacao)}</td>
@@ -185,7 +187,7 @@
           <button class="btn-acao" title="Saída" onclick="abrirMovimentoEstoqueUI('saida', ${Number(it.id)})">➖</button>
           <button class="btn-acao" title="Ajuste de inventário" onclick="abrirMovimentoEstoqueUI('ajuste', ${Number(it.id)})">⚖️</button>
           <button class="btn-acao" title="Movimentações do item" onclick="trocarPagina('estoque-movimentos-view', ${Number(it.id)})">📜</button>
-          <button class="btn-acao" title="Estoque mínimo e unidade" onclick="abrirParametrosEstoqueUI(${Number(it.id)})">⚙️</button>
+          <button class="btn-acao" title="Estoque mínimo, quantidade ideal e unidade" onclick="abrirParametrosEstoqueUI(${Number(it.id)})">⚙️</button>
         </td>
       </tr>`;
     }).join('');
@@ -319,13 +321,14 @@
     if (document.getElementById('page-estoque-movimentos-view')?.classList.contains('active')) consultarMovimentosEstoque();
   }
 
-  // ===== estoque mínimo e unidade =====
+  // ===== estoque mínimo, quantidade ideal e unidade =====
   function abrirParametrosEstoqueUI(pecaId) {
     const it = estoqueItens.find(i => Number(i.id) === Number(pecaId));
     if (!it) return;
     estoqueParamPeca = it.id;
     document.getElementById('estParamItem').textContent = it.nome;
     document.getElementById('estParamMinimo').value = it.minimo === '' ? '' : it.minimo;
+    document.getElementById('estParamIdeal').value = it.ideal === undefined ? '' : it.ideal;
     document.getElementById('estParamUnidade').value = it.unidade || 'UN';
     exibirModal('modalParametrosEstoque');
     if (typeof marcarEstadoModal === 'function') marcarEstadoModal('modalParametrosEstoque');
@@ -334,6 +337,7 @@
   async function salvarParametrosEstoqueUI() {
     const r = await runServerFunction('salvarParametrosEstoque', {
       pecaId: estoqueParamPeca, estoqueMinimo: document.getElementById('estParamMinimo').value.trim(),
+      quantidadeIdeal: document.getElementById('estParamIdeal').value.trim(),
       unidade: document.getElementById('estParamUnidade').value.trim()
     });
     if (!r || r.sucesso === false) { alert(r ? r.mensagem : 'Erro ao gravar.'); return; }
@@ -428,12 +432,12 @@
     const itens = (r.itens || []).map(it => Object.assign(it, { anotado: temAnotados }));
     if (!itens.length) {
       alert(temAnotados ? 'Os itens anotados não estão mais no cadastro. Limpe as quantidades e anote de novo.'
-        : 'Nenhum item está abaixo do mínimo no momento. Para pedir outros itens, anote a quantidade na coluna "Qtd. a pedir".');
+        : 'Nenhum item abaixo do mínimo precisa de pedido no momento (os que já têm em pedido aberto o que falta não entram). Para pedir outros itens, anote a quantidade na coluna "Qtd. a pedir".');
       return;
     }
     const fora = temAnotados ? Object.keys(anotados).length - itens.length : 0;
     const texto = (temAnotados ? 'Estes itens vão entrar no pedido, com a quantidade que você anotou:\n\n'
-      : 'Estes itens vão entrar no pedido, com a quantidade sugerida pra voltar ao mínimo:\n\n') +
+      : 'Estes itens vão entrar no pedido, com a quantidade que falta para o ideal (ou para o mínimo, sem ideal definido):\n\n') +
       itens.map(it => '• ' + it.nome + (it.marca ? ' (' + [it.marca, it.modelo].filter(Boolean).join(' ') + ')' : '') +
         ' — atual: ' + estQtd(it.saldoAtual) + ' ' + (it.unidade || 'UN') + (temAnotados ? ', pedir: ' : ', sugestão: ') + estQtd(it.quantidade) + ' ' + (it.unidade || 'UN') +
         (it.emPedido > 0 ? ' (já em pedido aberto: ' + estQtd(it.emPedido) + ' ' + (it.unidade || 'UN') + ')' : '')).join('\n') +

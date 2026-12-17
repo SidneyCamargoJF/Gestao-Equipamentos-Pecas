@@ -220,6 +220,7 @@
         const estoque = `
             ${linha('Saldo atual', String(est.saldo === undefined ? 0 : est.saldo).replace('.', ',') + unidade)}
             ${linha('Estoque mínimo', est.minimo === '' || est.minimo === undefined ? '' : String(est.minimo).replace('.', ',') + unidade)}
+            ${linha('Quantidade ideal', est.ideal === '' || est.ideal === undefined ? '' : String(est.ideal).replace('.', ',') + unidade)}
             ${linha('Última movimentação', est.ultimaMovimentacao)}`;
 
         const historico = hist.length

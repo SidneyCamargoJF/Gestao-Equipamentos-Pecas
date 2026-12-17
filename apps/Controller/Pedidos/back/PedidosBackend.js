@@ -120,7 +120,8 @@ function mapaPecasPedido_() {
 
 /**
  * Itens abaixo do mínimo ou zerados, prontos pra virar um pedido novo:
- * quantidade sugerida = o que falta pra voltar ao mínimo (pelo menos 1).
+ * quantidade sugerida = o que falta pra quantidade ideal (sem ela, pro
+ * mínimo; pelo menos 1), menos o que já está em pedido aberto.
  * anotados (opcional): { pecaId: quantidade } da coluna "Qtd. a pedir" do
  * Saldo -- com ele vêm só esses itens, com a quantidade anotada.
  */
@@ -142,8 +143,8 @@ function gerarSugestaoPedido(anotados) {
         return (it.movimentado || it.minimo !== '') && (it.situacao === 'abaixo' || it.situacao === 'zerado');
       })
       .map(function (it) {
-        const minimo = it.minimo === '' ? 0 : Number(it.minimo);
-        const faltam = Math.max(1, Math.round((minimo - it.saldo) * 10000) / 10000);
+        const alvo = Number(quantidadeAlvoEstoque_(it.minimo, it.ideal)) || 0;
+        const faltam = Math.round((Math.max(1, alvo - it.saldo) - (it.emPedido || 0)) * 10000) / 10000;
         const p = pecas[Number(it.id)] || {};
         return {
           pecaId: it.id, nome: it.nome, marca: it.marca, modelo: it.modelo, tipo: it.tipo, categoria: it.categoria,
@@ -151,7 +152,8 @@ function gerarSugestaoPedido(anotados) {
           saldoAtual: it.saldo, estoqueMinimo: it.minimo, unidade: it.unidade || 'UN', emPedido: it.emPedido || 0,
           quantidade: comAnotacao ? anotada(it.id) : faltam
         };
-      });
+      })
+      .filter(function (it) { return it.quantidade > 0; });
     return { sucesso: true, itens: itens };
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message, itens: [] };
@@ -164,11 +166,11 @@ function montarItemSugeridoPedido_(pecaId, quantidadeSugerida) {
   const p = pecas[Number(pecaId)];
   if (!p) return null;
   const saldos = saldosEstoque_()[Number(pecaId)] || { saldo: 0 };
-  const params = parametrosEstoque_()[Number(pecaId)] || { minimo: '', unidade: 'UN' };
+  const params = parametrosEstoque_()[Number(pecaId)] || { minimo: '', ideal: '', unidade: 'UN' };
   return {
     pecaId: p.id, nome: p.nome, marca: p.marca, modelo: p.modelo, tipo: p.tipo, categoria: p.categoria,
     fornecedor: p.fornecedor, precoUnitario: p.valor,
-    saldoAtual: saldos.saldo, estoqueMinimo: params.minimo, unidade: params.unidade || 'UN',
+    saldoAtual: saldos.saldo, estoqueMinimo: params.minimo, quantidadeAlvo: quantidadeAlvoEstoque_(params.minimo, params.ideal), unidade: params.unidade || 'UN',
     quantidade: quantidadeSugerida === undefined ? 1 : quantidadeSugerida
   };
 }

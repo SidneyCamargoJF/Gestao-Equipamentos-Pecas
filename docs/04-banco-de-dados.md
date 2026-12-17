@@ -386,7 +386,7 @@ Movimentações do estoque; o saldo de cada item é a soma das ativas (entrada +
 | O | Lotação de origem (recebido de outra seção) |
 | P | Setor de origem (opcional) |
 
-**tbl_estoque_parametros** (0-based): ID, ID da peça/material, estoque mínimo (vazio = sem mínimo), unidade, data de alteração.
+**tbl_estoque_parametros** (0-based): ID, ID da peça/material, estoque mínimo (vazio = sem mínimo), unidade, data de alteração, quantidade ideal (vazio = usa o mínimo; coluna nova, criada pela migração ou ao gravar).
 
 ## tbl_pedidos — [PedidosModel.js](../apps/01-Model/PedidosModel.js) (0-based)
 

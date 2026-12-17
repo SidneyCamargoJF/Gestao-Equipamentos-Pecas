@@ -649,7 +649,7 @@
     <div class="modal-overlay" id="modalParametrosEstoque">
       <div class="modal">
         <div class="detalhe-chamado-cabecalho">
-          <h3>⚙️ Estoque mínimo e unidade</h3>
+          <h3>⚙️ Estoque mínimo, ideal e unidade</h3>
           <button type="button" class="btn-modal-fechar" title="Fechar" onclick="fecharModalComAviso('modalParametrosEstoque')">✕</button>
         </div>
         <div class="modal-actions modal-acoes-topo">
@@ -660,6 +660,10 @@
         <div class="field">
           <label class="field__label" for="estParamMinimo">Estoque mínimo (vazio = sem mínimo)</label>
           <input class="field__input" type="text" id="estParamMinimo" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="field__label" for="estParamIdeal">Quantidade ideal (vazio = usa o mínimo)</label>
+          <input class="field__input" type="text" id="estParamIdeal" inputmode="decimal" title="Até onde o pedido repõe o item">
         </div>
         <div class="field">
           <label class="field__label" for="estParamUnidade">Unidade</label>

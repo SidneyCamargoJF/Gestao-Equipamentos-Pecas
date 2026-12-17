@@ -6,7 +6,8 @@
 // - Entradas sem nota (compra externa, recebido de outra seção ou outra
 //   origem: devolução, doação...), saídas (para um chamado, um equipamento ou
 //   outro destino) e ajustes de inventário (contagem), com estorno.
-// - Saída não deixa o saldo negativo. Estoque mínimo e unidade por item.
+// - Saída não deixa o saldo negativo. Estoque mínimo, quantidade ideal e
+//   unidade por item: o mínimo avisa; o ideal é até onde o pedido repõe.
 // =====================================================
 
 const TIPOS_MOV_ESTOQUE = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste de inventário' };
@@ -18,6 +19,7 @@ function garantirAbasEstoque_() {
     criarAbaSeNaoExistir_(estoqueParamTableName, CABECALHO_ESTOQUE_PARAM)
   ];
   garantirColunasEstoqueMov_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueMovTableName));
+  garantirColunasEstoqueParam_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueParamTableName));
   return r;
 }
 
@@ -55,12 +57,23 @@ function saldosEstoque_(movs) {
   return mapa;
 }
 
+function numeroIdealEstoque_(v) {
+  const n = qtdEstoque_(v);
+  return isNaN(n) ? '' : n;
+}
+
+/** Até onde o pedido repõe o item: a quantidade ideal ou, sem ela, o mínimo ('' = nenhum dos dois). */
+function quantidadeAlvoEstoque_(minimo, ideal) {
+  return ideal !== '' && ideal !== undefined ? ideal : minimo;
+}
+
 function parametrosEstoque_() {
   const mapa = {};
   ReadEstoqueParametros().forEach(function (l, i) {
     mapa[Number(l[paramPecaIdCol])] = {
       linha: i + firstLineEstoqueParam,
       minimo: l[paramMinimoCol] === '' ? '' : Number(l[paramMinimoCol]),
+      ideal: numeroIdealEstoque_(l[paramIdealCol]),
       unidade: String(l[paramUnidadeCol] || '')
     };
   });
@@ -97,13 +110,13 @@ function listarEstoque(filtros) {
       .map(function (l) {
         const id = Number(l[partsIdCol]);
         const s = saldos[id] || { saldo: 0, ultimaData: '' };
-        const p = params[id] || { minimo: '', unidade: '' };
+        const p = params[id] || { minimo: '', ideal: '', unidade: '' };
         return {
           id: id, nome: String(l[partsNameCol] || ''), tipo: tipoItemEstoque_(l[partsTipoCol]), marca: String(l[partsBrandCol] || ''),
           modelo: String(l[partsModelCol] || ''), numeroSerie: String(l[partsNSCol] || ''), localizacao: String(l[partsLocalCol] || ''),
           categoria: String(l[partsCategoriaCol] || ''),
           saldo: s.saldo, ultimaMovimentacao: s.ultimaData, movimentado: !!saldos[id],
-          minimo: p.minimo, unidade: p.unidade || 'UN', situacao: situacaoEstoque_(s.saldo, p.minimo),
+          minimo: p.minimo, ideal: p.ideal, unidade: p.unidade || 'UN', situacao: situacaoEstoque_(s.saldo, p.minimo),
           emPedido: emPedidos[id] ? emPedidos[id].quantidade : 0, pedidosAbertos: emPedidos[id] ? emPedidos[id].pedidos : []
         };
       })
@@ -389,7 +402,7 @@ function estornarMovimentoEstoque(idInput, motivo) {
   }
 }
 
-/** dados: { pecaId, estoqueMinimo ('' = sem mínimo), unidade } */
+/** dados: { pecaId, estoqueMinimo ('' = sem mínimo), quantidadeIdeal ('' = usa o mínimo), unidade } */
 function salvarParametrosEstoque(dados) {
   const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
   try {
@@ -403,24 +416,30 @@ function salvarParametrosEstoque(dados) {
         minimo = qtdEstoque_(d.estoqueMinimo);
         if (isNaN(minimo) || minimo < 0) return { sucesso: false, mensagem: 'Estoque mínimo inválido.' };
       }
+      let ideal = '';
+      if (String(d.quantidadeIdeal === undefined || d.quantidadeIdeal === null ? '' : d.quantidadeIdeal).trim() !== '') {
+        ideal = qtdEstoque_(d.quantidadeIdeal);
+        if (isNaN(ideal) || ideal <= 0) return { sucesso: false, mensagem: 'Quantidade ideal inválida.' };
+        if (minimo !== '' && ideal < minimo) return { sucesso: false, mensagem: 'A quantidade ideal não pode ser menor que o estoque mínimo.' };
+      }
       const unidade = String(d.unidade || '').trim().toUpperCase() || 'UN';
-      gravarParametrosEstoque_(pecaId, minimo, unidade);
-      return { sucesso: true, mensagem: 'Estoque mínimo e unidade gravados.' };
+      gravarParametrosEstoque_(pecaId, minimo, unidade, ideal);
+      return { sucesso: true, mensagem: 'Estoque mínimo, quantidade ideal e unidade gravados.' };
     });
   } catch (e) {
     return { sucesso: false, mensagem: 'Erro no servidor: ' + e.message };
   }
 }
 
-/** Grava estoque mínimo ('' = sem mínimo) e unidade do item. Chamar dentro da trava. */
-function gravarParametrosEstoque_(pecaId, minimo, unidade) {
+/** Grava estoque mínimo ('' = sem mínimo), unidade e quantidade ideal (undefined = não muda). Chamar dentro da trava. */
+function gravarParametrosEstoque_(pecaId, minimo, unidade, ideal) {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(estoqueParamTableName);
   const p = parametrosEstoque_()[pecaId];
   if (p) {
-    aba.getRange(p.linha, paramMinimoCol + 1, 1, 3).setValues([[minimo, unidade, hojeEstoque_()]]);
+    aba.getRange(p.linha, paramMinimoCol + 1, 1, 4).setValues([[minimo, unidade, hojeEstoque_(), ideal === undefined ? p.ideal : ideal]]);
   } else {
     const pos = proximoIdTabela(aba, firstLineEstoqueParam);
-    aba.getRange(pos.proximaLinha, 1, 1, numColumnsEstoqueParam).setValues([[pos.novoId, pecaId, minimo, unidade, hojeEstoque_()]]);
+    aba.getRange(pos.proximaLinha, 1, 1, numColumnsEstoqueParam).setValues([[pos.novoId, pecaId, minimo, unidade, hojeEstoque_(), ideal === undefined ? '' : ideal]]);
   }
 }
 

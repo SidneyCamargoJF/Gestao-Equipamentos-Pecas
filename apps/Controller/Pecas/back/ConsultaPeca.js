@@ -164,7 +164,7 @@ function buscarPecaDetalhada(idInput) {
     const movs = (typeof movimentosAtivos_ === 'function') ? movimentosAtivos_().filter(function (m) { return Number(m[movPecaIdCol]) === id; }) : [];
     const saldo = (typeof saldosEstoque_ === 'function') ? (saldosEstoque_(movs)[id] || { saldo: 0, ultimaData: '' }) : { saldo: 0, ultimaData: '' };
     const param = (typeof parametrosEstoque_ === 'function') ? (parametrosEstoque_()[id] || {}) : {};
-    const estoque = { saldo: saldo.saldo, ultimaMovimentacao: saldo.ultimaData, minimo: param.minimo === undefined ? '' : param.minimo, unidade: param.unidade || '' };
+    const estoque = { saldo: saldo.saldo, ultimaMovimentacao: saldo.ultimaData, minimo: param.minimo === undefined ? '' : param.minimo, ideal: param.ideal === undefined ? '' : param.ideal, unidade: param.unidade || '' };
 
     // ----- histórico -----
     const historico = [];

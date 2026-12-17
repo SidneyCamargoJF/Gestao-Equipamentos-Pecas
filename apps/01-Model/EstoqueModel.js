@@ -31,18 +31,19 @@ let movSetorCol = 15            // P -- recebido de outra seção: setor (nome, 
 const CABECALHO_ESTOQUE_MOV = ['ID', 'PECA_ID', 'TIPO', 'QUANTIDADE', 'DATA', 'ORIGEM', 'ORIGEM_ID', 'DOCUMENTO',
   'VALOR_UNITARIO', 'OBSERVACAO', 'USUARIO', 'DATA_CADASTRO', 'DATA_EXCLUSAO', 'FORNECEDOR', 'LOTACAO', 'SETOR']
 
-// ===== tbl_estoque_parametros: mínimo e unidade por item =====
+// ===== tbl_estoque_parametros: mínimo, ideal e unidade por item =====
 let estoqueParamTableName = 'tbl_estoque_parametros'
 let firstLineEstoqueParam = 3
-let numColumnsEstoqueParam = 5
+let numColumnsEstoqueParam = 6
 
 let paramIdCol = 0
 let paramPecaIdCol = 1
 let paramMinimoCol = 2
 let paramUnidadeCol = 3
 let paramDtAlteracaoCol = 4
+let paramIdealCol = 5             // quantidade ideal ('' = usa o mínimo): até onde repor ao fazer o pedido
 
-const CABECALHO_ESTOQUE_PARAM = ['ID', 'PECA_ID', 'ESTOQUE_MINIMO', 'UNIDADE', 'DATA_ALTERACAO']
+const CABECALHO_ESTOQUE_PARAM = ['ID', 'PECA_ID', 'ESTOQUE_MINIMO', 'UNIDADE', 'DATA_ALTERACAO', 'QUANTIDADE_IDEAL']
 
 // Aba criada antes das colunas novas: completa as colunas e o cabeçalho
 function garantirColunasEstoqueMov_(aba) {
@@ -53,6 +54,14 @@ function garantirColunasEstoqueMov_(aba) {
     const cab = aba.getRange(linhaCab, c + 1);
     if (!String(cab.getValue() || '').trim()) cab.setValue(CABECALHO_ESTOQUE_MOV[c]);
   });
+}
+
+// Aba criada antes da QUANTIDADE_IDEAL: completa a coluna e o cabeçalho
+function garantirColunasEstoqueParam_(aba) {
+  if (!aba) return;
+  if (aba.getMaxColumns() < numColumnsEstoqueParam) aba.insertColumnsAfter(aba.getMaxColumns(), numColumnsEstoqueParam - aba.getMaxColumns());
+  const cab = aba.getRange(linhaCabecalhoAba_(aba, numColumnsEstoqueParam), paramIdealCol + 1);
+  if (!String(cab.getValue() || '').trim()) cab.setValue(CABECALHO_ESTOQUE_PARAM[paramIdealCol]);
 }
 
 function ReadEstoqueMovimentos() { return lerAbaDatas_(estoqueMovTableName, firstLineEstoqueMov, numColumnsEstoqueMov) }

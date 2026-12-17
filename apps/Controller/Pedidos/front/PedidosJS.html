@@ -407,7 +407,7 @@ async function renderPedidoForm(param) {
           alert((r && r.mensagem) || 'Erro ao gerar a sugestão de pedido.');
         } else {
           pedidoItens = r.itens || [];
-          if (!pedidoItens.length) alert('Nenhum item está abaixo do mínimo no momento. Inclua itens manualmente, se quiser mesmo assim gerar um pedido.');
+          if (!pedidoItens.length) alert('Nenhum item abaixo do mínimo precisa de pedido no momento. Inclua itens manualmente, se quiser mesmo assim gerar um pedido.');
         }
       } catch (e) {
         console.error('Erro ao gerar sugestão de pedido:', e);
@@ -605,8 +605,8 @@ async function escolherProdutoPedido(opcao) {
   try {
     if (!r || r.sucesso === false) { preencherCamposItemPedido(null); alert((r && r.mensagem) || 'Erro ao buscar o item.'); return; }
     const item = r.item;
-    // abaixo do mínimo: já sugere o que falta pra voltar a ele
-    const falta = item.estoqueMinimo === '' || item.estoqueMinimo === undefined ? 0 : Number(item.estoqueMinimo) - Number(item.saldoAtual);
+    // já sugere o que falta para a quantidade ideal (sem ela, para o mínimo)
+    const falta = item.quantidadeAlvo === '' || item.quantidadeAlvo === undefined ? 0 : Number(item.quantidadeAlvo) - Number(item.saldoAtual);
     item.quantidade = falta > 0 ? Math.round(falta * 10000) / 10000 : 1;
     preencherCamposItemPedido(item);
     document.getElementById('pedidoItemQuantidade').focus();
