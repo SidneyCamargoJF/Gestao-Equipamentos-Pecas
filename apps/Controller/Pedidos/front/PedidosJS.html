@@ -341,11 +341,16 @@ async function renderPedidoForm(param) {
           };
         });
       } else {
-        alert((r && r.mensagem) || 'Pedido não encontrado.');
+        // volta para a lista: o formulário vazio salvaria um pedido novo
+        alert((r && r.mensagem) || 'O servidor não devolveu os dados do pedido #' + param + '.');
+        trocarPagina('pedidos-view');
+        return;
       }
     } catch (e) {
       console.error('Erro ao carregar pedido:', e);
-      alert('Erro ao carregar pedido para edição.');
+      alert('Erro ao carregar o pedido para edição' + (e && e.message ? ': ' + e.message : '.'));
+      trocarPagina('pedidos-view');
+      return;
     }
   }
 

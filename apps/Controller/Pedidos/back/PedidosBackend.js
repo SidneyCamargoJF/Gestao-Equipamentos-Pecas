@@ -32,10 +32,12 @@ function numeroPedido_(v) {
   return isFinite(n) ? n : '';
 }
 
-// Valor da peça pode estar como texto na planilha ("R$ 1.234,56"); nunca
-// devolve NaN, que não é um valor seguro para mandar à tela.
+// Número vindo da planilha (preço, saldo, mínimo, total) pode estar como
+// texto ("R$ 1.234,56"), data (célula com formato trocado) ou erro (#NUM!);
+// nunca devolve NaN: com ele a resposta pode chegar vazia à tela.
 function valorPecaPedido_(v) {
   if (typeof v === 'number') return isFinite(v) ? v : '';
+  if (String(v || '').indexOf('/') !== -1) return '';   // data no lugar do número
   let t = String(v === null || v === undefined ? '' : v).replace(/[^\d,.\-]/g, '');
   if (t.indexOf(',') !== -1) t = t.replace(/\./g, '').replace(',', '.');
   const n = t === '' ? NaN : Number(t);
@@ -201,7 +203,7 @@ function listarPedidos(filtros) {
           id: id, data: String(l[pedidoDataCol] || ''), status: statusPedido_(l[pedidoStatusCol]),
           statusTexto: STATUS_PEDIDO[statusPedido_(l[pedidoStatusCol])],
           observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
-          valorTotal: l[pedidoValorTotalCol] === '' ? 0 : Number(l[pedidoValorTotalCol]),
+          valorTotal: valorPecaPedido_(l[pedidoValorTotalCol]) || 0,
           qtdItens: its.length, nomesItens: nomes.filter(Boolean), fornecedores: fornecedores.join(', '),
           desativado: String(l[pedidoDtExclusaoCol] || '').trim() !== '',
           _busca: [l[pedidoObservacaoCol], fornecedores.join(' '), nomes.join(' ')].join(' ').toLowerCase()
@@ -242,10 +244,10 @@ function buscarPedidoDetalhado(idInput) {
       return {
         id: Number(i[pedidoItemIdCol]), pecaId: pecaId, nome: p.nome || ('item ' + pecaId), marca: p.marca || '', modelo: p.modelo || '',
         categoria: p.categoria || '',
-        fornecedor: String(i[pedidoItemFornecedorCol] || ''), quantidade: Number(i[pedidoItemQuantidadeCol]) || 0,
-        precoUnitario: i[pedidoItemPrecoUnitCol] === '' ? '' : Number(i[pedidoItemPrecoUnitCol]),
-        saldoNoMomento: i[pedidoItemSaldoMomentoCol] === '' ? '' : Number(i[pedidoItemSaldoMomentoCol]),
-        estoqueMinimoNoMomento: i[pedidoItemMinimoMomentoCol] === '' ? '' : Number(i[pedidoItemMinimoMomentoCol]),
+        fornecedor: String(i[pedidoItemFornecedorCol] || ''), quantidade: valorPecaPedido_(i[pedidoItemQuantidadeCol]) || 0,
+        precoUnitario: valorPecaPedido_(i[pedidoItemPrecoUnitCol]),
+        saldoNoMomento: valorPecaPedido_(i[pedidoItemSaldoMomentoCol]),
+        estoqueMinimoNoMomento: valorPecaPedido_(i[pedidoItemMinimoMomentoCol]),
         saldoAtual: (saldos[pecaId] || { saldo: 0 }).saldo,
         observacao: String(i[pedidoItemObservacaoCol] || '')
       };
@@ -255,7 +257,7 @@ function buscarPedidoDetalhado(idInput) {
       pedido: {
         id: id, data: String(l[pedidoDataCol] || ''), dataInput: dataPedidoParaInput_(l[pedidoDataCol]), status: statusPedido_(l[pedidoStatusCol]),
         observacao: String(l[pedidoObservacaoCol] || ''), usuario: String(l[pedidoUsuarioCol] || ''),
-        valorTotal: l[pedidoValorTotalCol] === '' ? 0 : Number(l[pedidoValorTotalCol]),
+        valorTotal: valorPecaPedido_(l[pedidoValorTotalCol]) || 0,
         desativado: String(l[pedidoDtExclusaoCol] || '').trim() !== '', itens: itens
       }
     };
