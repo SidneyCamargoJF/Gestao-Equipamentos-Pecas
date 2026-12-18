@@ -111,6 +111,10 @@
           </div>
           <label class="er-rotulo" for="eiNovoUnidade">Unidade</label>
           <input type="text" id="eiNovoUnidade" autocomplete="off" placeholder="UN, CX, M, L..." value="UN" data-ignorar-alteracao>
+          <label class="er-rotulo" for="eiNovoMinimo">Estoque mínimo (opcional)</label>
+          <input type="text" id="eiNovoMinimo" inputmode="decimal" autocomplete="off" data-ignorar-alteracao>
+          <label class="er-rotulo" for="eiNovoIdeal">Quantidade ideal (opcional)</label>
+          <input type="text" id="eiNovoIdeal" inputmode="decimal" autocomplete="off" data-ignorar-alteracao>
           <p class="er-dica">Marca, localização e o resto você completa depois em Cadastros → Peças e materiais.</p>
           <button type="button" class="btn-success er-botao" id="eiBtnCadastrar" onclick="salvarCadastroEstoqueRapido()">Salvar e contar</button>
         </div>

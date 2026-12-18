@@ -14,7 +14,8 @@ function salvarPecaComTrava_(dadosPeca) {
 /**
  * Cadastro simples (pedido e inventário rápido): nome, tipo e código de
  * barras; o resto completa depois em Peças e materiais. Mesmo nome de um
- * item ativo: devolve o existente. Sem checar o menu.
+ * item ativo: devolve o existente. Sem checar o menu. Estoque mínimo e
+ * quantidade ideal são opcionais.
  */
 function cadastrarItemSimples_(dados) {
   const d = dados || {};
@@ -27,7 +28,8 @@ function cadastrarItemSimples_(dados) {
     if (igual) return { sucesso: true, existente: true, id: Number(igual[partsIdCol]), nome: String(igual[partsNameCol]).trim() };
     const r = salvarPeca_({
       nome: nome, tipo: tipoItemEstoque_(d.tipo || 'produto'), modelo: '', marca: '', capacidade: '', numero_serie: '', local: '', fornecedor: '',
-      notaFiscal: '', dataNotaFiscal: '', garantia: '', dtGarantia: '', modalidade: 'compra', valor: '', seiNum: '', codigoBarras: d.codigoBarras
+      notaFiscal: '', dataNotaFiscal: '', garantia: '', dtGarantia: '', modalidade: 'compra', valor: '', seiNum: '', codigoBarras: d.codigoBarras,
+      estoqueMinimo: d.estoqueMinimo, quantidadeIdeal: d.quantidadeIdeal
     });
     if (!r || !r.sucesso) return r || { sucesso: false, mensagem: 'Não foi possível cadastrar o item.' };
     return { sucesso: true, id: Number(r.id), nome: nome };
@@ -53,6 +55,10 @@ function salvarPeca_(dadosPeca) {
     if (repetido) {
       return { sucesso: false, mensagem: "O código de barras " + codigoBarras + " já está no item nº " + repetido.id + " (" + repetido.nome + ")." };
     }
+
+    // confere antes de gravar o item, para não salvar pela metade
+    const qtdsEstoque = lerMinimoIdealEstoque_(dadosPeca.estoqueMinimo, dadosPeca.quantidadeIdeal);
+    if (qtdsEstoque.erro) return { sucesso: false, mensagem: qtdsEstoque.erro };
 
     if (dadosPeca.id) {
       const idBuscado = Number(dadosPeca.id)
@@ -94,6 +100,7 @@ function salvarPeca_(dadosPeca) {
             abaRegistroPecas.getRange(linhaReal, partsCategoriaCol + 1).setValue(dadosPeca.categoria || '');
             abaRegistroPecas.getRange(linhaReal, partsCodigoBarrasCol + 1).setValue(codigoBarras);
             if (dadosPeca.lotacao !== undefined) abaRegistroPecas.getRange(linhaReal, partsLotacaoCol + 1).setValue(dadosPeca.lotacao);
+            gravarMinimoIdealPeca_(idBuscado, dadosPeca, qtdsEstoque);
 
             return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Material atualizado" : "Peça atualizada") + " com sucesso!", id: idBuscado};
           }
@@ -133,6 +140,7 @@ function salvarPeca_(dadosPeca) {
     ];
 
     abaRegistroPecas.appendRow(linhaNova);
+    gravarMinimoIdealPeca_(novoId, dadosPeca, qtdsEstoque);
 
     return { sucesso: true, mensagem: (tipoItemEstoque_(dadosPeca.tipo) === 'produto' ? "Material cadastrado" : "Peça cadastrada") + " com sucesso!", id: novoId };
 
@@ -140,6 +148,19 @@ function salvarPeca_(dadosPeca) {
     Logger.log("Erro ao salvar peça: " + e.message);
     return { sucesso: false, mensagem: "Erro no servidor: " + e.message };
   }
+}
+
+/**
+ * Estoque mínimo e quantidade ideal do cadastro vão para os parâmetros do
+ * estoque (os mesmos do ⚙️ do Saldo). Só grava se a tela mandou os campos e
+ * algo mudou; a unidade do item não é alterada.
+ */
+function gravarMinimoIdealPeca_(pecaId, dadosPeca, qtds) {
+  if (dadosPeca.estoqueMinimo === undefined && dadosPeca.quantidadeIdeal === undefined) return;
+  const atual = parametrosEstoque_()[pecaId] || { minimo: '', ideal: '', unidade: '' };
+  if (atual.minimo === qtds.minimo && atual.ideal === qtds.ideal) return;
+  garantirAbasEstoque_();
+  gravarParametrosEstoque_(pecaId, qtds.minimo, atual.unidade || 'UN', qtds.ideal);
 }
 
 function buscarPecaPorId(id) {
@@ -153,6 +174,7 @@ function buscarPecaPorId(id) {
     for (let i = 0; i < dados.length; i++) {
       if (Number(dados[i][partsIdCol]) === idBuscado) {
         const linha = dados[i];
+        const param = parametrosEstoque_()[idBuscado] || { minimo: '', ideal: '' };
         return {
           id: idBuscado,
           nome: String(linha[partsNameCol] || ''),
@@ -172,7 +194,9 @@ function buscarPecaPorId(id) {
           tipo: tipoItemEstoque_(linha[partsTipoCol]),
           categoria: String(linha[partsCategoriaCol] || ''),
           codigoBarras: String(linha[partsCodigoBarrasCol] || ''),
-          lotacao: String(linha[partsLotacaoCol] || '')
+          lotacao: String(linha[partsLotacaoCol] || ''),
+          estoqueMinimo: param.minimo,
+          quantidadeIdeal: param.ideal
         };
       }
     }

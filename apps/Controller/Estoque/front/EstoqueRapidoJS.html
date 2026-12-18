@@ -196,6 +196,8 @@
     erEl('NovoNome').value = codigo ? '' : texto;
     erEl('NovoCodigo').value = codigo ? texto : '';
     erEl('NovoUnidade').value = 'UN';
+    erEl('NovoMinimo').value = '';
+    erEl('NovoIdeal').value = '';
     erEl('BuscaBox').hidden = true;
     erEl('Cadastro').hidden = false;
     setTimeout(() => erEl('NovoNome').focus(), 0);
@@ -208,7 +210,8 @@
 
   // cadastra e já abre o item para informar a quantidade contada
   async function salvarCadastroEstoqueRapido() {
-    const dados = { tipo: erEl('NovoTipo').value, nome: erEl('NovoNome').value.trim(), codigoBarras: erEl('NovoCodigo').value.trim(), unidade: erEl('NovoUnidade').value.trim() };
+    const dados = { tipo: erEl('NovoTipo').value, nome: erEl('NovoNome').value.trim(), codigoBarras: erEl('NovoCodigo').value.trim(), unidade: erEl('NovoUnidade').value.trim(),
+      estoqueMinimo: erEl('NovoMinimo').value.trim(), quantidadeIdeal: erEl('NovoIdeal').value.trim() };
     if (!dados.nome) { mostrarMensagem('Informe o nome do material.', 'aviso'); return; }
     const btn = erEl('BtnCadastrar');
     if (btn.disabled) return;

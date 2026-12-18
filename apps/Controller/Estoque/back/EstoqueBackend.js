@@ -402,6 +402,26 @@ function estornarMovimentoEstoque(idInput, motivo) {
   }
 }
 
+/**
+ * Confere estoque mínimo e quantidade ideal digitados (os dois opcionais:
+ * vazio vira ''). Devolve { minimo, ideal } ou { erro }.
+ */
+function lerMinimoIdealEstoque_(estoqueMinimo, quantidadeIdeal) {
+  const vazio = function (v) { return v === undefined || v === null || String(v).trim() === ''; };
+  let minimo = '';
+  if (!vazio(estoqueMinimo)) {
+    minimo = qtdEstoque_(estoqueMinimo);
+    if (isNaN(minimo) || minimo < 0) return { erro: 'Estoque mínimo inválido.' };
+  }
+  let ideal = '';
+  if (!vazio(quantidadeIdeal)) {
+    ideal = qtdEstoque_(quantidadeIdeal);
+    if (isNaN(ideal) || ideal <= 0) return { erro: 'Quantidade ideal inválida.' };
+    if (minimo !== '' && ideal < minimo) return { erro: 'A quantidade ideal não pode ser menor que o estoque mínimo.' };
+  }
+  return { minimo: minimo, ideal: ideal };
+}
+
 /** dados: { pecaId, estoqueMinimo ('' = sem mínimo), quantidadeIdeal ('' = usa o mínimo), unidade } */
 function salvarParametrosEstoque(dados) {
   const semAcesso = semPermissao_(['nav-estoque-view', 'nav-estoque-movimentos-view']); if (semAcesso) return semAcesso;
@@ -411,19 +431,10 @@ function salvarParametrosEstoque(dados) {
       const d = dados || {};
       const pecaId = Number(d.pecaId);
       if (!pecaId || !ReadParts().some(function (l) { return Number(l[partsIdCol]) === pecaId; })) return { sucesso: false, mensagem: 'Item não encontrado.' };
-      let minimo = '';
-      if (String(d.estoqueMinimo === undefined || d.estoqueMinimo === null ? '' : d.estoqueMinimo).trim() !== '') {
-        minimo = qtdEstoque_(d.estoqueMinimo);
-        if (isNaN(minimo) || minimo < 0) return { sucesso: false, mensagem: 'Estoque mínimo inválido.' };
-      }
-      let ideal = '';
-      if (String(d.quantidadeIdeal === undefined || d.quantidadeIdeal === null ? '' : d.quantidadeIdeal).trim() !== '') {
-        ideal = qtdEstoque_(d.quantidadeIdeal);
-        if (isNaN(ideal) || ideal <= 0) return { sucesso: false, mensagem: 'Quantidade ideal inválida.' };
-        if (minimo !== '' && ideal < minimo) return { sucesso: false, mensagem: 'A quantidade ideal não pode ser menor que o estoque mínimo.' };
-      }
+      const q = lerMinimoIdealEstoque_(d.estoqueMinimo, d.quantidadeIdeal);
+      if (q.erro) return { sucesso: false, mensagem: q.erro };
       const unidade = String(d.unidade || '').trim().toUpperCase() || 'UN';
-      gravarParametrosEstoque_(pecaId, minimo, unidade, ideal);
+      gravarParametrosEstoque_(pecaId, q.minimo, unidade, q.ideal);
       return { sucesso: true, mensagem: 'Estoque mínimo, quantidade ideal e unidade gravados.' };
     });
   } catch (e) {

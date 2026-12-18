@@ -452,7 +452,7 @@
       // os valores da última edição (os 3 selects já resetam sozinhos
       // porque preencherSelect reconstrói as options do zero).
       ['nomePeca', 'modelo', 'capacidade', 'numeroSerie', 'codigoBarras', 'notaFiscal', 'dataNota',
-        'garantia', 'dtGarantia', 'modalidade', 'valor', 'seiNum'].forEach(elId => {
+        'garantia', 'dtGarantia', 'modalidade', 'valor', 'seiNum', 'estoqueMinimoPeca', 'quantidadeIdealPeca'].forEach(elId => {
         const el = document.getElementById(elId);
         if (el) el.value = '';
       });
@@ -725,6 +725,8 @@
             dtGarantia: peca.dtGarantia,
             modalidade: peca.modalidade,
             seiNum: peca.seiNum,
+            estoqueMinimoPeca: String(peca.estoqueMinimo ?? '').replace('.', ','),
+            quantidadeIdealPeca: String(peca.quantidadeIdeal ?? '').replace('.', ','),
             tipoItemPeca: peca.tipo || 'peca'
           };
 
@@ -784,7 +786,9 @@
       valor: desmascararValorMonetario(document.getElementById('valor')?.value),
       seiNum: document.getElementById('seiNum')?.value.trim() || '',
       tipo: document.getElementById('tipoItemPeca')?.value || 'peca',
-      categoria: document.getElementById('categoriaSelect')?.value || ''
+      categoria: document.getElementById('categoriaSelect')?.value || '',
+      estoqueMinimo: document.getElementById('estoqueMinimoPeca')?.value.trim(),
+      quantidadeIdeal: document.getElementById('quantidadeIdealPeca')?.value.trim()
     };
 
     // Validações no cliente
